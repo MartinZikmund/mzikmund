@@ -360,7 +360,7 @@ public partial class PostEditorViewModel : PageViewModel
 				altText = dialogViewModel.SelectedFile.FileName;
 			}
 
-			var markdownImage = $"\r\r![{altText}]({dialogViewModel.SelectedUrl})\r^^^{altText}\r\r";
+			var markdownImage = $"\r\r{MarkdownImage.Figure(altText, dialogViewModel.SelectedUrl.ToString())}\r\r";
 			InsertTextAtCursor(markdownImage);
 		}
 	}
