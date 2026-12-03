@@ -50,7 +50,7 @@ public class ImagesAdminController : Controller
 	}
 
 	[HttpPost]
-	public async Task<IActionResult> Upload(IFormFile file, [FromQuery] string desiredFileName)
+	public async Task<IActionResult> Upload(IFormFile file, [FromQuery] string? desiredFileName = null)
 	{
 		if (file == null || file.Length == 0)
 		{
