@@ -20,9 +20,7 @@
 	<meta name="robots" content="noindex, nofollow" />
 	<title>@Model.BlogPost?.Title</title>
 
-	@* Same font preload and dev/prod stylesheet switch as _HeadStylesPartial. *@
-	<link rel="preload" href="~/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-
+	@* Same dev/prod stylesheet switch as _HeadStylesPartial; fonts are not preloaded (see there). *@
 	<environment names="Development">
 		<link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 	</environment>

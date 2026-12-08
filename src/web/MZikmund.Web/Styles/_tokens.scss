@@ -1,324 +1,386 @@
 // =============================================================================
-// Design tokens — Fluent Design translated to the web.
+// Design tokens — WinUI 3 / Fluent 2 translated to the web.
 //
-// Colour values are the real WinUI 3 Fluent theme resources (SolidBackgroundFill,
-// CardBackgroundFill, TextFillColor, ...) rather than approximations, so light
-// and dark match the Windows design language exactly.
+// Colours are the WinUI theme resources (the brush each one mirrors is named
+// alongside), with two documented deviations for WCAG AA: light-theme
+// secondary/tertiary text are darker than Fluent's. Reference:
+// docs/design/fluent-redesign.md
 // =============================================================================
 
-// Cascade order, declared once and up front. A component rule can then never be
-// beaten by a base rule regardless of selector specificity, and utilities always
-// win. Must be the first @layer statement the browser sees.
+// Cascade order, declared once and up front. Must be the first @layer statement
+// the browser sees: a component rule then always beats a base or layout rule
+// regardless of specificity, and utilities always win.
 @layer tokens, base, layout, components, utilities;
+
+// Dark values live in a mixin because they are emitted twice: for the explicit
+// data-theme="dark" choice and for "auto" following the OS.
+@mixin dark-theme {
+  color-scheme: dark;
+
+  --mz-bg-base: #202020; //                      SolidBackgroundFillColorBase
+  --mz-bg-secondary: #1c1c1c; //                 SolidBackgroundFillColorSecondary
+  --mz-bg-tertiary: #282828; //                  SolidBackgroundFillColorTertiary
+  --mz-bg-elevated: #2c2c2c; //                  SolidBackgroundFillColorQuarternary
+  --mz-backdrop:
+    radial-gradient(90rem 50rem at 0% 0%, rgb(96 205 255 / 0.07), transparent 65%),
+    radial-gradient(70rem 45rem at 100% 0%, rgb(170 130 255 / 0.05), transparent 60%);
+
+  --mz-layer: rgb(58 58 58 / 0.3); //            LayerFillColorDefault
+  --mz-layer-alt: rgb(255 255 255 / 0.0538); //  LayerFillColorAlt
+  --mz-card: #2b2b2b; //                         CardBackgroundFillColorDefault, flattened
+  --mz-card-secondary: rgb(255 255 255 / 0.0326);
+  --mz-acrylic: rgb(44 44 44 / 0.85);
+  --mz-acrylic-blur: saturate(150%) blur(30px);
+  --mz-smoke: rgb(0 0 0 / 0.45);
+
+  --mz-control: rgb(255 255 255 / 0.0605); //           ControlFillColorDefault
+  --mz-control-hover: rgb(255 255 255 / 0.0837); //     ControlFillColorSecondary
+  --mz-control-pressed: rgb(255 255 255 / 0.0326); //   ControlFillColorTertiary
+  --mz-control-disabled: rgb(255 255 255 / 0.0419);
+  --mz-control-input-active: rgb(30 30 30 / 0.7); //    ControlFillColorInputActive
+  --mz-subtle-hover: rgb(255 255 255 / 0.0605); //      SubtleFillColorSecondary
+  --mz-subtle-pressed: rgb(255 255 255 / 0.0419); //    SubtleFillColorTertiary
+  // Dark controls catch light on their top edge instead of casting a bottom one.
+  --mz-control-edge: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  --mz-accent-edge: inset 0 -1px 0 rgb(0 0 0 / 0.14);
+
+  --mz-text-primary: #ffffff;
+  --mz-text-secondary: rgb(255 255 255 / 0.786);
+  --mz-text-tertiary: rgb(255 255 255 / 0.5442);
+  --mz-text-disabled: rgb(255 255 255 / 0.3628);
+  --mz-text-on-accent: #000000; // Windows 11 dark: black text on the light accent
+
+  --mz-stroke-card: rgb(0 0 0 / 0.1);
+  --mz-stroke-control: rgb(255 255 255 / 0.0698);
+  --mz-stroke-control-strong: rgb(255 255 255 / 0.5442);
+  --mz-stroke-divider: rgb(255 255 255 / 0.0837);
+  --mz-stroke-flyout: rgb(0 0 0 / 0.2);
+  --mz-focus-outer: #ffffff;
+  --mz-focus-inner: rgb(0 0 0 / 0.7);
+
+  --mz-accent-text: var(--mz-accent-light-2); //        #60CDFF, 9.1:1 on base
+  --mz-accent-text-hover: var(--mz-accent-light-3);
+  --mz-accent-fill: var(--mz-accent-light-2); //        AccentFillColorDefault
+  --mz-accent-fill-hover: #5abce9; //                   90% of the fill
+  --mz-accent-fill-active: #53aad2; //                  80% of the fill
+  --mz-accent-subtle: rgb(96 205 255 / 0.1);
+  --mz-accent-subtle-strong: rgb(96 205 255 / 0.2);
+
+  --mz-success: #6ccb5f;
+  --mz-success-bg: #393d1b;
+  --mz-caution: #fce100;
+  --mz-caution-bg: #433519;
+  --mz-critical: #ff99a4;
+  --mz-critical-bg: #442726;
+
+  // Same elevation levels, deeper on dark.
+  --mz-elev-control: 0 1px 2px rgb(0 0 0 / 0.2);
+  --mz-elev-layer: 0 2px 4px rgb(0 0 0 / 0.13);
+  --mz-elev-card: 0 4px 12px rgb(0 0 0 / 0.26), 0 0 2px rgb(0 0 0 / 0.2);
+  --mz-elev-tooltip: 0 4px 8px rgb(0 0 0 / 0.26);
+  --mz-elev-flyout: 0 8px 16px rgb(0 0 0 / 0.26);
+  --mz-elev-dialog: 0 32px 64px rgb(0 0 0 / 0.37), 0 2px 21px rgb(0 0 0 / 0.37);
+}
 
 @layer tokens {
 
-	:root {
-		// --- Typeface ------------------------------------------------------------
-		// Segoe UI Variable leads on Windows 11 (the native Fluent face); Inter is
-		// the self-hosted fallback so every other platform gets the same design.
-		// Emoji families are appended to every stack: posts use emoji in prose,
-		// and none of the three text faces carries emoji glyphs, so without a
-		// fallback they render as tofu boxes.
-		--mz-emoji: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Segoe UI Symbol";
-		--mz-font-sans: "Inter Variable", "Segoe UI Variable Text", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif, var(--mz-emoji);
-		--mz-font-serif: "Source Serif 4 Variable", Georgia, Cambria, "Times New Roman", serif, var(--mz-emoji);
-		--mz-font-mono: "JetBrains Mono Variable", ui-monospace, "Cascadia Mono", Consolas, monospace, var(--mz-emoji);
+  :root {
+    // --- Typefaces -----------------------------------------------------------
+    // Segoe UI Variable is the native Fluent face on Windows 11; Inter is the
+    // self-hosted fallback everywhere else. Emoji families close every stack
+    // because posts use emoji and none of the text faces carries the glyphs.
+    --mz-emoji: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Segoe UI Symbol";
+    --mz-font-sans: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", "Inter Variable", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif, var(--mz-emoji);
+    // Display optical size for Subtitle and up.
+    --mz-font-display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", "Inter Variable", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif, var(--mz-emoji);
+    --mz-font-mono: "Cascadia Code", "Cascadia Mono", "JetBrains Mono Variable", ui-monospace, Consolas, monospace, var(--mz-emoji);
+    // Long-form article body. Sans on purpose: it matches the Fluent chrome and
+    // sits better next to the dense inline code of a technical post.
+    --mz-font-reading: var(--mz-font-sans);
+    --mz-font-serif: "Source Serif 4 Variable", Georgia, Cambria, "Times New Roman", serif, var(--mz-emoji); // legacy alias — pull quotes only, if at all
 
-		// --- Type ramp -----------------------------------------------------------
-		// Mirrors the Fluent ramp (Caption/Body/BodyLarge/Subtitle/Title/Display),
-		// scaled up for web reading distance. Fluid via clamp() at the top end.
-		--mz-text-caption: 0.8125rem; // 13px — metadata, timestamps
-		--mz-text-body: 1.0625rem; //    17px — UI copy
-		--mz-text-body-large: 1.1875rem; // 19px — article body, lead-in
-		--mz-text-subtitle: clamp(1.25rem, 0.6vw + 1.1rem, 1.375rem); //  20→22
-		--mz-text-title: clamp(1.5rem, 1.4vw + 1.15rem, 1.875rem); //     24→30
-		--mz-text-title-large: clamp(1.875rem, 3vw + 1.1rem, 2.75rem); // 30→44
-		--mz-text-display: clamp(2.5rem, 6vw + 0.8rem, 4.5rem); //        40→72
+    // --- Type ramp -----------------------------------------------------------
+    // Fluent's ramp, scaled up from app to reading distance (Body 14 → 16).
+    // Sizes above Body are fluid; pair each with its line-height via mz.type().
+    --mz-text-caption: 0.8125rem; //                                   13
+    --mz-text-body-small: 0.875rem; //                                 14 — dense chrome
+    --mz-text-body: 1rem; //                                           16
+    --mz-text-body-large: 1.125rem; //                                 18 — leads
+    --mz-text-reading: clamp(1.0625rem, 0.25vw + 1rem, 1.1875rem); //  17 → 19 — article body
+    --mz-text-subtitle: clamp(1.25rem, 0.4vw + 1.15rem, 1.375rem); //  20 → 22
+    --mz-text-title: clamp(1.5rem, 0.8vw + 1.3rem, 1.75rem); //        24 → 28
+    --mz-text-title-large: clamp(1.875rem, 2vw + 1.4rem, 2.5rem); //   30 → 40
+    --mz-text-display: clamp(2.5rem, 5vw + 1.25rem, 4.25rem); //       40 → 68
 
-		--mz-leading-tight: 1.15;
-		--mz-leading-snug: 1.3;
-		--mz-leading-normal: 1.5;
-		--mz-leading-relaxed: 1.7; // long-form article body
+    --mz-leading-tight: 1.15; //   Display, TitleLarge
+    --mz-leading-snug: 1.3; //     Title, Subtitle, card titles
+    --mz-leading-normal: 1.5; //   Body, UI copy
+    --mz-leading-relaxed: 1.7; //  long-form article body
 
-		// Fluent uses SemiBold, never Bold, for hierarchy.
-		--mz-weight-regular: 400;
-		--mz-weight-medium: 500;
-		--mz-weight-semibold: 600;
+    // Fluent uses SemiBold, never Bold, for hierarchy.
+    --mz-weight-regular: 400;
+    --mz-weight-medium: 500;
+    --mz-weight-semibold: 600;
 
-		--mz-tracking-tight: -0.022em; // large display sizes
-		--mz-tracking-normal: 0;
-		--mz-tracking-wide: 0.02em; // small caps-ish metadata
+    --mz-tracking-tight: -0.015em; // Display, TitleLarge
+    --mz-tracking-snug: -0.01em; //  Title
+    --mz-tracking-normal: 0;
+    --mz-tracking-wide: 0.02em; //   uppercase eyebrows and overlines only
 
-		// Optimal measure for long-form reading.
-		--mz-measure: 68ch;
+    --mz-measure: 42rem; //       long-form reading column, about 68ch at reading size.
+    //                            In rem so it is the same width wherever it is used.
+    --mz-measure-narrow: 52ch; // leads, subtitles, short intros
 
-		// --- Spacing — Fluent 4px grid ------------------------------------------
-		--mz-space-1: 0.25rem; //  4
-		--mz-space-2: 0.5rem; //   8
-		--mz-space-3: 0.75rem; //  12
-		--mz-space-4: 1rem; //     16
-		--mz-space-5: 1.5rem; //   24
-		--mz-space-6: 2rem; //     32
-		--mz-space-7: 2.25rem; //  36 — Fluent page padding
-		--mz-space-8: 3rem; //     48
-		--mz-space-9: 4rem; //     64
-		--mz-space-10: 6rem; //    96
+    // --- Spacing — Fluent 4px grid ------------------------------------------
+    --mz-space-half: 0.125rem; //  2 — hairline gaps only
+    --mz-space-1: 0.25rem; //      4
+    --mz-space-2: 0.5rem; //       8
+    --mz-space-3: 0.75rem; //      12
+    --mz-space-4: 1rem; //         16
+    --mz-space-5: 1.5rem; //       24
+    --mz-space-6: 2rem; //         32
+    --mz-space-7: 2.25rem; //      36
+    --mz-space-8: 3rem; //         48
+    --mz-space-9: 4rem; //         64
+    --mz-space-10: 6rem; //        96
 
-		// --- Radius — Fluent corner radii ---------------------------------------
-		--mz-radius-control: 4px; // ControlCornerRadius
-		--mz-radius-card: 8px; // OverlayCornerRadius
-		--mz-radius-overlay: 8px;
-		--mz-radius-large: 12px;
-		--mz-radius-pill: 999px;
+    // Semantic spacing — prefer these over raw steps for page structure.
+    --mz-gutter: clamp(1rem, 4vw, 3rem); //            page side padding, 16 → 48
+    --mz-section-gap: clamp(3rem, 6vw, 5rem); //       between page sections
+    --mz-card-padding: clamp(1rem, 2vw, 1.5rem); //    inside cards and panels
+    --mz-grid-gap: clamp(1rem, 2vw, 1.5rem); //        between cards
 
-		// --- Motion --------------------------------------------------------------
-		// The published Fluent motion values, not approximations.
-		// learn.microsoft.com/windows/apps/design/motion/timing-and-easing
-		//
-		// Entrances decelerate hard ("fast out, slow in") so an element reads as
-		// arriving at speed from off-screen and meeting friction. Exits do the
-		// opposite, accelerating out of the user's way.
-		--mz-ease-entrance: cubic-bezier(0, 0, 0, 1); //       Fast Out, Slow In
-		--mz-ease-exit: cubic-bezier(1, 0, 1, 1); //           Slow Out, Fast In
-		--mz-ease-standard: cubic-bezier(0.55, 0.55, 0, 1); // point-to-point
+    // --- Sizing --------------------------------------------------------------
+    --mz-container: 75rem; //         1200
+    --mz-container-narrow: 48rem; //   768
+    --mz-container-wide: 90rem; //    1440
+    --mz-header-height: 3.5rem; //      56
+    --mz-touch-target: 2.75rem; //      44 — minimum hit area
+    --mz-control-height: 2.25rem; //    36
+    --mz-control-height-sm: 1.75rem; // 28 — dense, pointer-only contexts
+    --mz-control-height-lg: 2.75rem; // 44
 
-		// WinUI ControlFaster / ControlFast / ControlNormal, plus the 333ms step
-		// the motion guidance uses for larger travel.
-		--mz-duration-faster: 83ms;
-		--mz-duration-fast: 167ms;
-		--mz-duration-normal: 250ms;
-		--mz-duration-slow: 333ms;
+    // --- Radius — Fluent corner radii ---------------------------------------
+    --mz-radius-control: 4px; // ControlCornerRadius — buttons, inputs, tags, list items
+    --mz-radius-card: 8px; //    OverlayCornerRadius — cards, panels, images
+    --mz-radius-overlay: 8px; // flyouts, dialogs, drawer
+    --mz-radius-large: 12px; //  hero media only
+    --mz-radius-pill: 999px; //  avatars, counters, toggle tracks
 
-		// --- Accent ramp — Windows accent #0078D4 --------------------------------
-		--mz-accent-light-3: #a6d8ff;
-		--mz-accent-light-2: #76b9ed;
-		--mz-accent-light-1: #429ce3;
-		--mz-accent: #0078d4;
-		--mz-accent-dark-1: #005a9e;
-		--mz-accent-dark-2: #004275;
-		--mz-accent-dark-3: #002642;
+    // --- Motion --------------------------------------------------------------
+    // learn.microsoft.com/windows/apps/design/motion/timing-and-easing
+    --mz-ease-entrance: cubic-bezier(0, 0, 0, 1); //       fast out, slow in — arriving
+    --mz-ease-exit: cubic-bezier(1, 0, 1, 1); //           slow out, fast in — leaving
+    --mz-ease-standard: cubic-bezier(0.55, 0.55, 0, 1); // point-to-point, state changes
 
-		--mz-container: 1200px;
-		--mz-container-narrow: 780px;
-		--mz-header-height: 3.5rem; // 56px
-		--mz-gutter: var(--mz-space-4);
+    --mz-duration-faster: 83ms; //  opacity and colour only
+    --mz-duration-fast: 167ms; //   hover, press, exits
+    --mz-duration-normal: 250ms; // entrances, expanding
+    --mz-duration-slow: 333ms; //   large travel, page transitions
+    --mz-duration-slower: 500ms; // drawer / full-surface moves
 
-		@media (min-width: 48rem) {
-			--mz-gutter: var(--mz-space-7); // Fluent 36px page padding
-		}
-	}
+    // --- Accent ramp — Windows 11 default blue -------------------------------
+    --mz-accent-light-3: #99ebff;
+    --mz-accent-light-2: #60cdff;
+    --mz-accent-light-1: #0093f9;
+    --mz-accent: #0078d4;
+    --mz-accent-dark-1: #005fb8;
+    --mz-accent-dark-2: #003e92;
+    --mz-accent-dark-3: #001a68;
 
-	// =========================================================================
-	// Light theme (default)
-	// =========================================================================
-	:root,
-	:root[data-theme="light"] {
-		color-scheme: light;
+    // Legacy aliases — remove once phase 2 no longer references them.
+    --mz-shimmer: var(--mz-subtle-hover); // legacy alias
+    --mz-stroke-focus: var(--mz-focus-outer); // legacy alias
 
-		// Layered surfaces, base → elevated. Fluent layers content upward.
-		--mz-bg-base: #f3f3f3; //          SolidBackgroundFillColorBase
-		--mz-bg-secondary: #eeeeee; //     SolidBackgroundFillColorSecondary
-		--mz-bg-tertiary: #f9f9f9; //      SolidBackgroundFillColorTertiary
-		--mz-bg-elevated: #ffffff; //      SolidBackgroundFillColorQuarternary
+    accent-color: var(--mz-accent-fill);
 
-		--mz-layer: rgb(255 255 255 / 0.5); //   LayerFillColorDefault
-		--mz-card: #ffffff; //                   CardBackgroundFillColorDefault (opaque)
-		--mz-card-secondary: rgb(246 246 246 / 0.5);
+    @media (min-width: 100rem) {
+      --mz-container: 82rem;
+    }
 
-		// Acrylic stand-in — backdrop-filter over a tinted translucent fill.
-		--mz-acrylic: rgb(252 252 252 / 0.85);
-		--mz-acrylic-blur: saturate(180%) blur(20px);
+    // Touch: every control grows to the 44px minimum.
+    @media (pointer: coarse) {
+      --mz-control-height: 2.75rem;
+      --mz-control-height-sm: 2.25rem;
+    }
+  }
 
-		// Text
-		--mz-text-primary: rgb(0 0 0 / 0.8956); //   TextFillColorPrimary
-		--mz-text-secondary: rgb(0 0 0 / 0.6063); // TextFillColorSecondary
-		--mz-text-tertiary: rgb(0 0 0 / 0.4458); //  TextFillColorTertiary
-		--mz-text-disabled: rgb(0 0 0 / 0.3614);
-		--mz-text-on-accent: #ffffff;
+  // ===========================================================================
+  // Light theme (default)
+  // ===========================================================================
+  :root,
+  :root[data-theme="light"] {
+    color-scheme: light;
 
-		// Strokes
-		--mz-stroke-card: rgb(0 0 0 / 0.0578); //    CardStrokeColorDefault
-		--mz-stroke-control: rgb(0 0 0 / 0.0578);
-		--mz-stroke-control-strong: rgb(0 0 0 / 0.4458);
-		--mz-stroke-divider: rgb(0 0 0 / 0.0803); // DividerStrokeColorDefault
-		--mz-stroke-focus: rgb(0 0 0 / 0.8956);
+    // Surfaces, base → elevated.
+    --mz-bg-base: #f3f3f3; //                      SolidBackgroundFillColorBase — the Mica stand-in
+    --mz-bg-secondary: #eeeeee; //                 SolidBackgroundFillColorSecondary
+    --mz-bg-tertiary: #f9f9f9; //                  SolidBackgroundFillColorTertiary
+    --mz-bg-elevated: #ffffff; //                  SolidBackgroundFillColorQuarternary
+    // Mica samples the wallpaper; the web version is a faint fixed accent wash.
+    --mz-backdrop:
+      radial-gradient(90rem 50rem at 0% 0%, rgb(0 120 212 / 0.07), transparent 65%),
+      radial-gradient(70rem 45rem at 100% 0%, rgb(136 100 200 / 0.05), transparent 60%);
 
-		// Accent applied — link/text accent must clear 4.5:1 on --mz-bg-base,
-		// so light theme steps down the ramp to Dark1.
-		--mz-accent-text: var(--mz-accent-dark-1); //  #005A9E → 6.4:1
-		--mz-accent-fill: var(--mz-accent-dark-1); //  white on it → 6.9:1
-		--mz-accent-fill-hover: var(--mz-accent-dark-2);
-		--mz-accent-fill-active: var(--mz-accent-dark-3);
-		--mz-accent-subtle: rgb(0 120 212 / 0.08);
-		--mz-accent-subtle-strong: rgb(0 120 212 / 0.16);
+    --mz-layer: rgb(255 255 255 / 0.5); //         LayerFillColorDefault
+    --mz-layer-alt: #ffffff; //                    LayerFillColorAlt
+    --mz-card: #ffffff; //                         CardBackgroundFillColorDefault, flattened
+    --mz-card-secondary: rgb(246 246 246 / 0.5);
+    --mz-acrylic: rgb(252 252 252 / 0.85);
+    --mz-acrylic-blur: saturate(180%) blur(30px);
+    --mz-smoke: rgb(0 0 0 / 0.3); // scrim behind MODAL surfaces only
 
-		// --- Elevation -----------------------------------------------------------
-		// Named after the Fluent elevation levels rather than an arbitrary 1-4
-		// ramp, so a rule states what a surface IS, not how deep its shadow is.
-		// learn.microsoft.com/windows/apps/design/signature-experiences/layering
-		//
-		//   Layer 1 · Control 2 · Card 8 · Tooltip 16 · Flyout 32 · Dialog 128
-		//
-		// Every level pairs its shadow with a 1px contour — in Fluent, shadow and
-		// outline communicate depth together, which is why each surface using
-		// these also carries a --mz-stroke-* border.
-		--mz-elev-layer: 0 0 2px rgb(0 0 0 / 0.12);
-		--mz-elev-control: 0 1px 2px rgb(0 0 0 / 0.14), 0 0 2px rgb(0 0 0 / 0.12);
-		--mz-elev-card: 0 4px 8px rgb(0 0 0 / 0.14), 0 0 2px rgb(0 0 0 / 0.12);
-		--mz-elev-tooltip: 0 8px 16px rgb(0 0 0 / 0.14), 0 0 2px rgb(0 0 0 / 0.12);
-		--mz-elev-flyout: 0 14px 28px rgb(0 0 0 / 0.24), 0 0 8px rgb(0 0 0 / 0.20);
-		--mz-elev-dialog: 0 32px 64px rgb(0 0 0 / 0.24), 0 0 8px rgb(0 0 0 / 0.20);
+    // Controls
+    --mz-control: rgb(255 255 255 / 0.7); //            ControlFillColorDefault
+    --mz-control-hover: rgb(249 249 249 / 0.5); //      ControlFillColorSecondary
+    --mz-control-pressed: rgb(249 249 249 / 0.3); //    ControlFillColorTertiary
+    --mz-control-disabled: rgb(249 249 249 / 0.3);
+    --mz-control-input-active: #ffffff; //              ControlFillColorInputActive
+    --mz-subtle-hover: rgb(0 0 0 / 0.0373); //          SubtleFillColorSecondary
+    --mz-subtle-pressed: rgb(0 0 0 / 0.0241); //        SubtleFillColorTertiary
+    // ControlElevationBorder: the weighted edge that makes a control look raised.
+    --mz-control-edge: inset 0 -1px 0 rgb(0 0 0 / 0.1);
+    --mz-accent-edge: inset 0 -1px 0 rgb(0 0 0 / 0.3);
 
-		--mz-shimmer: rgb(0 0 0 / 0.04);
-		// Smoke: the scrim behind a MODAL surface only. Menus and flyouts get a transparent ::backdrop.
-		--mz-smoke: rgb(0 0 0 / 0.3);
-	}
+    // Text. Secondary and tertiary are darker than Fluent's (0.61 / 0.45) so
+    // both clear 4.5:1 on the base background.
+    --mz-text-primary: rgb(0 0 0 / 0.8956); //   TextFillColorPrimary
+    --mz-text-secondary: rgb(0 0 0 / 0.66); //   7.0:1 on base
+    --mz-text-tertiary: rgb(0 0 0 / 0.57); //    5.0:1 on base — metadata
+    --mz-text-disabled: rgb(0 0 0 / 0.3614);
+    --mz-text-on-accent: #ffffff;
 
-	// =========================================================================
-	// Dark theme — explicit selection
-	// =========================================================================
-	:root[data-theme="dark"] {
-		color-scheme: dark;
+    // Strokes
+    --mz-stroke-card: rgb(0 0 0 / 0.0578); //            CardStrokeColorDefault
+    --mz-stroke-control: rgb(0 0 0 / 0.0578); //         ControlStrokeColorDefault
+    --mz-stroke-control-strong: rgb(0 0 0 / 0.4458); //  ControlStrongStrokeColorDefault — input underline
+    --mz-stroke-divider: rgb(0 0 0 / 0.0803); //         DividerStrokeColorDefault
+    --mz-stroke-flyout: rgb(0 0 0 / 0.0578); //          SurfaceStrokeColorFlyout
+    --mz-focus-outer: rgb(0 0 0 / 0.8956); //            FocusStrokeColorOuter
+    --mz-focus-inner: rgb(255 255 255 / 0.7); //         FocusStrokeColorInner
 
-		--mz-bg-base: #202020; //          SolidBackgroundFillColorBase
-		--mz-bg-secondary: #1c1c1c;
-		--mz-bg-tertiary: #282828;
-		--mz-bg-elevated: #2c2c2c;
+    // Accent applied
+    --mz-accent-text: var(--mz-accent-dark-1); //   links — 5.7:1 on base
+    --mz-accent-text-hover: var(--mz-accent-dark-2);
+    --mz-accent-fill: var(--mz-accent-dark-1); //   AccentFillColorDefault, white on it 6.3:1
+    --mz-accent-fill-hover: #1a6fbf; //             90% of the fill
+    --mz-accent-fill-active: #2a78c3; //            ~80% of the fill, kept at 4.5:1
+    --mz-accent-subtle: rgb(0 95 184 / 0.08);
+    --mz-accent-subtle-strong: rgb(0 95 184 / 0.16);
 
-		--mz-layer: rgb(58 58 58 / 0.3); //  LayerFillColorDefault
-		--mz-card: #2b2b2b; //               CardBackgroundFillColorDefault (opaque)
-		--mz-card-secondary: rgb(255 255 255 / 0.0326);
+    // Status — InfoBar colours. Foreground is for icons/text on the matching -bg.
+    --mz-success: #0f7b0f; //      SystemFillColorSuccess
+    --mz-success-bg: #dff6dd;
+    --mz-caution: #9d5d00; //      SystemFillColorCaution
+    --mz-caution-bg: #fff4ce;
+    --mz-critical: #c42b1c; //     SystemFillColorCritical
+    --mz-critical-bg: #fde7e9;
 
-		--mz-acrylic: rgb(44 44 44 / 0.85);
-		--mz-acrylic-blur: saturate(150%) blur(20px);
+    // --- Elevation -----------------------------------------------------------
+    // Named for what a surface IS. Always pair with a 1px --mz-stroke-* contour.
+    --mz-elev-control: 0 1px 2px rgb(0 0 0 / 0.06); //  raised controls (back-to-top)
+    --mz-elev-layer: 0 2px 4px rgb(0 0 0 / 0.04); //    cards and panels at rest
+    --mz-elev-card: 0 4px 12px rgb(0 0 0 / 0.08), 0 0 2px rgb(0 0 0 / 0.06); // card hover / lifted
+    --mz-elev-tooltip: 0 4px 8px rgb(0 0 0 / 0.14);
+    --mz-elev-flyout: 0 8px 16px rgb(0 0 0 / 0.14); //  menus, drawer, popovers
+    --mz-elev-dialog: 0 32px 64px rgb(0 0 0 / 0.19), 0 2px 21px rgb(0 0 0 / 0.15);
+  }
 
-		--mz-text-primary: #ffffff;
-		--mz-text-secondary: rgb(255 255 255 / 0.786);
-		--mz-text-tertiary: rgb(255 255 255 / 0.5442);
-		--mz-text-disabled: rgb(255 255 255 / 0.3628);
-		--mz-text-on-accent: #ffffff;
+  // ===========================================================================
+  // Dark theme — explicit choice, then "auto" following the OS. The second
+  // block needs :not([data-theme="light"]) so an explicit light choice wins.
+  // ===========================================================================
+  :root[data-theme="dark"] {
+    @include dark-theme;
+  }
 
-		--mz-stroke-card: rgb(0 0 0 / 0.1);
-		--mz-stroke-control: rgb(255 255 255 / 0.0698);
-		--mz-stroke-control-strong: rgb(255 255 255 / 0.5442);
-		--mz-stroke-divider: rgb(255 255 255 / 0.0837);
-		--mz-stroke-focus: #ffffff;
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      @include dark-theme;
+    }
+  }
 
-		// Dark theme steps UP the ramp so accent text stays legible on #202020.
-		--mz-accent-text: var(--mz-accent-light-2); // #76B9ED → 8.2:1
-		--mz-accent-fill: var(--mz-accent); //        #0078D4, white text → 4.6:1
-		--mz-accent-fill-hover: var(--mz-accent-light-1);
-		--mz-accent-fill-active: var(--mz-accent-light-2);
-		--mz-accent-subtle: rgb(118 185 237 / 0.1);
-		--mz-accent-subtle-strong: rgb(118 185 237 / 0.2);
+  // ===========================================================================
+  // Increased contrast — firmer contours, no faint text.
+  // ===========================================================================
+  // :root:root in this block and the next: the doubled selector matches the
+  // specificity of :root[data-theme], which the theme script always sets.
+  @media (prefers-contrast: more) {
+    :root:root {
+      --mz-text-secondary: var(--mz-text-primary);
+      --mz-text-tertiary: var(--mz-text-primary);
+      --mz-stroke-card: var(--mz-stroke-control-strong);
+      --mz-stroke-control: var(--mz-stroke-control-strong);
+      --mz-stroke-divider: var(--mz-stroke-control-strong);
+      --mz-stroke-flyout: var(--mz-stroke-control-strong);
+      --mz-backdrop: none;
+    }
+  }
 
-		// "The intensity of the rendered shadow changes depending on the theme at
-		// parity of value" — same elevation levels, deeper on dark.
-		--mz-elev-layer: 0 0 2px rgb(0 0 0 / 0.24);
-		--mz-elev-control: 0 1px 2px rgb(0 0 0 / 0.28), 0 0 2px rgb(0 0 0 / 0.24);
-		--mz-elev-card: 0 4px 8px rgb(0 0 0 / 0.28), 0 0 2px rgb(0 0 0 / 0.24);
-		--mz-elev-tooltip: 0 8px 16px rgb(0 0 0 / 0.32), 0 0 2px rgb(0 0 0 / 0.28);
-		--mz-elev-flyout: 0 14px 28px rgb(0 0 0 / 0.44), 0 0 8px rgb(0 0 0 / 0.36);
-		--mz-elev-dialog: 0 32px 64px rgb(0 0 0 / 0.48), 0 0 8px rgb(0 0 0 / 0.40);
+  // ===========================================================================
+  // High contrast — Fluent forbids opacity, custom colour and accent here.
+  // Hand everything to the system palette; contours replace shadows and fills.
+  // ===========================================================================
+  @media (forced-colors: active) {
+    :root:root {
+      --mz-bg-base: Canvas;
+      --mz-bg-secondary: Canvas;
+      --mz-bg-tertiary: Canvas;
+      --mz-bg-elevated: Canvas;
+      --mz-backdrop: none;
+      --mz-layer: Canvas;
+      --mz-layer-alt: Canvas;
+      --mz-card: Canvas;
+      --mz-card-secondary: Canvas;
+      --mz-acrylic: Canvas;
+      --mz-acrylic-blur: none;
+      --mz-smoke: transparent;
 
-		--mz-shimmer: rgb(255 255 255 / 0.05);
-		--mz-smoke: rgb(0 0 0 / 0.45);
-	}
+      --mz-control: ButtonFace;
+      --mz-control-hover: ButtonFace;
+      --mz-control-pressed: ButtonFace;
+      --mz-control-disabled: ButtonFace;
+      --mz-control-input-active: Field;
+      --mz-subtle-hover: transparent;
+      --mz-subtle-pressed: transparent;
+      --mz-control-edge: none;
+      --mz-accent-edge: none;
 
-	// =========================================================================
-	// Dark theme — "auto", following the OS. Duplicated rather than shared
-	// because :root[data-theme="light"] must be able to override it.
-	// =========================================================================
-	@media (prefers-color-scheme: dark) {
-		:root:not([data-theme="light"]) {
-			color-scheme: dark;
+      --mz-text-primary: CanvasText;
+      --mz-text-secondary: CanvasText;
+      --mz-text-tertiary: CanvasText;
+      --mz-text-disabled: GrayText;
+      --mz-text-on-accent: HighlightText;
 
-			--mz-bg-base: #202020;
-			--mz-bg-secondary: #1c1c1c;
-			--mz-bg-tertiary: #282828;
-			--mz-bg-elevated: #2c2c2c;
+      --mz-stroke-card: CanvasText;
+      --mz-stroke-control: ButtonText;
+      --mz-stroke-control-strong: ButtonText;
+      --mz-stroke-divider: CanvasText;
+      --mz-stroke-flyout: CanvasText;
+      --mz-focus-outer: Highlight;
+      --mz-focus-inner: Canvas;
 
-			--mz-layer: rgb(58 58 58 / 0.3);
-			--mz-card: #2b2b2b;
-			--mz-card-secondary: rgb(255 255 255 / 0.0326);
+      --mz-accent-text: LinkText;
+      --mz-accent-text-hover: LinkText;
+      --mz-accent-fill: Highlight;
+      --mz-accent-fill-hover: Highlight;
+      --mz-accent-fill-active: Highlight;
+      --mz-accent-subtle: Canvas;
+      --mz-accent-subtle-strong: Canvas;
 
-			--mz-acrylic: rgb(44 44 44 / 0.85);
-			--mz-acrylic-blur: saturate(150%) blur(20px);
+      --mz-success: CanvasText;
+      --mz-success-bg: Canvas;
+      --mz-caution: CanvasText;
+      --mz-caution-bg: Canvas;
+      --mz-critical: CanvasText;
+      --mz-critical-bg: Canvas;
 
-			--mz-text-primary: #ffffff;
-			--mz-text-secondary: rgb(255 255 255 / 0.786);
-			--mz-text-tertiary: rgb(255 255 255 / 0.5442);
-			--mz-text-disabled: rgb(255 255 255 / 0.3628);
-			--mz-text-on-accent: #ffffff;
-
-			--mz-stroke-card: rgb(0 0 0 / 0.1);
-			--mz-stroke-control: rgb(255 255 255 / 0.0698);
-			--mz-stroke-control-strong: rgb(255 255 255 / 0.5442);
-			--mz-stroke-divider: rgb(255 255 255 / 0.0837);
-			--mz-stroke-focus: #ffffff;
-
-			--mz-accent-text: var(--mz-accent-light-2);
-			--mz-accent-fill: var(--mz-accent);
-			--mz-accent-fill-hover: var(--mz-accent-light-1);
-			--mz-accent-fill-active: var(--mz-accent-light-2);
-			--mz-accent-subtle: rgb(118 185 237 / 0.1);
-			--mz-accent-subtle-strong: rgb(118 185 237 / 0.2);
-
-			--mz-elev-layer: 0 0 2px rgb(0 0 0 / 0.24);
-			--mz-elev-control: 0 1px 2px rgb(0 0 0 / 0.28), 0 0 2px rgb(0 0 0 / 0.24);
-			--mz-elev-card: 0 4px 8px rgb(0 0 0 / 0.28), 0 0 2px rgb(0 0 0 / 0.24);
-			--mz-elev-tooltip: 0 8px 16px rgb(0 0 0 / 0.32), 0 0 2px rgb(0 0 0 / 0.28);
-			--mz-elev-flyout: 0 14px 28px rgb(0 0 0 / 0.44), 0 0 8px rgb(0 0 0 / 0.36);
-			--mz-elev-dialog: 0 32px 64px rgb(0 0 0 / 0.48), 0 0 8px rgb(0 0 0 / 0.40);
-
-			--mz-shimmer: rgb(255 255 255 / 0.05);
-			--mz-smoke: rgb(0 0 0 / 0.45);
-		}
-	}
-
-	// =========================================================================
-	// High contrast — Fluent forbids opacity, custom colour and accent here.
-	// Hand everything to the system palette.
-	// =========================================================================
-	@media (forced-colors: active) {
-		:root {
-			--mz-bg-base: Canvas;
-			--mz-bg-secondary: Canvas;
-			--mz-bg-tertiary: Canvas;
-			--mz-bg-elevated: Canvas;
-			--mz-layer: Canvas;
-			--mz-card: Canvas;
-			--mz-card-secondary: Canvas;
-			--mz-acrylic: Canvas;
-			--mz-acrylic-blur: none;
-
-			--mz-text-primary: CanvasText;
-			--mz-text-secondary: CanvasText;
-			--mz-text-tertiary: GrayText;
-			--mz-text-disabled: GrayText;
-			--mz-text-on-accent: HighlightText;
-
-			--mz-stroke-card: CanvasText;
-			--mz-stroke-control: CanvasText;
-			--mz-stroke-control-strong: CanvasText;
-			--mz-stroke-divider: CanvasText;
-			--mz-stroke-focus: CanvasText;
-
-			--mz-accent-text: LinkText;
-			--mz-accent-fill: Highlight;
-			--mz-accent-fill-hover: Highlight;
-			--mz-accent-fill-active: Highlight;
-			--mz-accent-subtle: Canvas;
-			--mz-accent-subtle-strong: Canvas;
-
-			--mz-elev-layer: none;
-			--mz-elev-control: none;
-			--mz-elev-card: none;
-			--mz-elev-tooltip: none;
-			--mz-elev-flyout: none;
-			--mz-elev-dialog: none;
-			--mz-smoke: transparent;
-		}
-	}
+      --mz-elev-control: none;
+      --mz-elev-layer: none;
+      --mz-elev-card: none;
+      --mz-elev-tooltip: none;
+      --mz-elev-flyout: none;
+      --mz-elev-dialog: none;
+    }
+  }
 }

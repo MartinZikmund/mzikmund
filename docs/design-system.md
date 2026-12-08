@@ -1,5 +1,10 @@
 # mzikmund.dev design system
 
+> **Redesign in progress.** Tokens, type ramp, breakpoints and component visuals
+> are now specified in [`design/fluent-redesign.md`](design/fluent-redesign.md),
+> which wins where the two disagree. This file stays the reference for markup,
+> icons, the asset pipeline and the JavaScript hook contract.
+
 Fluent Design translated to the web. Bootstrap was removed; this is the complete
 replacement vocabulary.
 

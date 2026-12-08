@@ -1,116 +1,143 @@
 // =============================================================================
 // Utilities — deliberately small.
 //
-// Bootstrap's utility set was ~1,500 classes; the templates used about 50, and
-// most of those disappear once components own their own spacing. What remains
-// is only what genuinely varies per usage.
+// Only what genuinely varies per usage. Prefer letting a component own its
+// spacing and type over reaching for a utility.
 // =============================================================================
+
+@use "mixins" as mz;
 
 @layer utilities {
 
-	// --- Spacing (4px grid) --------------------------------------------------
-	@each $name, $step in (0: 0, 1: var(--mz-space-1), 2: var(--mz-space-2), 3: var(--mz-space-3), 4: var(--mz-space-4), 5: var(--mz-space-5), 6: var(--mz-space-6), 7: var(--mz-space-7), 8: var(--mz-space-8)) {
-		.mt-#{$name} {
-			margin-block-start: #{$step};
-		}
+  // --- Spacing (4px grid) ----------------------------------------------------
+  @each $name, $step in (0: 0, 1: var(--mz-space-1), 2: var(--mz-space-2), 3: var(--mz-space-3), 4: var(--mz-space-4), 5: var(--mz-space-5), 6: var(--mz-space-6), 7: var(--mz-space-7), 8: var(--mz-space-8)) {
+    .mt-#{$name} {
+      margin-block-start: #{$step};
+    }
 
-		.mb-#{$name} {
-			margin-block-end: #{$step};
-		}
-	}
+    .mb-#{$name} {
+      margin-block-end: #{$step};
+    }
+  }
 
-	// --- Text ----------------------------------------------------------------
-	.text-center {
-		text-align: center;
-	}
+  // --- Type ramp -------------------------------------------------------------
+  .text-caption {
+    @include mz.type(caption);
+  }
 
-	.text-secondary {
-		color: var(--mz-text-secondary);
-	}
+  .text-body {
+    @include mz.type(body);
+  }
 
-	.text-tertiary {
-		color: var(--mz-text-tertiary);
-	}
+  .text-body-strong {
+    @include mz.type(body-strong);
+  }
 
-	.text-accent {
-		color: var(--mz-accent-text);
-	}
+  .text-body-large {
+    @include mz.type(body-large);
+  }
 
-	.text-caption {
-		font-size: var(--mz-text-caption);
-	}
+  .text-subtitle {
+    @include mz.type(subtitle);
+  }
 
-	.text-body-large {
-		font-size: var(--mz-text-body-large);
-	}
+  .text-title {
+    @include mz.type(title);
+  }
 
-	.lead {
-		font-size: var(--mz-text-body-large);
-		line-height: var(--mz-leading-relaxed);
-		color: var(--mz-text-secondary);
-	}
+  .text-title-large {
+    @include mz.type(title-large);
+  }
 
-	.fw-semibold {
-		font-weight: var(--mz-weight-semibold);
-	}
+  .text-display {
+    @include mz.type(display);
+  }
 
-	.no-underline {
-		text-decoration: none;
-	}
+  .lead {
+    @include mz.type(body-large);
+    color: var(--mz-text-secondary);
+    max-width: var(--mz-measure-narrow);
+  }
 
-	// Long unbroken strings (bare autolinked URLs in posts).
-	.break-word {
-		overflow-wrap: anywhere;
-	}
+  // --- Text ------------------------------------------------------------------
+  .text-center {
+    text-align: center;
+  }
 
-	// --- Layout helpers ------------------------------------------------------
-	.flex {
-		display: flex;
-	}
+  .text-secondary {
+    color: var(--mz-text-secondary);
+  }
 
-	.items-center {
-		align-items: center;
-	}
+  .text-tertiary {
+    color: var(--mz-text-tertiary);
+  }
 
-	.justify-center {
-		justify-content: center;
-	}
+  .text-accent {
+    color: var(--mz-accent-text);
+  }
 
-	.justify-between {
-		justify-content: space-between;
-	}
+  .fw-semibold {
+    font-weight: var(--mz-weight-semibold);
+  }
 
-	.flex-wrap {
-		flex-wrap: wrap;
-	}
+  .no-underline {
+    text-decoration: none;
+  }
 
-	.gap-2 {
-		gap: var(--mz-space-2);
-	}
+  // Long unbroken strings (bare autolinked URLs in posts).
+  .break-word {
+    overflow-wrap: anywhere;
+  }
 
-	.gap-3 {
-		gap: var(--mz-space-3);
-	}
+  // --- Layout helpers --------------------------------------------------------
+  .flex {
+    display: flex;
+  }
 
-	.gap-4 {
-		gap: var(--mz-space-4);
-	}
+  .items-center {
+    align-items: center;
+  }
 
-	// Escapes the content container for full-bleed sections.
-	.full-bleed {
-		width: 100vw;
-		margin-inline: calc(50% - 50vw);
-	}
+  .justify-center {
+    justify-content: center;
+  }
 
-	@media (max-width: 47.99rem) {
-		.hide-sm {
-			display: none;
-		}
-	}
+  .justify-between {
+    justify-content: space-between;
+  }
 
-	@media (min-width: 48rem) {
-		.show-sm-only {
-			display: none;
-		}
-	}
+  .flex-wrap {
+    flex-wrap: wrap;
+  }
+
+  .gap-2 {
+    gap: var(--mz-space-2);
+  }
+
+  .gap-3 {
+    gap: var(--mz-space-3);
+  }
+
+  .gap-4 {
+    gap: var(--mz-space-4);
+  }
+
+  // Escapes the content container for full-bleed sections.
+  .full-bleed {
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+  }
+
+  // --- Responsive visibility (md = nav breakpoint) ---------------------------
+  @include mz.down(md) {
+    .hide-sm {
+      display: none;
+    }
+  }
+
+  @include mz.up(md) {
+    .show-sm-only {
+      display: none;
+    }
+  }
 }

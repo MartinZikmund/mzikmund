@@ -24,8 +24,8 @@
 @use "components/comments";
 @use "components/apps";
 
-// Motion last among components: it layers page transitions, scroll-driven
-// entrances and the Reveal highlight over the components defined above.
+// Global motion only (page transitions, shared keyframes). Each component
+// applies its own motion at the end of its own file.
 @use "motion";
 
 @use "utilities";

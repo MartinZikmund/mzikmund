@@ -7,449 +7,465 @@
 
 @layer components {
 
-	.site-header {
-		position: sticky;
-		top: 0;
-		z-index: 50;
-		background-color: var(--mz-acrylic);
-		border-block-end: 1px solid var(--mz-stroke-divider);
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background-color: var(--mz-acrylic);
+    border-block-end: 1px solid var(--mz-stroke-divider);
 
-		// Acrylic is a progressive enhancement — without backdrop-filter the
-		// header stays legible on a near-opaque fill.
-		@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-			-webkit-backdrop-filter: var(--mz-acrylic-blur);
-			backdrop-filter: var(--mz-acrylic-blur);
-		}
-	}
+    // Acrylic is a progressive enhancement — without backdrop-filter the
+    // header stays legible on a near-opaque fill.
+    @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+      -webkit-backdrop-filter: var(--mz-acrylic-blur);
+      backdrop-filter: var(--mz-acrylic-blur);
+    }
+  }
 
-	.site-header__inner {
-		display: flex;
-		align-items: center;
-		gap: var(--mz-space-4);
-		min-height: var(--mz-header-height);
-	}
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--mz-space-4);
+    min-height: var(--mz-header-height);
+  }
 
-	.site-brand {
-		display: flex;
-		align-items: center;
-		flex-shrink: 0;
-		border-radius: var(--mz-radius-control);
-		padding: var(--mz-space-1);
-		margin-inline-start: calc(var(--mz-space-1) * -1);
-		transition: opacity var(--mz-duration-fast) var(--mz-ease-standard);
+  .site-brand {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    border-radius: var(--mz-radius-control);
+    padding: var(--mz-space-1);
+    margin-inline-start: calc(var(--mz-space-1) * -1);
+    transition: opacity var(--mz-duration-fast) var(--mz-ease-standard);
 
-		img {
-			width: 2.25rem;
-			height: auto;
-		}
+    img {
+      width: 2.25rem;
+      height: auto;
+    }
 
-		&:hover {
-			opacity: 0.8;
-		}
-	}
+    &:hover {
+      opacity: 0.8;
+    }
+  }
 
-	// --- Primary navigation --------------------------------------------------
-	.site-nav {
-		display: flex;
-		align-items: center;
-		flex: 1 1 auto;
-		gap: var(--mz-space-1);
-		list-style: none;
-		padding: 0;
-		margin: 0;
-	}
+  // --- Primary navigation --------------------------------------------------
+  .site-nav {
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+    gap: var(--mz-space-1);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
 
-	.site-nav__link {
-		position: relative;
-		display: block;
-		padding: var(--mz-space-2) var(--mz-space-3);
-		border-radius: var(--mz-radius-control);
-		color: var(--mz-text-secondary);
-		font-size: var(--mz-text-body);
-		font-weight: var(--mz-weight-medium);
-		text-decoration: none;
-		white-space: nowrap;
-		transition:
-			background-color var(--mz-duration-fast) var(--mz-ease-standard),
-			color var(--mz-duration-fast) var(--mz-ease-standard);
+  .site-nav__link {
+    position: relative;
+    display: block;
+    padding: var(--mz-space-2) var(--mz-space-3);
+    border-radius: var(--mz-radius-control);
+    color: var(--mz-text-secondary);
+    font-size: var(--mz-text-body);
+    font-weight: var(--mz-weight-medium);
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color var(--mz-duration-fast) var(--mz-ease-standard),
+      color var(--mz-duration-fast) var(--mz-ease-standard);
 
-		&:hover {
-			background-color: var(--mz-shimmer);
-			color: var(--mz-text-primary);
-		}
+    &:hover {
+      background-color: var(--mz-shimmer);
+      color: var(--mz-text-primary);
+    }
 
-		&[aria-current="page"] {
-			color: var(--mz-text-primary);
-			font-weight: var(--mz-weight-semibold);
-		}
+    &[aria-current="page"] {
+      color: var(--mz-text-primary);
+      font-weight: var(--mz-weight-semibold);
+    }
 
-		// Fluent selection indicator: short rounded accent bar, animated in.
-		&[aria-current="page"]::after {
-			content: "";
-			position: absolute;
-			inset-block-end: 0.25rem;
-			inset-inline: 50%;
-			width: 1rem;
-			height: 3px;
-			translate: -50% 0;
-			border-radius: var(--mz-radius-pill);
-			background-color: var(--mz-accent-text);
-			animation: mz-indicator var(--mz-duration-normal) var(--mz-ease-entrance);
-		}
-	}
+    // Fluent selection indicator: short rounded accent bar, animated in.
+    &[aria-current="page"]::after {
+      content: "";
+      position: absolute;
+      inset-block-end: 0.25rem;
+      inset-inline: 50%;
+      width: 1rem;
+      height: 3px;
+      translate: -50% 0;
+      border-radius: var(--mz-radius-pill);
+      background-color: var(--mz-accent-text);
+      animation: mz-indicator var(--mz-duration-normal) var(--mz-ease-entrance);
+    }
+  }
 
-	@keyframes mz-indicator {
-		from {
-			width: 0;
-			opacity: 0;
-		}
+  @keyframes mz-indicator {
+    from {
+      width: 0;
+      opacity: 0;
+    }
 
-		to {
-			width: 1rem;
-			opacity: 1;
-		}
-	}
+    to {
+      width: 1rem;
+      opacity: 1;
+    }
+  }
 
-	// --- Header actions ------------------------------------------------------
-	.site-header__actions {
-		display: flex;
-		align-items: center;
-		gap: var(--mz-space-1);
-		margin-inline-start: auto;
-	}
+  // --- Header actions ------------------------------------------------------
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--mz-space-1);
+    margin-inline-start: auto;
+  }
 
-	// --- Theme menu ----------------------------------------------------------
-	.theme-menu {
-		position: relative;
-	}
+  // --- Theme menu ----------------------------------------------------------
+  .theme-menu {
+    position: relative;
+  }
 
-	.theme-menu__trigger {
-		display: flex;
-		align-items: center;
-		gap: var(--mz-space-2);
-		padding: var(--mz-space-2);
-		border-radius: var(--mz-radius-control);
-		color: var(--mz-text-secondary);
-		transition:
-			background-color var(--mz-duration-fast) var(--mz-ease-standard),
-			color var(--mz-duration-fast) var(--mz-ease-standard);
+  .theme-menu__trigger {
+    display: flex;
+    align-items: center;
+    gap: var(--mz-space-2);
+    padding: var(--mz-space-2);
+    border-radius: var(--mz-radius-control);
+    color: var(--mz-text-secondary);
+    transition:
+      background-color var(--mz-duration-fast) var(--mz-ease-standard),
+      color var(--mz-duration-fast) var(--mz-ease-standard);
 
-		&:hover {
-			background-color: var(--mz-shimmer);
-			color: var(--mz-text-primary);
-		}
-	}
+    &:hover {
+      background-color: var(--mz-shimmer);
+      color: var(--mz-text-primary);
+    }
+  }
 
-	// Flyout — true Acrylic, per Fluent: transient, light-dismiss surfaces get
-	// Acrylic; long-lived ones get Mica.
-	//
-	// It is a popover, so it renders in the top layer. That matters for more
-	// than z-order: a backdrop-filter nested inside the header's own filtered
-	// context samples the header's output rather than the page behind it, so
-	// acrylic only actually frosts once the element escapes that context.
-	.theme-menu__list {
-		position: fixed;
-		// Positioned against the trigger by ThemeSwitchManager on open.
-		inset: auto;
-		z-index: 60;
-		min-width: 10rem;
-		padding: var(--mz-space-1);
-		margin: 0;
-		border: 1px solid var(--mz-stroke-card);
-		list-style: none;
-		background-color: var(--mz-acrylic);
-		border-radius: var(--mz-radius-overlay);
-		// Flyout: elevation 32.
-		box-shadow: var(--mz-elev-flyout);
-		overflow: visible;
+  // Flyout — true Acrylic, per Fluent: transient, light-dismiss surfaces get
+  // Acrylic; long-lived ones get Mica.
+  //
+  // It is a popover, so it renders in the top layer. That matters for more
+  // than z-order: a backdrop-filter nested inside the header's own filtered
+  // context samples the header's output rather than the page behind it, so
+  // acrylic only actually frosts once the element escapes that context.
+  .theme-menu__list {
+    position: fixed;
+    // Positioned against the trigger by ThemeSwitchManager on open.
+    inset: auto;
+    z-index: 60;
+    min-width: 10rem;
+    padding: var(--mz-space-1);
+    margin: 0;
+    border: 1px solid var(--mz-stroke-card);
+    list-style: none;
+    background-color: var(--mz-acrylic);
+    border-radius: var(--mz-radius-overlay);
+    // Flyout: elevation 32.
+    box-shadow: var(--mz-elev-flyout);
+    overflow: visible;
 
-		@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-			-webkit-backdrop-filter: var(--mz-acrylic-blur);
-			backdrop-filter: var(--mz-acrylic-blur);
-		}
+    @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+      -webkit-backdrop-filter: var(--mz-acrylic-blur);
+      backdrop-filter: var(--mz-acrylic-blur);
+    }
 
-		// The UA closed state is `display: none`; only animate the open state.
-		&:popover-open {
-			// Fluent flyouts slide in from the edge they're anchored to.
-			animation: mz-flyout var(--mz-duration-normal) var(--mz-ease-entrance);
-		}
+    // The UA closed state is `display: none`; only animate the open state.
+    &:popover-open {
+      // Fluent flyouts slide in from the edge they're anchored to.
+      animation: mz-flyout var(--mz-duration-normal) var(--mz-ease-entrance);
+    }
 
-		// No dimming behind a menu — Smoke is for modal surfaces only.
-		&::backdrop {
-			background: transparent;
-		}
-	}
+    // No dimming behind a menu — Smoke is for modal surfaces only.
+    &::backdrop {
+      background: transparent;
+    }
+  }
 
-	@keyframes mz-flyout {
-		from {
-			opacity: 0;
-			translate: 0 -0.5rem;
-		}
+  @keyframes mz-flyout {
+    from {
+      opacity: 0;
+      translate: 0 -0.5rem;
+    }
 
-		to {
-			opacity: 1;
-			translate: 0 0;
-		}
-	}
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
 
-	.theme-menu__item {
-		display: flex;
-		align-items: center;
-		gap: var(--mz-space-3);
-		width: 100%;
-		padding: var(--mz-space-2) var(--mz-space-3);
-		border-radius: var(--mz-radius-control);
-		color: var(--mz-text-primary);
-		font-size: var(--mz-text-body);
-		text-align: start;
-		text-decoration: none;
-		transition: background-color var(--mz-duration-fast) var(--mz-ease-standard);
+  .theme-menu__item {
+    display: flex;
+    align-items: center;
+    gap: var(--mz-space-3);
+    width: 100%;
+    padding: var(--mz-space-2) var(--mz-space-3);
+    border-radius: var(--mz-radius-control);
+    color: var(--mz-text-primary);
+    font-size: var(--mz-text-body);
+    text-align: start;
+    text-decoration: none;
+    transition: background-color var(--mz-duration-fast) var(--mz-ease-standard);
 
-		&:hover {
-			background-color: var(--mz-shimmer);
-		}
+    &:hover {
+      background-color: var(--mz-shimmer);
+    }
 
-		// Selected state uses the Fluent vertical accent bar.
-		&[aria-checked="true"] {
-			font-weight: var(--mz-weight-semibold);
-			background-color: var(--mz-accent-subtle);
-			position: relative;
+    // Selected state uses the Fluent vertical accent bar.
+    &[aria-checked="true"] {
+      font-weight: var(--mz-weight-semibold);
+      background-color: var(--mz-accent-subtle);
+      position: relative;
 
-			&::before {
-				content: "";
-				position: absolute;
-				inset-inline-start: 0;
-				inset-block: 25%;
-				width: 3px;
-				border-radius: var(--mz-radius-pill);
-				background-color: var(--mz-accent-text);
-			}
-		}
-	}
+      &::before {
+        content: "";
+        position: absolute;
+        inset-inline-start: 0;
+        inset-block: 25%;
+        width: 3px;
+        border-radius: var(--mz-radius-pill);
+        background-color: var(--mz-accent-text);
+      }
+    }
+  }
 
-	// --- Mobile ---------------------------------------------------------------
-	.site-header__toggle {
-		display: none;
-		padding: var(--mz-space-2);
-		border-radius: var(--mz-radius-control);
-		color: var(--mz-text-secondary);
+  // --- Mobile ---------------------------------------------------------------
+  .site-header__toggle {
+    display: none;
+    padding: var(--mz-space-2);
+    border-radius: var(--mz-radius-control);
+    color: var(--mz-text-secondary);
 
-		&:hover {
-			background-color: var(--mz-shimmer);
-			color: var(--mz-text-primary);
-		}
-	}
+    &:hover {
+      background-color: var(--mz-shimmer);
+      color: var(--mz-text-primary);
+    }
+  }
 
-	@media (max-width: 47.99rem) {
-		.site-header__toggle {
-			display: flex;
-			order: -1;
-			margin-inline-start: calc(var(--mz-space-1) * -1);
-		}
+  @media (max-width: 47.99rem) {
+    .site-header__toggle {
+      display: flex;
+      order: -1;
+      margin-inline-start: calc(var(--mz-space-1) * -1);
+    }
 
-		// Fallback path, used when the browser has no popover support. Stays
-		// OPAQUE: anchored inside the header's filtered context, a backdrop-filter
-		// samples that filtered output rather than the page, so acrylic here would
-		// never frost and the hero would read straight through the menu.
-		.site-nav {
-			position: absolute;
-			inset-inline: 0;
-			inset-block-start: 100%;
-			flex-direction: column;
-			align-items: stretch;
-			gap: var(--mz-space-1);
-			padding: var(--mz-space-2) var(--mz-gutter) var(--mz-space-4);
-			background-color: var(--mz-bg-elevated);
-			border-block-end: 1px solid var(--mz-stroke-divider);
-			// Transient, light-dismiss surface — same elevation as a flyout.
-			box-shadow: var(--mz-elev-flyout);
+    // Fallback path, used when the browser has no popover support. Stays
+    // OPAQUE: anchored inside the header's filtered context, a backdrop-filter
+    // samples that filtered output rather than the page, so acrylic here would
+    // never frost and the hero would read straight through the menu.
+    .site-nav {
+      position: absolute;
+      inset-inline: 0;
+      inset-block-start: 100%;
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--mz-space-1);
+      padding: var(--mz-space-2) var(--mz-gutter) var(--mz-space-4);
+      background-color: var(--mz-bg-elevated);
+      border-block-end: 1px solid var(--mz-stroke-divider);
+      // Transient, light-dismiss surface — same elevation as a flyout.
+      box-shadow: var(--mz-elev-flyout);
 
-			&[hidden] {
-				display: none;
-			}
-		}
+      &[hidden] {
+        display: none;
+      }
+    }
 
-		// The UA hides a closed popover with `[popover]:not(:popover-open)
-		// { display: none }`, but that is a user-agent rule and `.site-nav
-		// { display: flex }` is an author one — the author rule wins, leaving the
-		// menu permanently open. Restate it here so the closed state actually hides.
-		.site-nav[popover]:not(:popover-open) {
-			display: none;
-		}
+    // The UA hides a closed popover with `[popover]:not(:popover-open)
+    // { display: none }`, but that is a user-agent rule and `.site-nav
+    // { display: flex }` is an author one — the author rule wins, leaving the
+    // menu permanently open. Restate it here so the closed state actually hides.
+    .site-nav[popover]:not(:popover-open) {
+      display: none;
+    }
 
-		// Popover path. SiteNav adds the popover attribute only below this
-		// breakpoint (the same element is the desktop nav row). The top layer has
-		// no filtered ancestor, so this is real Acrylic — the material Fluent
-		// specifies for transient, light-dismiss surfaces.
-		.site-nav:popover-open {
-			position: fixed;
-			// Anchored under the header by SiteNav on open.
-			inset: auto;
-			display: flex;
-			width: 100%;
-			// The UA gives every popover `border: solid` and `margin: auto`;
-			// without resetting both, a black 2px border frames the panel and the
-			// auto margin fights the explicit positioning.
-			border: none;
-			border-block-end: 1px solid var(--mz-stroke-divider);
-			margin: 0;
-			background-color: var(--mz-acrylic);
+    // Popover path. SiteNav adds the popover attribute only below this
+    // breakpoint (the same element is the desktop nav row). The top layer has
+    // no filtered ancestor, so this is real Acrylic — the material Fluent
+    // specifies for transient, light-dismiss surfaces.
+    .site-nav:popover-open {
+      position: fixed;
+      // Anchored under the header by SiteNav on open.
+      inset: auto;
+      display: flex;
+      width: 100%;
+      // The UA gives every popover `border: solid` and `margin: auto`;
+      // without resetting both, a black 2px border frames the panel and the
+      // auto margin fights the explicit positioning.
+      border: none;
+      border-block-end: 1px solid var(--mz-stroke-divider);
+      margin: 0;
+      background-color: var(--mz-acrylic);
 
-			@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-				-webkit-backdrop-filter: var(--mz-acrylic-blur);
-				backdrop-filter: var(--mz-acrylic-blur);
-			}
+      @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+        -webkit-backdrop-filter: var(--mz-acrylic-blur);
+        backdrop-filter: var(--mz-acrylic-blur);
+      }
 
-			animation: mz-nav-in var(--mz-duration-fast) var(--mz-ease-entrance);
-		}
+      animation: mz-nav-in var(--mz-duration-fast) var(--mz-ease-entrance);
+    }
 
-		// No Smoke behind a navigation panel — that is for modal surfaces.
-		.site-nav::backdrop {
-			background: transparent;
-		}
+    // No Smoke behind a navigation panel — that is for modal surfaces.
+    .site-nav::backdrop {
+      background: transparent;
+    }
 
-		@keyframes mz-nav-in {
-			from {
-				opacity: 0;
-				translate: 0 -0.5rem;
-			}
+    @keyframes mz-nav-in {
+      from {
+        opacity: 0;
+        translate: 0 -0.5rem;
+      }
 
-			to {
-				opacity: 1;
-				translate: 0 0;
-			}
-		}
+      to {
+        opacity: 1;
+        translate: 0 0;
+      }
+    }
 
-		.site-nav__link {
-			padding: var(--mz-space-3);
-			font-size: var(--mz-text-body-large);
+    .site-nav__link {
+      padding: var(--mz-space-3);
+      font-size: var(--mz-text-body-large);
 
-			// The short bar reads as an artifact in a stacked list; use the
-			// vertical accent bar Fluent applies to left-nav instead.
-			&[aria-current="page"] {
-				background-color: var(--mz-accent-subtle);
-			}
+      // The short bar reads as an artifact in a stacked list; use the
+      // vertical accent bar Fluent applies to left-nav instead.
+      &[aria-current="page"] {
+        background-color: var(--mz-accent-subtle);
+      }
 
-			&[aria-current="page"]::after {
-				inset-block: 25%;
-				inset-inline: 0 auto;
-				width: 3px;
-				height: auto;
-				translate: none;
-				animation: none;
-			}
-		}
-	}
+      &[aria-current="page"]::after {
+        inset-block: 25%;
+        inset-inline: 0 auto;
+        width: 3px;
+        height: auto;
+        translate: none;
+        animation: none;
+      }
+    }
+  }
 
-	@media (min-width: 48rem) {
-		.site-nav[hidden] {
-			display: flex;
-		}
-	}
+  @media (min-width: 48rem) {
+    .site-nav[hidden] {
+      display: flex;
+    }
+  }
 
-	// --- Breadcrumb ----------------------------------------------------------
-	// Models WinUI's BreadcrumbBar, which is the control Fluent specifies for a
-	// hierarchical trail. It replaces the "Back to Blog" button these pages used
-	// to carry: a back button rendered below the page title reads as the primary
-	// action, and it tells you where you came from rather than where you are.
-	.breadcrumb {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--mz-space-1);
-		list-style: none;
-		padding: 0;
-		margin: 0 0 var(--mz-space-3);
-		font-size: var(--mz-text-caption);
-		font-weight: var(--mz-weight-medium);
-	}
+  // --- Breadcrumb ----------------------------------------------------------
+  // Models WinUI's BreadcrumbBar, which is the control Fluent specifies for a
+  // hierarchical trail. It replaces the "Back to Blog" button these pages used
+  // to carry: a back button rendered below the page title reads as the primary
+  // action, and it tells you where you came from rather than where you are.
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mz-space-1);
+    list-style: none;
+    padding: 0;
+    margin: 0 0 var(--mz-space-3);
+    font-size: var(--mz-text-caption);
+    font-weight: var(--mz-weight-medium);
+  }
 
-	.breadcrumb__item {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--mz-space-1);
-	}
+  .breadcrumb__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mz-space-1);
+  }
 
-	.breadcrumb__link {
-		display: inline-flex;
-		align-items: center;
-		padding: var(--mz-space-1) var(--mz-space-2);
-		border-radius: var(--mz-radius-control);
-		color: var(--mz-text-secondary);
-		text-decoration: none;
-		transition:
-			background-color var(--mz-duration-fast) var(--mz-ease-standard),
-			color var(--mz-duration-fast) var(--mz-ease-standard);
+  .breadcrumb__link {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--mz-space-1) var(--mz-space-2);
+    border-radius: var(--mz-radius-control);
+    color: var(--mz-text-secondary);
+    text-decoration: none;
+    transition:
+      background-color var(--mz-duration-fast) var(--mz-ease-standard),
+      color var(--mz-duration-fast) var(--mz-ease-standard);
 
-		&:hover {
-			background-color: var(--mz-shimmer);
-			color: var(--mz-accent-text);
-		}
-	}
+    &:hover {
+      background-color: var(--mz-shimmer);
+      color: var(--mz-accent-text);
+    }
+  }
 
-	// The trailing item is where you are, so it is text rather than a link.
-	.breadcrumb__current {
-		padding: var(--mz-space-1) var(--mz-space-2);
-		color: var(--mz-text-primary);
-		font-weight: var(--mz-weight-semibold);
-	}
+  // The trailing item is where you are, so it is text rather than a link.
+  .breadcrumb__current {
+    padding: var(--mz-space-1) var(--mz-space-2);
+    color: var(--mz-text-primary);
+    font-weight: var(--mz-weight-semibold);
+  }
 
-	.breadcrumb__separator {
-		color: var(--mz-text-tertiary);
-		width: 0.75em;
-		height: 0.75em;
-	}
+  .breadcrumb__separator {
+    color: var(--mz-text-tertiary);
+    width: 0.75em;
+    height: 0.75em;
+  }
 
-	// --- Reading progress ----------------------------------------------------
-	.reading-progress {
-		position: fixed;
-		inset-block-start: 0;
-		inset-inline-start: 0;
-		z-index: 60;
-		height: 2px;
-		width: 0;
-		background: linear-gradient(90deg, var(--mz-accent-text), var(--mz-accent-light-1));
-		transition: width 80ms linear;
-	}
+  // --- Reading progress ----------------------------------------------------
+  .reading-progress {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: 60;
+    height: 2px;
+    width: 0;
+    background: linear-gradient(90deg, var(--mz-accent-text), var(--mz-accent-light-1));
+    transition: width 80ms linear;
+  }
 
-	// --- Back to top ---------------------------------------------------------
-	.back-to-top {
-		position: fixed;
-		inset-block-end: var(--mz-space-5);
-		inset-inline-end: var(--mz-space-5);
-		z-index: 40;
-		display: grid;
-		place-items: center;
-		width: 2.75rem;
-		height: 2.75rem;
-		border-radius: var(--mz-radius-pill);
-		background-color: var(--mz-acrylic);
-		border: 1px solid var(--mz-stroke-card);
-		color: var(--mz-text-primary);
-		// A floating control over content — card level, rising to tooltip on hover.
-		box-shadow: var(--mz-elev-card);
-		opacity: 0;
-		visibility: hidden;
-		translate: 0 0.5rem;
-		transition:
-			opacity var(--mz-duration-normal) var(--mz-ease-standard),
-			translate var(--mz-duration-normal) var(--mz-ease-standard),
-			visibility var(--mz-duration-normal);
+  // --- Back to top ---------------------------------------------------------
+  .back-to-top {
+    position: fixed;
+    inset-block-end: var(--mz-space-5);
+    inset-inline-end: var(--mz-space-5);
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--mz-radius-pill);
+    background-color: var(--mz-acrylic);
+    border: 1px solid var(--mz-stroke-card);
+    color: var(--mz-text-primary);
+    // A floating control over content — card level, rising to tooltip on hover.
+    box-shadow: var(--mz-elev-card);
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 0.5rem;
+    transition:
+      opacity var(--mz-duration-normal) var(--mz-ease-standard),
+      translate var(--mz-duration-normal) var(--mz-ease-standard),
+      visibility var(--mz-duration-normal);
 
-		@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-			-webkit-backdrop-filter: var(--mz-acrylic-blur);
-			backdrop-filter: var(--mz-acrylic-blur);
-		}
+    @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+      -webkit-backdrop-filter: var(--mz-acrylic-blur);
+      backdrop-filter: var(--mz-acrylic-blur);
+    }
 
-		&.is-visible {
-			opacity: 1;
-			visibility: visible;
-			translate: 0 0;
-		}
+    &.is-visible {
+      opacity: 1;
+      visibility: visible;
+      translate: 0 0;
+    }
 
-		&:hover {
-			background-color: var(--mz-bg-elevated);
-			box-shadow: var(--mz-elev-tooltip);
-		}
-	}
+    &:hover {
+      background-color: var(--mz-bg-elevated);
+      box-shadow: var(--mz-elev-tooltip);
+    }
+  }
+}
+
+// --- Motion ------------------------------------------------------------------
+@layer components {
+
+  // Named so the page transition holds the header still (see _motion.scss).
+  .site-header {
+    view-transition-name: site-header;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    // The nav indicator slides between items instead of popping.
+    .site-nav__link[aria-current="page"]::after {
+      view-transition-name: nav-indicator;
+    }
+  }
 }
