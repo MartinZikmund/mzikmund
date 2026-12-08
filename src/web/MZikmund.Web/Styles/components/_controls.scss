@@ -221,6 +221,27 @@
       border-color: ButtonText;
     }
 
+    // The UA would repaint the fill as Canvas but keep HighlightText, which
+    // leaves the label invisible. Opt out and use the system pair explicitly.
+    .btn--accent {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background-color: Highlight;
+      color: HighlightText;
+
+      .icon {
+        fill: HighlightText;
+      }
+    }
+
+    .btn--accent:disabled,
+    .btn--accent[aria-disabled="true"],
+    .btn--accent.is-disabled {
+      border-color: GrayText;
+      background-color: Canvas;
+      color: GrayText;
+    }
+
     .btn--accent-subtle {
       text-decoration: underline;
     }
