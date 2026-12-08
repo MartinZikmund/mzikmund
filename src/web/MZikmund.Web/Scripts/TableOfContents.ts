@@ -13,7 +13,7 @@ export interface TocItem {
  */
 export class TableOfContents {
 	// Must match the xl breakpoint in _mixins.scss, where the TOC moves from an
-	// expander above the article to the right-hand rail.
+	// flyout on a floating button to the right-hand rail.
 	private static readonly StackedBreakpoint = "(max-width: 1279.98px)";
 
 	// A one-entry table of contents is noise.
@@ -26,7 +26,7 @@ export class TableOfContents {
 	private tocContainer: HTMLElement | null = null;
 	private contentContainer: HTMLElement | null = null;
 	private tocList: HTMLElement | null = null;
-	private toggle: HTMLButtonElement | null = null;
+	private flyoutButton: HTMLButtonElement | null = null;
 	private activeItem: HTMLElement | null = null;
 	private headings: TocItem[] = [];
 	private mediaQuery: MediaQueryList | null = null;
@@ -59,7 +59,7 @@ export class TableOfContents {
 		this.buildToc(this.headings);
 		this.setupScrollSpy();
 		this.setupNavigation();
-		this.setupExpander();
+		this.setupFlyout();
 
 		this.tocContainer.classList.add('is-visible');
 	}
@@ -129,22 +129,10 @@ export class TableOfContents {
 		tocNav.className = 'toc__nav';
 		tocNav.setAttribute('aria-label', 'Table of contents');
 
-		// Two headers, one per layout; CSS shows the right one, so only one is
-		// ever in the accessibility tree. The rail gets a plain title, the
-		// stacked layout a real button that expands the list.
 		const title = document.createElement('p');
 		title.className = 'toc__title';
 		title.textContent = 'On this page';
 		tocNav.appendChild(title);
-
-		this.toggle = document.createElement('button');
-		this.toggle.type = 'button';
-		this.toggle.className = 'toc__toggle';
-		this.toggle.setAttribute('aria-expanded', 'false');
-		this.toggle.setAttribute('aria-controls', 'toc-list');
-		this.toggle.innerHTML =
-			'<span>On this page</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg>';
-		tocNav.appendChild(this.toggle);
 
 		this.tocList = document.createElement('ul');
 		this.tocList.className = 'toc__list';
@@ -326,11 +314,7 @@ export class TableOfContents {
 
 			e.preventDefault();
 
-			// On the stacked layout the open list sits between the reader and
-			// the article; collapse it first so the target lands where expected.
-			if (this.mediaQuery?.matches) {
-				this.setExpanded(false);
-			}
+			this.closeFlyout(false);
 
 			const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 			// scroll-margin-top on prose headings supplies the header offset.
@@ -346,26 +330,65 @@ export class TableOfContents {
 		});
 	}
 
-	private setExpanded(expanded: boolean): void {
-		if (!this.tocList || !this.toggle) {
-			return;
-		}
-		this.tocList.hidden = !expanded;
-		this.toggle.setAttribute('aria-expanded', String(expanded));
-	}
-
-	/** Collapsed by default while stacked; always open as the rail. */
-	private setupExpander(): void {
-		if (!this.tocList || !this.toggle) {
+	/** Below the rail breakpoint the list opens as a flyout from a floating button. */
+	private setupFlyout(): void {
+		const button = document.getElementById('toc-button');
+		if (!(button instanceof HTMLButtonElement) || !this.tocContainer) {
 			return;
 		}
 
-		const tocList = this.tocList;
-		this.toggle.addEventListener('click', () => this.setExpanded(tocList.hidden));
+		this.flyoutButton = button;
+		button.hidden = false;
+		button.addEventListener('click', (e) => {
+			if (this.tocContainer?.classList.contains('is-open')) {
+				this.closeFlyout(false);
+			} else {
+				// detail is 0 for keyboard activation: only then does focus move into the list.
+				this.openFlyout(e.detail === 0);
+			}
+		});
+
+		document.addEventListener('keydown', (e) => {
+			if (e.key === 'Escape' && this.tocContainer?.classList.contains('is-open')) {
+				this.closeFlyout(true);
+			}
+		});
+
+		document.addEventListener('pointerdown', (e) => {
+			const target = e.target as Node;
+			if (this.tocContainer?.classList.contains('is-open') &&
+				!this.tocContainer.contains(target) && !button.contains(target)) {
+				this.closeFlyout(false);
+			}
+		});
 
 		this.mediaQuery = window.matchMedia(TableOfContents.StackedBreakpoint);
-		const apply = () => this.setExpanded(!this.mediaQuery!.matches);
-		apply();
-		this.mediaQuery.addEventListener('change', apply);
+		this.mediaQuery.addEventListener('change', () => this.closeFlyout(false));
+	}
+
+	private openFlyout(moveFocus: boolean): void {
+		if (!this.tocContainer || !this.flyoutButton) {
+			return;
+		}
+
+		this.tocContainer.classList.add('is-open');
+		this.flyoutButton.setAttribute('aria-expanded', 'true');
+		if (moveFocus) {
+			const current = this.tocList?.querySelector<HTMLElement>('.toc__link.is-active')
+				?? this.tocList?.querySelector<HTMLElement>('.toc__link');
+			current?.focus({ preventScroll: true });
+		}
+	}
+
+	private closeFlyout(returnFocus: boolean): void {
+		if (!this.tocContainer?.classList.contains('is-open') || !this.flyoutButton) {
+			return;
+		}
+
+		this.tocContainer.classList.remove('is-open');
+		this.flyoutButton.setAttribute('aria-expanded', 'false');
+		if (returnFocus) {
+			this.flyoutButton.focus();
+		}
 	}
 }

@@ -3,7 +3,8 @@
 //
 // From xl: a sticky rail on a layer, items behaving like NavigationView items
 // (subtle hover fill, accent pill on the current section). Below xl: the same
-// list inside an Expander above the article, collapsed by default.
+// list in an acrylic flyout, opened from a floating button beside back-to-top,
+// so the article column never moves.
 // =============================================================================
 
 @use "../mixins" as mz;
@@ -26,46 +27,12 @@
     padding: var(--mz-space-1);
   }
 
-  // Rail heading; the Expander header replaces it below xl.
   .toc__title {
-    display: none;
     padding: var(--mz-space-2) var(--mz-space-3);
     @include mz.type(body-small);
     font-family: var(--mz-font-sans);
     font-weight: var(--mz-weight-semibold);
     color: var(--mz-text-primary);
-  }
-
-  .toc__toggle {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--mz-space-3);
-    width: 100%;
-    min-height: var(--mz-touch-target);
-    padding-inline: var(--mz-space-3);
-    border-radius: var(--mz-radius-control);
-    @include mz.type(body-small);
-    font-weight: var(--mz-weight-semibold);
-    text-align: start;
-
-    @include mz.hover {
-      background-color: var(--mz-subtle-hover);
-    }
-
-    &:active {
-      background-color: var(--mz-subtle-pressed);
-    }
-
-    // Sprite chevron points right: down when collapsed, up when expanded.
-    .icon {
-      color: var(--mz-text-secondary);
-      rotate: 90deg;
-    }
-
-    &[aria-expanded="true"] .icon {
-      rotate: -90deg;
-    }
   }
 
   .toc__list {
@@ -74,15 +41,9 @@
   }
 
   .toc__nav > .toc__list {
-    max-height: 60svh;
+    min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding-block-start: var(--mz-space-1);
-    border-block-start: 1px solid var(--mz-stroke-divider);
-
-    &[hidden] {
-      display: none;
-    }
   }
 
   .toc__item + .toc__item,
@@ -157,27 +118,81 @@
     --toc-indent: var(--mz-space-5);
   }
 
+  // --- Flyout (below xl) ----------------------------------------------------
+  @include mz.down(xl) {
+    .toc {
+      position: fixed;
+      z-index: 41;
+      inset-block-end: calc(max(var(--mz-space-5), env(safe-area-inset-bottom)) + var(--mz-touch-target) + var(--mz-space-2));
+      inset-inline-end: max(var(--mz-space-5), env(safe-area-inset-right));
+      width: min(20rem, calc(100vw - var(--mz-space-5) * 2));
+
+      &.is-visible {
+        display: none;
+      }
+
+      &.is-visible.is-open {
+        display: block;
+      }
+    }
+
+    .toc__nav {
+      @include mz.surface-acrylic;
+      max-height: min(60svh, 28rem);
+      padding: var(--mz-space-1);
+    }
+  }
+
+  // Back-to-top's twin. The TOC button keeps the corner, back-to-top sits left
+  // of it, so the flyout opens straight above the button that owns it.
+  .toc-button {
+    position: fixed;
+    inset-block-end: max(var(--mz-space-5), env(safe-area-inset-bottom));
+    inset-inline-end: max(var(--mz-space-5), env(safe-area-inset-right));
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    width: var(--mz-touch-target);
+    height: var(--mz-touch-target);
+    border: 1px solid var(--mz-stroke-control);
+    border-radius: var(--mz-radius-control);
+    background-color: var(--mz-bg-elevated);
+    color: var(--mz-text-primary);
+    box-shadow: var(--mz-elev-control);
+
+    &[hidden] {
+      display: none;
+    }
+
+    @include mz.hover {
+      background-color: var(--mz-bg-tertiary);
+    }
+
+    &[aria-expanded="true"] {
+      background-color: var(--mz-bg-tertiary);
+    }
+
+    &:focus-visible {
+      @include mz.focus-ring($shadow: var(--mz-elev-control));
+    }
+
+    @include mz.up(xl) {
+      display: none;
+    }
+  }
+
+  @include mz.down(xl) {
+    .toc-button:not([hidden]) ~ .back-to-top {
+      inset-inline-end: calc(max(var(--mz-space-5), env(safe-area-inset-right)) + var(--mz-touch-target) + var(--mz-space-2));
+    }
+  }
+
   // --- Rail ------------------------------------------------------------------
   // Must match TableOfContents.ts StackedBreakpoint.
   @include mz.up(xl) {
     .toc__nav {
       max-height: calc(100svh - var(--mz-header-height) - var(--mz-space-8));
       padding: var(--mz-space-2);
-    }
-
-    .toc__title {
-      display: block;
-    }
-
-    .toc__toggle {
-      display: none;
-    }
-
-    .toc__nav > .toc__list {
-      min-height: 0;
-      max-height: none;
-      padding-block-start: 0;
-      border-block-start: none;
     }
 
     .toc__link {
@@ -190,10 +205,6 @@
 @layer components {
 
   @include mz.motion-safe {
-    .toc__toggle .icon {
-      transition: rotate var(--mz-duration-normal) var(--mz-ease-standard);
-    }
-
     // The pill grows from its centre, as it does in NavigationView.
     .toc__link::before {
       transition:
@@ -201,21 +212,18 @@
         opacity var(--mz-duration-faster) var(--mz-ease-standard);
     }
 
-    .toc__nav > .toc__list:not([hidden]) {
-      animation: toc-expand var(--mz-duration-normal) var(--mz-ease-entrance);
-    }
-
-    @include mz.up(xl) {
-      .toc__nav > .toc__list:not([hidden]) {
-        animation: none;
+    @include mz.down(xl) {
+      .toc.is-open {
+        animation: toc-flyout-in var(--mz-duration-normal) var(--mz-ease-entrance);
       }
     }
   }
 
-  @keyframes toc-expand {
+  // Rises from the button it is anchored to.
+  @keyframes toc-flyout-in {
     from {
       opacity: 0;
-      translate: 0 calc(var(--mz-space-2) * -1);
+      translate: 0 var(--mz-space-2);
     }
   }
 }

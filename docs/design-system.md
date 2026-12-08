@@ -179,7 +179,7 @@ A post page is one `.article-layout` holding, in source order,
 `h1.post-hero__title`, `.post-hero__meta`, then `.post-hero__banner`),
 `aside#toc-container.toc.article-layout__aside` and `.article-layout__main`
 (`article.blog-post` > `.post-content.prose` + `footer.post-footer`, then
-`.comments`). Below `xl` they stack; from `xl` the TOC is a sticky rail and the
+`.comments`). Below `xl` the TOC is a flyout from a floating button beside back-to-top; from `xl` it is a sticky rail and the
 reading column stays centred on the page, with a matching margin on the left. `PostPreview` and `PostEmbed` use the
 same layout without the aside, which collapses it to one centred column.
 
@@ -393,7 +393,7 @@ Renaming any of these silently breaks a feature — no error:
 | `h2/h3/h4` inside `.post-content` | TOC + heading anchors (`a.heading-anchor`; h1/h5/h6 ignored) |
 | `pre` inside `.post-content` | upgraded to `.code-block` by `CodeBlocks.ts` (not `.mermaid`, not inside `.gist`) |
 | `#toc-container` | TOC mount point; hidden until `.is-visible`, `.is-empty` when the post has fewer than two headings (the layout then drops the rail column) |
-| `.toc__toggle`, `#toc-list`, `.toc__link.is-active` | TOC expander below `xl` and the current-section marker |
+| `#toc-button`, `.toc.is-open`, `#toc-list`, `.toc__link.is-active` | Floating TOC button and flyout below `xl`, and the current-section marker |
 | `#theme-dropdown`, `[data-theme-trigger]`, `[data-theme-menu]`, `[data-value]` | theme switcher |
 | `#theme-icon use` | theme icon swap |
 | `[data-nav-toggle]`, `#site-drawer`, `[data-nav-close]` | navigation pane (below `md`) |

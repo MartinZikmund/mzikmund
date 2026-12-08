@@ -3,6 +3,7 @@
 @model MZikmund.Web.Pages.Blog.PostModel
 
 @{
+	var hasToc = MZikmund.Shared.Blog.TableOfContents.HasEnoughHeadings(Model.HtmlContent);
 	MetaTags.Title = Model.BlogPost?.Title ?? "";
 	MetaTags.Description = Model.BlogPost?.Abstract ?? "";
 	MetaTags.Keywords = Model.MetaKeywords;
@@ -21,7 +22,7 @@
 <div class="article-layout">
     @await Html.PartialAsync("_PostHero", Model)
 
-    <aside id="toc-container" class="toc article-layout__aside@(MZikmund.Shared.Blog.TableOfContents.HasEnoughHeadings(Model.HtmlContent) ? "" : " is-empty")">
+    <aside id="toc-container" class="toc article-layout__aside@(hasToc ? "" : " is-empty")">
         <!-- Table of Contents will be generated here by JavaScript -->
     </aside>
 
@@ -36,6 +37,14 @@
         }
     </div>
 </div>
+
+@if (hasToc)
+{
+    @* Shown by TableOfContents.ts below the rail breakpoint; opens the TOC as a flyout. *@
+    <button class="toc-button" id="toc-button" type="button" aria-label="On this page" title="On this page" aria-expanded="false" aria-controls="toc-container" hidden>
+        <svg class="icon icon--lg" aria-hidden="true"><use href="#i-list"></use></svg>
+    </button>
+}
 
 <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
     <svg class="icon icon--lg" aria-hidden="true"><use href="#i-arrow-up"></use></svg>
