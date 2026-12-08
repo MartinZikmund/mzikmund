@@ -35,11 +35,14 @@ public static class AppCatalog
 		new(
 			Slug: "Awaitick",
 			Name: "Awaitick",
-			Tagline: "Count down to the moments you are waiting for.",
-			AccentColor: "#5e35b1",
-			IconPath: null,
-			Platforms: [],
-			StoreLinks: [],
+			Tagline: "Live countdowns to the days you can't wait for, with photos, presets and reminders.",
+			AccentColor: "#047ed6",
+			IconPath: "~/apps/awaitick/icon.png",
+			Platforms: ["Windows"],
+			StoreLinks:
+			[
+				new(AppStore.Microsoft, "https://apps.microsoft.com/detail/9MTGZT3W80BC"),
+			],
 			PrivacyPolicyPath: "/Apps/Awaitick/PrivacyPolicy"),
 
 		new(
