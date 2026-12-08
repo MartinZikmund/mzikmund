@@ -18,9 +18,8 @@ import { announce } from "./LiveAnnouncer";
 export class CodeBlocks {
 	private static readonly FeedbackMs = 2000;
 
-	// Bootstrap Icons "copy" — not in the sprite, and used nowhere else.
 	private static readonly CopyIcon =
-		'<svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"/></svg>';
+		'<svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>';
 
 	private static readonly CheckIcon =
 		'<svg class="icon" aria-hidden="true"><use href="#i-check-lg"></use></svg>';
