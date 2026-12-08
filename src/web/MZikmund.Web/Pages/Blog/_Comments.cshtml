@@ -132,10 +132,10 @@
 		<nav class="comments__sort" aria-label="@Localizer["Comment sort order"]">
 			<a class="comments__sort-link @(Model.SortValue == "top" ? "is-active" : "")"
 			   aria-current="@(Model.SortValue == "top" ? "true" : null)"
-			   href="?sort=top#comments">@Localizer["Top"]</a>
+			   href="?sort=top#comments" data-comment-sort="top">@Localizer["Top"]</a>
 			<a class="comments__sort-link @(Model.SortValue == "new" ? "is-active" : "")"
 			   aria-current="@(Model.SortValue == "new" ? "true" : null)"
-			   href="?sort=new#comments">@Localizer["Newest"]</a>
+			   href="?sort=new#comments" data-comment-sort="new">@Localizer["Newest"]</a>
 		</nav>
 	</header>
 
