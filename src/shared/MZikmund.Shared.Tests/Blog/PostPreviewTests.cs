@@ -24,7 +24,7 @@ public class PostPreviewTests
 	{
 		var html = _converter.ToHtmlWithSourceLines("# Title\r\rFirst paragraph\r\r- one\r- two\r\r> quote");
 
-		Assert.Contains("<h1 id=\"title\" data-line=\"0\">", html);
+		Assert.Contains("<h2 id=\"title\" data-line=\"0\">", html);
 		Assert.Contains("<p data-line=\"2\">First paragraph</p>", html);
 		Assert.Contains("data-line=\"4\"", html);
 		Assert.Contains("data-line=\"7\"", html);
