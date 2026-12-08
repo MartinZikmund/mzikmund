@@ -44,7 +44,9 @@ const ICONS = [
 	'circle-half', 'sun', 'moon-stars',
 	'play-circle', 'play-fill', 'file-earmark-pdf',
 	'list', 'link-45deg', 'check-lg', 'image', 'rss', 'tag', 'folder2-open',
-	'chevron-right',
+	'chevron-right', 'clock',
+	// Site shell and home page.
+	'house', 'journal-text', 'camera-video', 'box-arrow-up-right',
 	// Comments UI.
 	'chat-left-text', 'hand-thumbs-up', 'hand-thumbs-up-fill', 'reply', 'flag',
 	'trash3', 'person-circle', 'google', 'apple', 'envelope', 'x-lg', 'pencil',

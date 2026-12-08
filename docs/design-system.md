@@ -63,12 +63,36 @@ without JS the `prefers-color-scheme` fallback in `_tokens.scss` applies.
 ```html
 <header class="site-header">
   <div class="container site-header__inner">
-    <button class="site-header__toggle" data-nav-toggle aria-expanded="false" aria-controls="site-nav">
-    <a class="site-brand">
-    <ul class="site-nav" id="site-nav">
-      <li><a class="site-nav__link" aria-current="page">
+    <button class="site-header__toggle" data-nav-toggle aria-expanded="false" aria-controls="site-drawer">
+    <a class="site-brand"><img><span class="site-brand__name">
+    <nav class="site-header__nav">            <!-- md and up -->
+      <ul class="site-nav" id="site-nav">
+        <li><a class="site-nav__link" aria-current="page">
     <div class="site-header__actions">
+      <a class="site-header__action">         <!-- icon button -->
+      <div class="theme-menu" id="theme-dropdown">…
+</header>
+
+<dialog class="site-drawer" id="site-drawer">  <!-- below md -->
+  <div class="site-drawer__pane">
+    <div class="site-drawer__header"><button class="site-drawer__close" data-nav-close>
+    <ul class="site-drawer__list">
+      <li><a class="site-drawer__link" aria-current="page"><svg class="icon">Label
+    <ul class="site-drawer__list site-drawer__list--secondary">
 ```
+
+The nav items are declared once in `_Layout.cshtml` (`navItems`) and rendered
+into both the top row and the drawer. `aria-current="page"` draws the accent
+pill in both.
+
+The drawer is a modal `<dialog>` opened with `showModal()`: focus trap, Escape,
+inert background and top layer come from the platform. `.site-drawer__pane`
+must keep filling the dialog with no dialog padding, because `SiteNav` treats a
+click whose target is the `<dialog>` itself as a click on the scrim.
+
+### Footer
+`.site-footer` > `.site-footer__main` (`.site-footer__about`, `.site-footer__nav`,
+`.site-footer__social`) + `.site-footer__meta`.
 
 ### Buttons
 `.btn` plus exactly one variant: `.btn--accent` (primary), `.btn--standard`
@@ -107,8 +131,14 @@ Grid wrapper: `.card-grid` (auto-fitting, no column classes).
 `.badge` + `.badge--accent|subtle|neutral`. Tag pills: `.tag`.
 
 ### Hero
-`.hero` > `.container` > `.hero__inner` with `.hero__eyebrow`, `.hero__title`,
-`.hero__rule`, `.hero__lead`, `.hero__actions`, `.hero__topics`.
+`.hero` > `.container` > `.hero__inner`, which holds two columns from `lg`:
+`.hero__intro` (`.hero__greeting`, `.hero__title`, `.hero__lead`, `.hero__facts` >
+`.hero__fact`, `.hero__actions`) and `nav.hero__paths` — a list of
+`a.hero__path` rows (`.hero__path-icon`, `.hero__path-title`,
+`.hero__path-text`, `.hero__path-chevron`).
+
+The home page body is wrapped in `.home` and closes with `.home-cta`
+(`.home-cta__title`, `.home-cta__text`, `.home-cta__actions`).
 
 Post hero: `.post-hero` > `.post-hero__banner` (image) + `.post-hero__body` >
 `.post-hero__inner`. **The title sits below the image on a solid surface**, not
@@ -170,7 +200,7 @@ so the tokens are named after what a surface **is**, not how deep its shadow is:
 | `--mz-elev-control` | Control (2) | Controls at rest |
 | `--mz-elev-card` | Card (8) | Cards, taxonomy cards, back-to-top |
 | `--mz-elev-tooltip` | Tooltip (16) | Card and back-to-top hover |
-| `--mz-elev-flyout` | Flyout (32) | Theme flyout, mobile nav panel |
+| `--mz-elev-flyout` | Flyout (32) | Theme flyout, navigation pane |
 | `--mz-elev-dialog` | Dialog (128) | Sign-in and report dialogs |
 
 Two rules that come from the guidance rather than taste:
@@ -191,29 +221,29 @@ transient, light-dismiss ones.**
 |---|---|---|
 | Site header | Acrylic-style translucency | Long-lived, but the web idiom of content scrolling under glass is worth keeping |
 | Theme flyout | True Acrylic | Transient and light-dismiss — textbook Acrylic |
-| Mobile nav panel | True Acrylic | Also transient and light-dismiss |
+| Navigation pane | True Acrylic over Smoke | Transient; modal, so it gets the scrim |
 
-Both transient surfaces are **popovers**, which matters for more than z-order: a
+Both transient surfaces are in the **top layer** (the flyout as a popover, the
+pane as a modal dialog), which matters for more than z-order: a
 `backdrop-filter` nested inside an ancestor that itself has a `backdrop-filter`
 samples that ancestor's output rather than the page behind it, so acrylic on a
 surface inside the header never actually frosts. The top layer escapes that, and
 also supplies light-dismiss and Escape — the scripts only handle positioning,
-focus and arrow keys, and both keep a non-popover fallback path.
+focus and arrow keys.
 
-### Three popover gotchas
+### Two popover gotchas
 
-1. `.site-nav` is **both** the desktop nav row and the mobile panel, so `SiteNav`
-   adds the `popover` attribute only below the breakpoint. A popover is
-   `display: none` until opened, which would otherwise erase the desktop nav.
-   It closes before removing the attribute, or the element is stranded in the
-   top layer.
-2. The UA hides a closed popover with `[popover]:not(:popover-open) { display:
-   none }` — a **user-agent** rule, which `.site-nav { display: flex }` (an
-   author rule) beats. The closed state has to be restated in author CSS or the
-   menu is permanently open.
-3. The UA also gives every popover `border: solid` and `margin: auto`. Both need
-   resetting, or a black border frames the panel and the auto margin fights
-   explicit positioning.
+Both apply to the theme flyout (`.theme-menu__list`):
+
+1. The UA hides a closed popover with `[popover]:not(:popover-open) { display:
+   none }` — a **user-agent** rule, which any author `display` on the element
+   beats. Never set `display` on a popover outside `:popover-open`.
+2. The UA also gives every popover `border: solid`, `inset: 0` and
+   `margin: auto`. All need resetting, or a black border frames the menu and
+   the auto margin fights explicit positioning.
+
+The drawer's slide uses `transition-behavior: allow-discrete` on `display` and
+`overlay` plus `@starting-style`; without support it simply appears.
 
 ### Two traps
 
@@ -243,7 +273,8 @@ Sizes: `.icon` (1em), `.icon--lg` (1.25em). Available ids: `i-github`,
 `i-link-45deg`, `i-check-lg`, `i-image`, `i-rss`, `i-tag`, `i-folder2-open`,
 `i-chevron-right`, `i-chat-left-text`, `i-hand-thumbs-up`,
 `i-hand-thumbs-up-fill`, `i-reply`, `i-flag`, `i-trash3`, `i-person-circle`,
-`i-google`, `i-apple`, `i-envelope`, `i-x-lg`, `i-pencil`.
+`i-google`, `i-apple`, `i-envelope`, `i-x-lg`, `i-pencil`, `i-clock`,
+`i-house`, `i-journal-text`, `i-camera-video`, `i-box-arrow-up-right`.
 
 To add one: edit the `ICONS` array in `Scripts/build-assets.mjs`, run
 `npm run build:assets`, and **commit the regenerated sprite**.
@@ -307,7 +338,9 @@ Renaming any of these silently breaks a feature — no error:
 | `#toc-container` | TOC mount point; hidden until `.is-visible` |
 | `#theme-dropdown`, `[data-theme-trigger]`, `[data-theme-menu]`, `[data-value]` | theme switcher |
 | `#theme-icon use` | theme icon swap |
-| `[data-nav-toggle]`, `#site-nav` | mobile navigation |
+| `[data-nav-toggle]`, `#site-drawer`, `[data-nav-close]` | navigation pane (below `md`) |
+| `#site-nav` | top nav row; targeted by the `<noscript>` fallback |
+| `meta[name="theme-color"]` | rewritten by the theme switcher to match the chosen theme |
 | `#back-to-top` + `.is-visible` | back-to-top control |
 | `localStorage["ui-theme"]` | stored theme preference — changing the key resets everyone |
 | `[data-comments-root]` + its `data-post-id` / `data-sort` / `data-page` / `data-page-size` / `data-total` / `data-turnstile-sitekey` / `data-highlight-comment` | comments hydration entry point |

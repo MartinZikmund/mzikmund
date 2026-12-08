@@ -61,7 +61,13 @@ export class ThemeSwitchManager {
 	private static applyTheme(requested: RequestedTheme): void {
 		// The attribute always carries a concrete theme. Gist embeds and the
 		// code themes key off it, and they cannot read a media query.
-		document.documentElement.setAttribute("data-theme", ThemeSwitchManager.resolve(requested));
+		const theme = ThemeSwitchManager.resolve(requested);
+		document.documentElement.setAttribute("data-theme", theme);
+
+		// Browser chrome follows the page, not the OS, once a theme is chosen.
+		// Values are --mz-bg-base; a meta tag cannot read a custom property.
+		const chrome = theme === DisplayTheme.Dark ? "#202020" : "#f3f3f3";
+		document.querySelectorAll('meta[name="theme-color"]').forEach(meta => meta.setAttribute("content", chrome));
 	}
 
 	private static updateIcon(requested: RequestedTheme): void {
