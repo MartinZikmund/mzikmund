@@ -70,12 +70,16 @@ public static class AppCatalog
 
 		new(
 			Slug: "Stopwatch",
-			Name: "Stopwatch",
-			Tagline: "A simple, precise stopwatch with laps.",
-			AccentColor: "#ef6c00",
-			IconPath: null,
-			Platforms: [],
-			StoreLinks: [],
+			Name: "Fluent Stopwatch",
+			Tagline: "A clean, modern stopwatch with laps, notes and several timers at once.",
+			AccentColor: "#8a3d9c",
+			IconPath: "~/apps/stopwatch/icon.png",
+			Platforms: ["Windows", "Web"],
+			StoreLinks:
+			[
+				new(AppStore.Microsoft, "https://apps.microsoft.com/detail/9PLK7B7QQFZ7"),
+				new(AppStore.Web, "https://fluentstopwatch.uno"),
+			],
 			PrivacyPolicyPath: "/Apps/Stopwatch/PrivacyPolicy"),
 	];
 
