@@ -48,11 +48,14 @@ public static class AppCatalog
 		new(
 			Slug: "NightstandAnalogClock",
 			Name: "Nightstand Analog Clock",
-			Tagline: "A calm analog clock for your bedside.",
-			AccentColor: "#37474f",
-			IconPath: null,
-			Platforms: [],
-			StoreLinks: [],
+			Tagline: "A big, simple analog clock for your bedside, with 59 photo backdrops.",
+			AccentColor: "#8e2a1a",
+			IconPath: "~/apps/nightstandanalogclock/icon.png",
+			Platforms: ["Windows"],
+			StoreLinks:
+			[
+				new(AppStore.Microsoft, "https://apps.microsoft.com/detail/9WZDNCRFJTQ5"),
+			],
 			PrivacyPolicyPath: "/Apps/NightstandAnalogClock/PrivacyPolicy"),
 
 		new(

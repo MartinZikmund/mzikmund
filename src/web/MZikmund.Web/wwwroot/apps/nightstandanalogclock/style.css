@@ -1,0 +1,738 @@
+/*
+	Nightstand Analog Clock showcase. Everything is scoped under .nac.
+	The hero is always night: it is the app. The sections below follow the
+	site theme: warm paper in light ("morning"), near black in dark ("night").
+*/
+
+.nac {
+	--nac-accent: #e81123;
+	--nac-bg-opacity: 0.6;
+	--nac-clock-opacity: 1;
+
+	--nac-page: #f4efe7;
+	--nac-surface: #fffdf9;
+	--nac-ink: #1f1b19;
+	--nac-muted: #625a55;
+	--nac-line: #e0d6c8;
+	--nac-ember: #a8321a;
+	--nac-tile: #8e2a1a;
+	--nac-shadow: 0 1px 2px rgb(60 40 20 / 0.08), 0 12px 32px rgb(60 40 20 / 0.1);
+
+	--nac-font: "Segoe UI Variable Display", "Segoe UI", "Inter Variable", system-ui, -apple-system, sans-serif;
+	--nac-gutter: clamp(1.25rem, 5vw, 4rem);
+
+	background: var(--nac-page);
+	color: var(--nac-ink);
+	font-family: var(--nac-font);
+	line-height: 1.55;
+}
+
+html[data-theme="dark"] .nac {
+	--nac-page: #0a0a0e;
+	--nac-surface: #14141b;
+	--nac-ink: #f1eee8;
+	--nac-muted: #a9a4ae;
+	--nac-line: #262630;
+	--nac-ember: #ff8a5c;
+	--nac-tile: #7a2416;
+	--nac-shadow: 0 0 0 1px rgb(255 255 255 / 0.04);
+}
+
+@media (prefers-color-scheme: dark) {
+	html:not([data-theme="light"]) .nac {
+		--nac-page: #0a0a0e;
+		--nac-surface: #14141b;
+		--nac-ink: #f1eee8;
+		--nac-muted: #a9a4ae;
+		--nac-line: #262630;
+		--nac-ember: #ff8a5c;
+		--nac-tile: #7a2416;
+		--nac-shadow: 0 0 0 1px rgb(255 255 255 / 0.04);
+	}
+}
+
+.nac *,
+.nac *::before,
+.nac *::after {
+	box-sizing: border-box;
+}
+
+/* Zero specificity, so the component rules below always win. */
+:where(.nac) :where(h1, h2, h3, p, ul, dl, dd, figure, fieldset) {
+	margin: 0;
+	padding: 0;
+}
+
+:where(.nac) ul {
+	list-style: none;
+}
+
+:where(.nac) fieldset {
+	border: 0;
+	min-width: 0;
+}
+
+.nac img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+
+.nac a:focus-visible,
+.nac button:focus-visible,
+.nac input:focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: 3px;
+	box-shadow: 0 0 0 5px rgb(0 0 0 / 0.6);
+}
+
+.nac-wrap {
+	width: min(72rem, 100%);
+	margin-inline: auto;
+	padding-inline: var(--nac-gutter);
+}
+
+/* ---------- Hero ---------- */
+
+.nac-hero {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	min-height: clamp(36rem, calc(100svh - 4rem), 60rem);
+	overflow: hidden;
+	isolation: isolate;
+	background: #000;
+	color: #fff;
+}
+
+.nac-hero__photo {
+	position: absolute;
+	inset: 0;
+	z-index: -2;
+	background-position: center;
+	background-size: cover;
+	opacity: 0;
+	transition: opacity 0.9s ease;
+}
+
+.nac-hero__photo.is-active {
+	opacity: var(--nac-bg-opacity);
+}
+
+/* Keeps the copy readable on bright photos without flattening the picture. */
+.nac-hero::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: linear-gradient(90deg, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0) 60%);
+	pointer-events: none;
+}
+
+.nac-hero__inner {
+	flex: 1;
+	display: grid;
+	align-items: center;
+	gap: clamp(2rem, 5vw, 4rem);
+	width: min(84rem, 100%);
+	margin-inline: auto;
+	padding: clamp(1.5rem, 4vw, 3rem) var(--nac-gutter) clamp(2rem, 4vw, 3rem);
+}
+
+.nac-hero__copy {
+	text-shadow: 0 1px 14px rgb(0 0 0 / 0.55);
+}
+
+.nac-store {
+	text-shadow: none;
+}
+
+.nac-hero__clock {
+	display: grid;
+	place-items: center;
+}
+
+.nac-clock {
+	width: min(100%, 22rem);
+	height: auto;
+	opacity: var(--nac-clock-opacity);
+	transition: opacity 0.2s linear;
+	filter: drop-shadow(0 2px 18px rgb(0 0 0 / 0.35));
+}
+
+.nac-clock__ring {
+	fill: none;
+	stroke: #fff;
+	stroke-width: 10;
+}
+
+.nac-clock__numerals text {
+	fill: #fff;
+	font-family: var(--nac-font);
+	font-size: 74px;
+	font-weight: 300;
+	text-anchor: middle;
+	dominant-baseline: central;
+}
+
+.nac-clock__hour {
+	fill: #fff;
+}
+
+.nac-clock__minute {
+	fill: #ddd;
+}
+
+.nac-clock__second {
+	fill: var(--nac-accent);
+	transition: fill 0.3s ease;
+}
+
+.nac-back {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	margin-block-end: clamp(1.5rem, 4vw, 3rem);
+	color: rgb(255 255 255 / 0.8);
+	font-size: 0.9rem;
+	text-decoration: none;
+}
+
+.nac-back:hover {
+	color: #fff;
+	text-decoration: underline;
+}
+
+.nac-back .icon {
+	width: 1em;
+	height: 1em;
+}
+
+.nac-eyebrow {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	color: rgb(255 255 255 / 0.85);
+	font-size: 0.8rem;
+	font-weight: 600;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+
+.nac-eyebrow img {
+	width: 2.5rem;
+	height: 2.5rem;
+}
+
+.nac-title {
+	margin-block: 1.25rem 1rem;
+	color: #fff;
+	font-family: var(--nac-font);
+	font-size: clamp(2.6rem, 6.2vw, 5rem);
+	font-weight: 300;
+	letter-spacing: -0.02em;
+	line-height: 1.02;
+	text-wrap: balance;
+}
+
+.nac-lead {
+	max-width: 34rem;
+	color: rgb(255 255 255 / 0.88);
+	font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+	font-weight: 300;
+}
+
+.nac-cta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 1rem 1.25rem;
+	margin-block-start: 2rem;
+}
+
+.nac-cta__note {
+	max-width: 16rem;
+	color: rgb(255 255 255 / 0.75);
+	font-size: 0.88rem;
+}
+
+/* Flat and square on purpose: the app grew up on the Windows 8 Start screen. */
+.nac-store {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.85rem;
+	padding: 0.7rem 1.35rem 0.75rem 1.1rem;
+	background: #fff;
+	color: #111;
+	font-size: 1.15rem;
+	font-weight: 600;
+	line-height: 1.15;
+	text-decoration: none;
+	transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.nac-store:hover {
+	background: #ffe3d6;
+	color: #111;
+	text-decoration: none;
+	transform: translateY(-1px);
+}
+
+.nac-store:active {
+	transform: scale(0.98);
+}
+
+.nac-store .icon {
+	width: 1.6rem;
+	height: 1.6rem;
+	flex: none;
+}
+
+.nac-store small {
+	display: block;
+	font-size: 0.72rem;
+	font-weight: 400;
+	letter-spacing: 0.02em;
+}
+
+/* ---------- Hero command bar ---------- */
+
+.nac-bar {
+	display: none;
+	background: rgb(0 0 0 / 0.5);
+	border-block-start: 1px solid rgb(255 255 255 / 0.12);
+	-webkit-backdrop-filter: blur(14px);
+	backdrop-filter: blur(14px);
+}
+
+.nac--js .nac-bar {
+	display: block;
+}
+
+.nac-bar__inner {
+	display: grid;
+	gap: 1.1rem 2rem;
+	width: min(84rem, 100%);
+	margin-inline: auto;
+	padding: 1.1rem var(--nac-gutter) 1.35rem;
+}
+
+.nac-bar__hint {
+	grid-column: 1 / -1;
+	color: rgb(255 255 255 / 0.7);
+	font-size: 0.88rem;
+}
+
+.nac-bar__group {
+	display: grid;
+	align-content: start;
+	gap: 0.55rem;
+}
+
+.nac-bar__group label,
+.nac-bar__group legend {
+	color: #fff;
+	font-size: 0.78rem;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.nac-bar__group legend {
+	margin-block-end: 0.55rem;
+}
+
+.nac-thumbs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.nac-thumb {
+	padding: 0;
+	border: 2px solid transparent;
+	background: #000;
+	cursor: pointer;
+	opacity: 0.7;
+	transition: opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.nac-thumb img {
+	width: 4.5rem;
+	height: 2.8rem;
+	object-fit: cover;
+}
+
+.nac-thumb:hover {
+	opacity: 1;
+}
+
+.nac-thumb[aria-pressed="true"] {
+	border-color: #fff;
+	opacity: 1;
+}
+
+.nac-range {
+	width: 100%;
+	height: 1.5rem;
+	margin: 0;
+	background: transparent;
+	accent-color: #fff;
+	cursor: pointer;
+}
+
+.nac-swatches {
+	display: flex;
+	gap: 0.5rem;
+}
+
+.nac-swatch {
+	width: 2rem;
+	height: 2rem;
+	padding: 0;
+	border: 2px solid transparent;
+	background: var(--swatch);
+	background-clip: padding-box;
+	cursor: pointer;
+}
+
+.nac-swatch[aria-pressed="true"] {
+	border-color: #fff;
+	background-clip: content-box;
+	padding: 2px;
+}
+
+/* ---------- Sections ---------- */
+
+.nac-section {
+	padding-block: clamp(3.5rem, 8vw, 6.5rem);
+}
+
+.nac-kicker {
+	color: var(--nac-ember);
+	font-size: 0.8rem;
+	font-weight: 600;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+
+.nac-heading {
+	max-width: 22ch;
+	margin-block: 0.75rem clamp(2rem, 4vw, 3rem);
+	color: var(--nac-ink);
+	font-family: var(--nac-font);
+	font-size: clamp(1.9rem, 4vw, 3.1rem);
+	font-weight: 300;
+	letter-spacing: -0.015em;
+	line-height: 1.1;
+	text-wrap: balance;
+}
+
+.nac-tiles {
+	display: grid;
+	gap: 0.5rem;
+	grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+}
+
+.nac-tile {
+	display: flex;
+	flex-direction: column;
+	min-height: 15rem;
+	padding: 1.5rem;
+	background: var(--nac-surface);
+	box-shadow: var(--nac-shadow);
+}
+
+.nac-tile h3 {
+	margin-block: auto 0.4rem;
+	padding-block-start: 1.5rem;
+	color: inherit;
+	font-family: var(--nac-font);
+	font-size: 1.3rem;
+	font-weight: 600;
+	line-height: 1.2;
+}
+
+.nac-tile p {
+	color: var(--nac-muted);
+	font-size: 0.97rem;
+}
+
+.nac-tile__icon {
+	width: 3rem;
+	height: 3rem;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+}
+
+.nac-tile__accent {
+	stroke: var(--nac-accent);
+	fill: var(--nac-accent);
+	stroke-width: 2.5;
+}
+
+.nac-tile--feature {
+	background: var(--nac-tile);
+	color: #fff;
+	box-shadow: none;
+}
+
+.nac-tile--feature p {
+	color: rgb(255 255 255 / 0.85);
+}
+
+.nac-tile__figure {
+	font-size: 5.5rem;
+	font-weight: 200;
+	letter-spacing: -0.04em;
+	line-height: 0.85;
+}
+
+/* ---------- Wall of backdrops ---------- */
+
+.nac-wall {
+	position: relative;
+	display: grid;
+	background: #000;
+	color: #fff;
+}
+
+.nac-wall__image {
+	grid-area: 1 / 1;
+	width: 100%;
+	height: clamp(20rem, 42vw, 38rem);
+	object-fit: cover;
+	opacity: 0.6;
+}
+
+.nac-wall__caption {
+	grid-area: 1 / 1;
+	align-self: end;
+	z-index: 1;
+	padding: 6rem var(--nac-gutter) clamp(1.5rem, 4vw, 3rem);
+	background: linear-gradient(rgb(0 0 0 / 0), rgb(0 0 0 / 0.85) 70%);
+}
+
+.nac-wall__caption h2 {
+	color: #fff;
+	font-family: var(--nac-font);
+	font-size: clamp(2.2rem, 6vw, 4.5rem);
+	font-weight: 300;
+	letter-spacing: -0.02em;
+	line-height: 1.05;
+}
+
+.nac-wall__caption p {
+	max-width: 34rem;
+	margin-block-start: 0.6rem;
+	color: rgb(255 255 255 / 0.85);
+	font-size: 1.05rem;
+}
+
+/* ---------- Screenshots ---------- */
+
+.nac-shots {
+	display: grid;
+	gap: 1.5rem;
+}
+
+.nac-shot img {
+	width: 100%;
+	background: #000;
+	box-shadow: var(--nac-shadow);
+}
+
+.nac-shot--portrait img {
+	max-width: 16rem;
+}
+
+.nac-shot figcaption {
+	margin-block-start: 0.6rem;
+	color: var(--nac-muted);
+	font-size: 0.9rem;
+}
+
+/* ---------- About ---------- */
+
+.nac-section--about {
+	border-block-start: 1px solid var(--nac-line);
+}
+
+.nac-about {
+	display: grid;
+	gap: clamp(2rem, 5vw, 4rem);
+}
+
+.nac-about__story .nac-heading {
+	margin-block-end: 1.25rem;
+}
+
+.nac-about__story p:not(.nac-kicker) {
+	max-width: 36rem;
+	color: var(--nac-muted);
+	font-size: 1.08rem;
+}
+
+.nac-about__story .nac-store {
+	margin-block-start: 2rem;
+	background: var(--nac-ink);
+	color: var(--nac-page);
+}
+
+.nac-about__story .nac-store:hover {
+	background: var(--nac-ember);
+	color: var(--nac-page);
+}
+
+.nac-about__story .nac-store:focus-visible,
+.nac-facts a:focus-visible {
+	outline-color: var(--nac-ember);
+	box-shadow: none;
+}
+
+.nac-facts {
+	align-self: start;
+	border-block-start: 1px solid var(--nac-line);
+}
+
+.nac-facts > div {
+	display: grid;
+	gap: 0.25rem 1.5rem;
+	padding-block: 1rem;
+	border-block-end: 1px solid var(--nac-line);
+}
+
+.nac-facts dt {
+	color: var(--nac-muted);
+	font-size: 0.78rem;
+	font-weight: 600;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+.nac-facts dd {
+	font-size: 1.05rem;
+}
+
+.nac-links {
+	display: grid;
+	gap: 0.35rem;
+}
+
+.nac-links a {
+	color: var(--nac-ember);
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+	overflow-wrap: anywhere;
+}
+
+.nac-links a:hover {
+	color: var(--nac-ink);
+}
+
+/* ---------- Wider screens ---------- */
+
+@media (min-width: 40rem) {
+	.nac-bar__inner {
+		grid-template-columns: 1fr 1fr;
+	}
+
+	.nac-bar__group--backdrops {
+		grid-column: 1 / -1;
+	}
+
+	.nac-facts > div {
+		grid-template-columns: 9rem 1fr;
+		align-items: baseline;
+	}
+
+	/* Column widths follow each screenshot's aspect ratio so the row lines up. */
+	.nac-shots {
+		grid-template-columns: 1.287fr 0.562fr;
+		align-items: start;
+	}
+
+	.nac-shot--landscape {
+		grid-row: 2;
+		grid-column: 1 / -1;
+	}
+
+	.nac-shot--portrait img {
+		max-width: none;
+	}
+}
+
+@media (min-width: 62rem) {
+	.nac-hero__inner {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	}
+
+	.nac-clock {
+		width: min(100%, 34rem, 62svh);
+	}
+
+	.nac-bar__inner {
+		grid-template-columns: auto minmax(9rem, 1fr) minmax(9rem, 1fr) auto;
+		align-items: start;
+	}
+
+	.nac-bar__group--backdrops {
+		grid-column: auto;
+	}
+
+	.nac-about {
+		grid-template-columns: 1.2fr 1fr;
+		align-items: start;
+	}
+
+	.nac-shots {
+		grid-template-columns: 1.287fr 1.779fr 0.562fr;
+	}
+
+	.nac-shot--landscape {
+		grid-row: auto;
+		grid-column: auto;
+	}
+}
+
+@media (max-width: 61.99rem) {
+	.nac-hero::before {
+		background: linear-gradient(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.55));
+	}
+
+	.nac-hero__clock {
+		order: -1;
+	}
+
+	.nac-back {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.nac-hero__photo,
+	.nac-clock,
+	.nac-clock__second,
+	.nac-store,
+	.nac-thumb {
+		transition: none;
+	}
+
+	.nac-store:hover,
+	.nac-store:active {
+		transform: none;
+	}
+
+	/* The second hand never stops moving, so it sits this one out. */
+	.nac-clock__second-hand {
+		display: none;
+	}
+}
+
+@media (max-width: 39.99rem) {
+	.nac-tile {
+		min-height: 11.5rem;
+	}
+}
