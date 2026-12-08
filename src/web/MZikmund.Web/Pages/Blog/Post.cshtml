@@ -21,7 +21,7 @@
 <div class="article-layout">
     @await Html.PartialAsync("_PostHero", Model)
 
-    <aside id="toc-container" class="toc article-layout__aside">
+    <aside id="toc-container" class="toc article-layout__aside@(MZikmund.Shared.Blog.TableOfContents.HasEnoughHeadings(Model.HtmlContent) ? "" : " is-empty")">
         <!-- Table of Contents will be generated here by JavaScript -->
     </aside>
 
