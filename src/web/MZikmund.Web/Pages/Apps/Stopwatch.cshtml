@@ -1,0 +1,256 @@
+@page "/Apps/Stopwatch"
+@using MZikmund.Web.Apps
+@{
+	var app = AppCatalog.Find("Stopwatch")!;
+	var storeUrl = app.StoreLinks.First(link => link.Store == AppStore.Microsoft).Url;
+	var webUrl = app.StoreLinks.First(link => link.Store == AppStore.Web).Url;
+	const string RepoUrl = "https://github.com/MartinZikmund/stopwatch";
+
+	MetaTags.Title = app.Name;
+	MetaTags.Description = app.Tagline;
+	ViewData[ViewDataProperties.FullBleed] = true;
+}
+
+@section Head {
+	<link rel="stylesheet" href="~/apps/stopwatch/style.css" asp-append-version="true" />
+}
+
+@section Scripts {
+	<script src="~/apps/stopwatch/stopwatch.js" asp-append-version="true" defer></script>
+}
+
+<div class="fsw" data-accent="orchid">
+	<section class="fsw-hero">
+		<div class="fsw-wrap">
+			<a class="fsw-back" href="/Apps">
+				<svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+				All apps
+			</a>
+
+			<div class="fsw-intro">
+				<img class="fsw-intro__icon" src="~/apps/stopwatch/glyph.png" alt="" width="96" height="96" />
+				<h1 class="fsw-intro__title">Fluent Stopwatch</h1>
+				<p class="fsw-intro__lead">Start, stop, time! A clean, modern stopwatch with laps, notes and room for more than one timer.</p>
+				<div class="fsw-actions">
+					<a class="fsw-button fsw-button--accent" href="@storeUrl" target="_blank" rel="noopener">
+						<svg class="icon" aria-hidden="true"><use href="#i-microsoft"></use></svg>
+						Get it from Microsoft Store
+					</a>
+					<a class="fsw-button" href="@webUrl" target="_blank" rel="noopener">
+						<svg class="icon" aria-hidden="true"><use href="#i-box-arrow-up-right"></use></svg>
+						Open in your browser
+					</a>
+				</div>
+			</div>
+
+			<div class="fsw-window" data-fsw-demo>
+				<div class="fsw-window__titlebar" aria-hidden="true">
+					<img src="~/apps/stopwatch/glyph.png" alt="" width="16" height="16" />
+					<span>Fluent Stopwatch</span>
+					<span class="fsw-window__caption">
+						<svg viewBox="0 0 10 10"><path d="M0 5h10" /></svg>
+						<svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" rx="1.5" /></svg>
+						<svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" /></svg>
+					</span>
+				</div>
+
+				<div class="fsw-window__body">
+					<div class="fsw-time" role="timer" aria-label="Elapsed time">
+						<span data-fsw-main>00:00:42</span><span class="fsw-time__fraction">.<span data-fsw-fraction>28</span></span>
+					</div>
+
+					<div class="fsw-controls">
+						<button class="fsw-round" type="button" data-fsw-reset aria-label="Reset">
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 13.5 4 9l4.5-4.5M4 9h10a5.5 5.5 0 0 1 0 11h-3" /></svg>
+						</button>
+						<button class="fsw-round fsw-round--accent" type="button" data-fsw-toggle aria-label="Start">
+							<svg class="fsw-round__play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11.3-6.8a1 1 0 0 0 0-1.72L9.5 4.34A1 1 0 0 0 8 5.2z" /></svg>
+							<svg class="fsw-round__pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4.5" height="15" rx="1.2" /><rect x="13.5" y="4.5" width="4.5" height="15" rx="1.2" /></svg>
+						</button>
+						<button class="fsw-round" type="button" data-fsw-lap aria-label="Lap" disabled>
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h13l-3 4.5 3 4.5H5" /></svg>
+						</button>
+					</div>
+
+					<table class="fsw-laps">
+						<caption>
+							<span>Laps</span>
+							<span data-fsw-average>Average: 00:00:08.45</span>
+						</caption>
+						<thead>
+							<tr>
+								<th scope="col">Lap</th>
+								<th scope="col">Lap time</th>
+								<th scope="col">Total time</th>
+							</tr>
+						</thead>
+						<tbody data-fsw-laps>
+							<tr><th scope="row">5</th><td>00:00:04.51</td><td>00:00:42.28</td></tr>
+							<tr><th scope="row">4 <span class="fsw-laps__mark">Fastest</span></th><td>00:00:03.72</td><td>00:00:37.77</td></tr>
+							<tr><th scope="row">3 <span class="fsw-laps__mark">Slowest</span></th><td>00:00:15.52</td><td>00:00:34.05</td></tr>
+							<tr><th scope="row">2</th><td>00:00:07.92</td><td>00:00:18.53</td></tr>
+							<tr><th scope="row">1</th><td>00:00:10.61</td><td>00:00:10.61</td></tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+			<p class="fsw-hero__hint">That one up there is a working miniature. Hit the flag to record a lap.</p>
+		</div>
+	</section>
+
+	<section class="fsw-section">
+		<div class="fsw-wrap">
+			<h2 class="fsw-heading">What it does</h2>
+			<p class="fsw-sub">It measures time. It also does a few things most stopwatches skip.</p>
+
+			<ul class="fsw-cards">
+				<li class="fsw-card">
+					<svg class="fsw-card__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h13l-3 4.5 3 4.5H5" /></svg>
+					<div>
+						<h3>Laps, ranked as you go</h3>
+						<p>Press the flag to record a lap. The fastest and the slowest get marked, and the average sits right above the list.</p>
+					</div>
+				</li>
+				<li class="fsw-card">
+					<svg class="fsw-card__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4" /></svg>
+					<div>
+						<h3>A note for every lap</h3>
+						<p>Write down who ran it, what went wrong, or which pizza that timing belongs to.</p>
+					</div>
+				</li>
+				<li class="fsw-card">
+					<svg class="fsw-card__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 14v5h14v-5" /></svg>
+					<div>
+						<h3>Export to CSV or JSON</h3>
+						<p>When the session is over, take the laps to a spreadsheet or a script.</p>
+					</div>
+				</li>
+				<li class="fsw-card">
+					<svg class="fsw-card__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V8a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v8H3zM14 6h5" /></svg>
+					<div>
+						<h3>Several stopwatches in tabs</h3>
+						<p>Time more than one thing at once and give each stopwatch its own name. Two are free, more come with Pro.</p>
+					</div>
+					<span class="fsw-badge">Pro</span>
+				</li>
+				<li class="fsw-card">
+					<svg class="fsw-card__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" /></svg>
+					<div>
+						<h3>Big or tiny, your call</h3>
+						<p>On Windows it goes full screen for the big moment, or shrinks into a small always-on-top overlay while you work.</p>
+					</div>
+				</li>
+				<li class="fsw-card">
+					<svg class="fsw-card__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2" /><path d="M8 21h8M12 9v3l2 1" /></svg>
+					<div>
+						<h3>Keeps the screen on</h3>
+						<p>One switch stops your device from dozing off while the clock is running.</p>
+					</div>
+				</li>
+				<li class="fsw-card">
+					<svg class="fsw-card__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" /></svg>
+					<div>
+						<h3>Light, dark or system</h3>
+						<p>Follows your system theme out of the box, or stays in the one you pick.</p>
+					</div>
+				</li>
+				<li class="fsw-card">
+					<svg class="fsw-card__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="m4 18 5-4.5 3.5 3L16 13l5 5" /></svg>
+					<div>
+						<h3>Your own background</h3>
+						<p>Give every stopwatch its own background colour. With Pro you can put a photo behind it and set how much of it shows through.</p>
+					</div>
+					<span class="fsw-badge">Pro</span>
+				</li>
+			</ul>
+		</div>
+	</section>
+
+	<section class="fsw-section fsw-section--tinted">
+		<div class="fsw-wrap">
+			<h2 class="fsw-heading">Make it yours</h2>
+			<p class="fsw-sub">The buttons pick up your Windows accent colour, and the background is up to you. Try an accent on this page:</p>
+
+			<div class="fsw-swatches" role="group" aria-label="Accent colour for this page">
+				<button type="button" class="fsw-swatch" data-fsw-accent="orchid" aria-pressed="true"><span></span>Orchid</button>
+				<button type="button" class="fsw-swatch" data-fsw-accent="teal" aria-pressed="false"><span></span>Teal</button>
+				<button type="button" class="fsw-swatch" data-fsw-accent="blue" aria-pressed="false"><span></span>Blue</button>
+				<button type="button" class="fsw-swatch" data-fsw-accent="orange" aria-pressed="false"><span></span>Orange</button>
+			</div>
+
+			<div class="fsw-shots">
+				<figure class="fsw-shot fsw-shot--wide">
+					<img src="~/apps/stopwatch/screenshot-dark.webp" alt="Fluent Stopwatch in dark theme, running at 1 minute 56 seconds with five laps listed and the fastest and slowest marked" width="1408" height="983" loading="lazy" />
+					<figcaption>Dark theme</figcaption>
+				</figure>
+				<figure class="fsw-shot fsw-shot--wide">
+					<img src="~/apps/stopwatch/screenshot-light.webp" alt="Fluent Stopwatch in light theme with a teal pause button and the list of laps" width="1471" height="1040" loading="lazy" />
+					<figcaption>Light theme</figcaption>
+				</figure>
+				<figure class="fsw-shot">
+					<img src="~/apps/stopwatch/screenshot-image.webp" alt="Fluent Stopwatch with a photo of a running track as the background" width="1190" height="898" loading="lazy" />
+					<figcaption>A photo in the background</figcaption>
+				</figure>
+				<figure class="fsw-shot">
+					<img src="~/apps/stopwatch/screenshot-color.webp" alt="Fluent Stopwatch with a solid blue background colour" width="1269" height="968" loading="lazy" />
+					<figcaption>A background colour</figcaption>
+				</figure>
+				<figure class="fsw-shot">
+					<img src="~/apps/stopwatch/screenshot-settings.webp" alt="Settings page with the keep screen on switch, theme, background image, opacity and colour options and a live preview" width="1233" height="983" loading="lazy" />
+					<figcaption>Settings with a live preview</figcaption>
+				</figure>
+			</div>
+		</div>
+	</section>
+
+	<section class="fsw-section">
+		<div class="fsw-wrap fsw-wrap--narrow">
+			<h2 class="fsw-heading">Where to get it</h2>
+			<p class="fsw-sub">Free, in English and Czech, with an optional Pro upgrade inside the app.</p>
+
+			<table class="fsw-platforms">
+				<thead>
+					<tr>
+						<th scope="col">Platform</th>
+						<th scope="col">Status</th>
+						<th scope="col"><span class="fsw-visually-hidden">Link</span></th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<th scope="row">Windows</th>
+						<td>Windows 10 and 11, on x64, x86 and ARM64</td>
+						<td><a class="fsw-button fsw-button--accent" href="@storeUrl" target="_blank" rel="noopener">Microsoft Store</a></td>
+					</tr>
+					<tr>
+						<th scope="row">Web</th>
+						<td>Runs right in the browser, nothing to install</td>
+						<td><a class="fsw-button" href="@webUrl" target="_blank" rel="noopener">fluentstopwatch.uno</a></td>
+					</tr>
+					<tr>
+						<th scope="row">Android</th>
+						<td>In the works, not on Google Play yet</td>
+						<td></td>
+					</tr>
+					<tr>
+						<th scope="row">iOS</th>
+						<td>In the works, not on the App Store yet</td>
+						<td></td>
+					</tr>
+				</tbody>
+			</table>
+
+			<p class="fsw-fineprint">Built with .NET and Uno Platform, and open source under GPL-3.0.</p>
+
+			<ul class="fsw-links">
+				@if (app.PrivacyPolicyPath is not null)
+				{
+					<li><a href="@app.PrivacyPolicyPath"><svg class="icon" aria-hidden="true"><use href="#i-shield-check"></use></svg>Privacy policy</a></li>
+				}
+				<li><a href="@RepoUrl" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-github"></use></svg>Source on GitHub</a></li>
+				<li><a href="@RepoUrl/issues" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-flag"></use></svg>Report a problem</a></li>
+				<li><a href="/Apps"><svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg>All apps</a></li>
+			</ul>
+		</div>
+	</section>
+</div>
