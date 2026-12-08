@@ -58,9 +58,9 @@ public static class AppCatalog
 		new(
 			Slug: "SmsTicket",
 			Name: "SMS Ticket",
-			Tagline: "Buy public transport SMS tickets in a few taps.",
-			AccentColor: "#0277bd",
-			IconPath: null,
+			Tagline: "Public transport SMS tickets for 13 Czech cities, ready to send in a few taps.",
+			AccentColor: "#0472d8",
+			IconPath: "~/apps/smsticket/icon.png",
 			Platforms: ["Android"],
 			StoreLinks:
 			[

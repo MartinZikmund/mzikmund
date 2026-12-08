@@ -1,0 +1,796 @@
+/* SMS Ticket showcase. Everything is scoped under .smst.
+   Palette and shapes come from the app: Fluent neutrals, the #0472D8 accent,
+   blue city-code badges, and the overhead-wire blue of its store graphics. */
+
+@font-face {
+	font-family: "SMST Open Sans";
+	src: url("opensans-extrabold.woff2") format("woff2");
+	font-weight: 800;
+	font-display: swap;
+}
+
+.smst {
+	--st-bg: #f3f3f3;
+	--st-bg-tint: #e9eef5;
+	--st-card: #ffffff;
+	--st-border: #e0e0e0;
+	--st-text: #1a1a1a;
+	--st-muted: #5c5c5c;
+	--st-accent: #0472d8;
+	--st-accent-strong: #035fb5;
+	--st-on-accent: #ffffff;
+	--st-tram: #ff3d00;
+	--st-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(10 61 145 / 0.08);
+	--st-display: "SMST Open Sans", "Open Sans", "Segoe UI", system-ui, sans-serif;
+
+	background: var(--st-bg);
+	color: var(--st-text);
+	overflow-x: clip;
+}
+
+:root[data-theme="dark"] .smst {
+	--st-bg: #202020;
+	--st-bg-tint: #18202b;
+	--st-card: #2b2b2b;
+	--st-border: #3a3a3a;
+	--st-text: #ffffff;
+	--st-muted: #c5c5c5;
+	--st-accent: #5aa7f0;
+	--st-accent-strong: #8ec5f7;
+	--st-on-accent: #0a1a2e;
+	--st-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.3);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) .smst {
+		--st-bg: #202020;
+		--st-bg-tint: #18202b;
+		--st-card: #2b2b2b;
+		--st-border: #3a3a3a;
+		--st-text: #ffffff;
+		--st-muted: #c5c5c5;
+		--st-accent: #5aa7f0;
+		--st-accent-strong: #8ec5f7;
+		--st-on-accent: #0a1a2e;
+		--st-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.3);
+	}
+}
+
+.smst *,
+.smst *::before,
+.smst *::after {
+	box-sizing: border-box;
+}
+
+.smst :where(h1, h2, h3, p, ul, ol, figure) {
+	margin: 0;
+	padding: 0;
+}
+
+.smst :where(ul, ol) {
+	list-style: none;
+}
+
+.smst-wrap {
+	width: min(100% - 2.5rem, 70rem);
+	margin-inline: auto;
+}
+
+.smst a:focus-visible,
+.smst-gallery:focus-visible {
+	outline: 3px solid var(--st-accent);
+	outline-offset: 3px;
+	border-radius: 6px;
+}
+
+/* ---- Hero ---------------------------------------------------------------- */
+
+.smst-hero,
+.smst-cta {
+	position: relative;
+	color: #fff;
+	background:
+		radial-gradient(60rem 40rem at 88% 0%, rgb(63 162 255 / 0.65) 0%, transparent 60%),
+		radial-gradient(45rem 40rem at 0% 100%, rgb(4 114 216 / 0.8) 0%, transparent 65%),
+		linear-gradient(160deg, #0a3d91 0%, #0472d8 100%);
+	overflow: hidden;
+}
+
+.smst-hero a:focus-visible,
+.smst-cta a:focus-visible {
+	outline-color: #fff;
+}
+
+.smst-wires {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	fill: none;
+	stroke: #fff;
+	stroke-width: 2.5;
+	opacity: 0.16;
+	pointer-events: none;
+}
+
+.smst-wires path {
+	vector-effect: non-scaling-stroke;
+}
+
+.smst-hero__grid {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+	gap: 3rem;
+	align-items: center;
+	padding-block: clamp(3rem, 7vw, 5.5rem) 0;
+}
+
+.smst-hero__copy {
+	padding-block-end: clamp(3rem, 7vw, 5.5rem);
+}
+
+.smst-brand {
+	display: flex;
+	align-items: center;
+	gap: 0.875rem;
+	font-weight: 600;
+	font-size: 1.25rem;
+	letter-spacing: 0.02em;
+}
+
+.smst-brand img {
+	width: 3.5rem;
+	height: 3.5rem;
+	border-radius: 0.875rem;
+	box-shadow: 0 8px 24px rgb(0 0 0 / 0.3);
+}
+
+.smst-hero__title {
+	margin-block-start: 1.75rem;
+	font-family: var(--st-display);
+	font-weight: 800;
+	font-size: clamp(2.4rem, 5.4vw, 4.25rem);
+	line-height: 1.04;
+	letter-spacing: -0.02em;
+	color: #fff;
+	text-wrap: balance;
+}
+
+.smst-hero__lead {
+	margin-block-start: 1.5rem;
+	max-width: 34rem;
+	font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+	line-height: 1.55;
+	color: rgb(255 255 255 / 0.92);
+}
+
+.smst-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.875rem;
+	margin-block-start: 2rem;
+}
+
+.smst-store {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.75rem;
+	padding: 0.625rem 1.375rem 0.625rem 1.125rem;
+	border-radius: 0.5rem;
+	background: #fff;
+	color: #0a3d91;
+	font-weight: 700;
+	font-size: 1.125rem;
+	line-height: 1.15;
+	text-decoration: none;
+	box-shadow: 0 10px 30px rgb(0 0 0 / 0.25);
+	transition: translate 0.2s ease, box-shadow 0.2s ease;
+}
+
+.smst-store:hover {
+	color: #0a3d91;
+	translate: 0 -2px;
+	box-shadow: 0 14px 34px rgb(0 0 0 / 0.3);
+}
+
+.smst-store .icon {
+	width: 1.75rem;
+	height: 1.75rem;
+}
+
+.smst-store small {
+	display: block;
+	font-size: 0.6875rem;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	opacity: 0.75;
+}
+
+.smst-ghost {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.875rem 1.125rem;
+	border: 1px solid rgb(255 255 255 / 0.45);
+	border-radius: 0.5rem;
+	color: #fff;
+	font-weight: 600;
+	text-decoration: none;
+	transition: background-color 0.2s ease;
+}
+
+.smst-ghost:hover {
+	color: #fff;
+	background: rgb(255 255 255 / 0.14);
+}
+
+.smst-ghost .icon {
+	width: 1.25rem;
+	height: 1.25rem;
+}
+
+.smst-hero__meta {
+	margin-block-start: 1.5rem;
+	font-size: 0.9375rem;
+	color: rgb(255 255 255 / 0.78);
+}
+
+.smst-hero__stage {
+	position: relative;
+	align-self: end;
+	justify-self: center;
+	width: min(100%, 21rem);
+	/* The phone sinks below the hero edge, like the feature graphic. */
+	margin-block-end: -7rem;
+}
+
+/* ---- Phone frame --------------------------------------------------------- */
+
+.smst-phone {
+	padding: 0.5rem;
+	border-radius: 2.25rem;
+	background: linear-gradient(145deg, #2b2f36, #0c0d10);
+	box-shadow: 0 30px 60px rgb(0 0 0 / 0.35);
+}
+
+.smst-phone img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: 1.8rem;
+}
+
+.smst-float {
+	position: absolute;
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+	padding: 0.875rem 1rem;
+	border-radius: 0.75rem;
+	background: #fff;
+	color: #1a1a1a;
+	font-size: 0.8125rem;
+	box-shadow: 0 18px 40px rgb(0 0 0 / 0.3);
+	animation: smst-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.smst-float--sms {
+	top: 16%;
+	left: -5.5rem;
+	align-items: flex-end;
+	animation-delay: 0.25s;
+}
+
+.smst-float--active {
+	top: 47%;
+	right: -4.5rem;
+	min-width: 11rem;
+	animation-delay: 0.45s;
+}
+
+.smst-float__label,
+.smst-float__hint,
+.smst-float em {
+	color: #5c5c5c;
+	font-style: normal;
+}
+
+.smst-float__row {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.smst-float__row em {
+	margin-inline-start: auto;
+}
+
+.smst-float strong {
+	font-size: 1.25rem;
+	font-weight: 600;
+}
+
+.smst-bubble {
+	padding: 0.4rem 0.9rem;
+	border-radius: 1.1rem 1.1rem 0.25rem 1.1rem;
+	background: #0472d8;
+	color: #fff;
+	font-weight: 700;
+	font-size: 1.05rem;
+	letter-spacing: 0.08em;
+}
+
+.smst-progress {
+	display: block;
+	height: 3px;
+	margin-block-start: 0.35rem;
+	border-radius: 3px;
+	background: #d6d6d6;
+	overflow: hidden;
+}
+
+.smst-progress span {
+	display: block;
+	width: 84%;
+	height: 100%;
+	background: #0472d8;
+	transform-origin: left;
+	animation: smst-countdown 14s linear infinite alternate;
+}
+
+.smst-code {
+	display: inline-grid;
+	place-items: center;
+	min-width: 2.75rem;
+	padding: 0.3rem 0.45rem;
+	border-radius: 0.25rem;
+	background: var(--st-accent, #0472d8);
+	color: var(--st-on-accent, #fff);
+	font-weight: 700;
+	font-size: 0.75rem;
+	line-height: 1.2;
+	letter-spacing: 0.03em;
+}
+
+.smst-float .smst-code {
+	background: #0472d8;
+	color: #fff;
+	min-width: 0;
+}
+
+@keyframes smst-rise {
+	from {
+		opacity: 0;
+		translate: 0 1.25rem;
+	}
+}
+
+@keyframes smst-countdown {
+	to {
+		transform: scaleX(0.35);
+	}
+}
+
+/* ---- Sections ------------------------------------------------------------ */
+
+.smst-section {
+	padding-block: clamp(3.5rem, 8vw, 6rem);
+}
+
+.smst-section--tint {
+	background: var(--st-bg-tint);
+}
+
+.smst-eyebrow {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.6rem;
+	color: var(--st-accent);
+	font-weight: 700;
+	font-size: 0.8125rem;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+.smst-eyebrow::before {
+	content: "";
+	width: 0.7rem;
+	height: 0.7rem;
+	border: 3px solid var(--st-tram);
+	border-radius: 50%;
+}
+
+.smst-h2 {
+	margin-block-start: 0.75rem;
+	font-family: var(--st-display);
+	font-weight: 800;
+	font-size: clamp(1.8rem, 3.6vw, 2.75rem);
+	line-height: 1.1;
+	letter-spacing: -0.015em;
+	color: var(--st-text);
+	text-wrap: balance;
+}
+
+.smst :where(h3) {
+	font-size: 1.1875rem;
+	font-weight: 700;
+	line-height: 1.3;
+	color: var(--st-text);
+}
+
+.smst-text,
+.smst-stop p,
+.smst-ticket p,
+.smst-facts p {
+	color: var(--st-muted);
+	line-height: 1.6;
+}
+
+.smst-text a {
+	color: var(--st-accent);
+	font-weight: 600;
+}
+
+/* How it works: a tram line with three stops. */
+
+.smst-line {
+	position: relative;
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 2rem;
+	margin-block-start: 3rem;
+	counter-reset: stop;
+}
+
+.smst-line::before {
+	content: "";
+	position: absolute;
+	top: 1.125rem;
+	left: 1.25rem;
+	right: 0;
+	height: 6px;
+	border-radius: 6px;
+	background: linear-gradient(90deg, var(--st-tram) 0 calc(100% - 3rem), transparent);
+}
+
+.smst-stop {
+	position: relative;
+	padding-block-start: 3.75rem;
+	padding-inline-end: 1rem;
+	counter-increment: stop;
+}
+
+.smst-stop::before {
+	content: counter(stop);
+	position: absolute;
+	top: 0;
+	left: 0;
+	display: grid;
+	place-items: center;
+	width: 2.625rem;
+	height: 2.625rem;
+	border: 5px solid var(--st-tram);
+	border-radius: 50%;
+	background: var(--st-bg);
+	color: var(--st-text);
+	font-family: var(--st-display);
+	font-weight: 800;
+}
+
+.smst-stop p {
+	margin-block-start: 0.5rem;
+}
+
+/* Features: paper tickets with a tear-off stub. */
+
+.smst-tickets {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+	gap: 1.25rem;
+	margin-block-start: 2.5rem;
+}
+
+.smst-ticket {
+	--notch: 0.7rem;
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	padding: 1.5rem 1.5rem 1.5rem 6.5rem;
+	min-height: 10.5rem;
+	border-radius: 0.75rem;
+	background:
+		radial-gradient(circle at 5rem 0, var(--st-bg-tint) var(--notch), transparent calc(var(--notch) + 0.5px)),
+		radial-gradient(circle at 5rem 100%, var(--st-bg-tint) var(--notch), transparent calc(var(--notch) + 0.5px)),
+		var(--st-card);
+	box-shadow: var(--st-shadow);
+}
+
+.smst-ticket::before {
+	content: "";
+	position: absolute;
+	top: 1.25rem;
+	bottom: 1.25rem;
+	left: 5rem;
+	border-inline-start: 2px dashed var(--st-border);
+}
+
+.smst-ticket__stub {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	display: grid;
+	place-items: center;
+	width: 5rem;
+	color: var(--st-accent);
+	font-family: var(--st-display);
+	font-weight: 800;
+	font-size: 0.9375rem;
+	letter-spacing: 0.02em;
+	white-space: nowrap;
+	writing-mode: vertical-rl;
+	rotate: 180deg;
+}
+
+.smst-ticket p {
+	margin-block-start: 0.5rem;
+	font-size: 0.9688rem;
+}
+
+/* Screenshots */
+
+.smst-gallery {
+	display: flex;
+	gap: clamp(1.25rem, 3vw, 2.25rem);
+	margin-block-start: 2.5rem;
+	padding: 0.5rem max(1.25rem, (100% - 70rem) / 2) 2rem;
+	overflow-x: auto;
+	scroll-snap-type: x proximity;
+	scroll-padding-inline: max(1.25rem, (100% - 70rem) / 2);
+	scrollbar-width: thin;
+	scrollbar-color: var(--st-accent) transparent;
+}
+
+.smst-gallery li {
+	flex: none;
+	width: min(68vw, 16.5rem);
+	scroll-snap-align: start;
+}
+
+.smst-gallery .smst-phone {
+	border-radius: 1.9rem;
+	padding: 0.4rem;
+	box-shadow: 0 16px 36px rgb(0 0 0 / 0.22);
+}
+
+.smst-gallery .smst-phone img {
+	border-radius: 1.5rem;
+}
+
+.smst-gallery figcaption {
+	margin-block-start: 1rem;
+	padding-inline: 0.25rem;
+	color: var(--st-muted);
+	font-size: 0.9375rem;
+	font-weight: 600;
+	text-align: center;
+}
+
+/* Cities */
+
+.smst-cities {
+	display: grid;
+	grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+	gap: 3rem;
+	align-items: start;
+}
+
+.smst-cities .smst-text {
+	margin-block-start: 1.25rem;
+}
+
+.smst-citylist {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+	gap: 0.625rem;
+}
+
+.smst-citylist li {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	padding: 0.5rem 0.75rem 0.5rem 0.5rem;
+	border: 1px solid var(--st-border);
+	border-radius: 0.375rem;
+	background: var(--st-card);
+	font-weight: 600;
+}
+
+.smst-citylist .smst-code {
+	min-width: 3.25rem;
+	padding-block: 0.5rem;
+}
+
+/* Facts */
+
+.smst-facts {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+	gap: 1.25rem;
+	margin-block-start: 2.5rem;
+}
+
+.smst-facts li {
+	padding: 1.5rem;
+	border: 1px solid var(--st-border);
+	border-block-start: 4px solid var(--st-accent);
+	border-radius: 0.5rem;
+	background: var(--st-card);
+}
+
+.smst-facts p {
+	margin-block-start: 0.5rem;
+}
+
+/* ---- Closing call to action ---------------------------------------------- */
+
+.smst-cta__inner {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding-block: clamp(3.5rem, 8vw, 5.5rem);
+	text-align: center;
+}
+
+.smst-cta__tram {
+	width: 5.5rem;
+	height: 5.5rem;
+	padding: 0.75rem;
+	border-radius: 1.375rem;
+	background: #fff;
+	box-shadow: 0 10px 30px rgb(0 0 0 / 0.3);
+}
+
+.smst-cta .smst-h2 {
+	margin-block-start: 1.5rem;
+	color: #fff;
+}
+
+.smst-cta .smst-actions {
+	justify-content: center;
+}
+
+.smst-links {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.5rem 1.75rem;
+	margin-block-start: 2.25rem;
+}
+
+.smst-links a {
+	color: #fff;
+	font-weight: 600;
+	text-decoration: underline;
+	text-decoration-color: rgb(255 255 255 / 0.45);
+	text-underline-offset: 0.25em;
+}
+
+.smst-links a:hover {
+	text-decoration-color: #fff;
+}
+
+/* ---- Responsive ---------------------------------------------------------- */
+
+@media (max-width: 75rem) {
+	.smst-float--sms {
+		left: -2.5rem;
+	}
+
+	.smst-float--active {
+		right: -1.5rem;
+	}
+}
+
+@media (max-width: 56rem) {
+	.smst-hero__grid {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0;
+	}
+
+	.smst-hero__copy {
+		padding-block-end: 3rem;
+	}
+
+	.smst-hero__stage {
+		width: min(100% - 5rem, 18rem);
+	}
+
+	.smst-cities {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 2rem;
+	}
+
+	.smst-line {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 2.25rem;
+	}
+
+	.smst-line::before {
+		top: 1.25rem;
+		bottom: 0;
+		left: 1.125rem;
+		right: auto;
+		width: 6px;
+		height: auto;
+		background: linear-gradient(180deg, var(--st-tram) 0 calc(100% - 3rem), transparent);
+	}
+
+	.smst-stop {
+		padding-block-start: 0.4rem;
+		padding-inline: 4rem 0;
+	}
+}
+
+@media (max-width: 30rem) {
+	.smst-float--sms {
+		left: -2.25rem;
+	}
+
+	.smst-float--active {
+		right: -2.25rem;
+		min-width: 9.5rem;
+	}
+
+	.smst-citylist {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	}
+
+	.smst-citylist li {
+		gap: 0.5rem;
+		font-size: 0.875rem;
+	}
+
+	.smst-citylist .smst-code {
+		min-width: 2.75rem;
+	}
+
+	.smst-ticket {
+		padding-inline-start: 5.5rem;
+	}
+
+	.smst-ticket {
+		background:
+			radial-gradient(circle at 4rem 0, var(--st-bg-tint) var(--notch), transparent calc(var(--notch) + 0.5px)),
+			radial-gradient(circle at 4rem 100%, var(--st-bg-tint) var(--notch), transparent calc(var(--notch) + 0.5px)),
+			var(--st-card);
+	}
+
+	.smst-ticket::before {
+		left: 4rem;
+	}
+
+	.smst-ticket__stub {
+		width: 4rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.smst-float,
+	.smst-progress span {
+		animation: none;
+	}
+
+	.smst-store,
+	.smst-ghost {
+		transition: none;
+	}
+
+	.smst-store:hover {
+		translate: none;
+	}
+}
