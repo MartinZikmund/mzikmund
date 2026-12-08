@@ -1,0 +1,678 @@
+/* Awaitick showcase. Everything is scoped under .awaitick. */
+
+.awaitick {
+	/* Brand colours, taken from the app icon and store artwork. */
+	--aw-sky: #28afea;
+	--aw-blue: #047ed6;
+	--aw-deep: #0b59a2;
+	--aw-navy: #0a1b4d;
+	--aw-clip: #3ccbf4;
+	--aw-star: #f8fd05;
+
+	--aw-surface: #f4f8fd;
+	--aw-tint: #e6f0fb;
+	--aw-card: #ffffff;
+	--aw-text: #0b1b3f;
+	--aw-muted: #45577a;
+	--aw-line: rgb(11 27 63 / 0.12);
+	--aw-link: #0560b8;
+	--aw-shadow: 0 1px 2px rgb(10 27 77 / 0.08), 0 18px 40px -18px rgb(10 27 77 / 0.35);
+
+	background: var(--aw-surface);
+	color: var(--aw-text);
+	font-family: "Inter Variable", "Segoe UI Variable Text", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	line-height: 1.6;
+	overflow-x: clip;
+}
+
+html[data-theme="dark"] .awaitick {
+	--aw-surface: #070d22;
+	--aw-tint: #0b1533;
+	--aw-card: #101c40;
+	--aw-text: #eaf1ff;
+	--aw-muted: #a6b5d8;
+	--aw-line: rgb(255 255 255 / 0.12);
+	--aw-link: #6fd0f7;
+	--aw-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 18px 40px -18px rgb(0 0 0 / 0.8);
+}
+
+@media (prefers-color-scheme: dark) {
+	html:not([data-theme="light"]) .awaitick {
+		--aw-surface: #070d22;
+		--aw-tint: #0b1533;
+		--aw-card: #101c40;
+		--aw-text: #eaf1ff;
+		--aw-muted: #a6b5d8;
+		--aw-line: rgb(255 255 255 / 0.12);
+		--aw-link: #6fd0f7;
+		--aw-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 18px 40px -18px rgb(0 0 0 / 0.8);
+	}
+}
+
+.awaitick *,
+.awaitick *::before,
+.awaitick *::after {
+	box-sizing: border-box;
+}
+
+.awaitick h1,
+.awaitick h2,
+.awaitick h3,
+.awaitick p,
+.awaitick ul,
+.awaitick figure {
+	margin: 0;
+}
+
+.awaitick ul {
+	padding: 0;
+	list-style: none;
+}
+
+.awaitick img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+
+.awaitick .icon {
+	flex: none;
+	width: 1.15em;
+	height: 1.15em;
+	fill: currentColor;
+}
+
+.awaitick .aw-wrap {
+	width: 100%;
+	max-width: 76rem;
+	margin-inline: auto;
+	padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+/* --- Hero ---------------------------------------------------------------- */
+
+.awaitick .aw-hero,
+.awaitick .aw-cta {
+	position: relative;
+	isolation: isolate;
+	color: #fff;
+	background:
+		radial-gradient(60rem 36rem at 12% -10%, rgb(62 148 240 / 0.95), transparent 65%),
+		radial-gradient(40rem 30rem at 100% 110%, rgb(40 175 234 / 0.28), transparent 70%),
+		linear-gradient(160deg, #1657c4 0%, #0d3391 45%, var(--aw-navy) 100%);
+}
+
+/* The drifting specks from the store artwork. */
+.awaitick .aw-hero__dots {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background-image:
+		radial-gradient(circle, rgb(248 253 5 / 0.75) 0 2.5px, transparent 3px),
+		radial-gradient(circle, rgb(60 203 244 / 0.7) 0 3px, transparent 3.5px),
+		radial-gradient(circle, rgb(255 255 255 / 0.4) 0 2px, transparent 2.5px),
+		radial-gradient(circle, rgb(60 203 244 / 0.45) 0 2px, transparent 2.5px);
+	background-size: 31rem 23rem, 37rem 29rem, 19rem 17rem, 43rem 13rem;
+	background-position: 4rem 6rem, 21rem 15rem, 9rem 2rem, 30rem 9rem;
+	animation: aw-twinkle 7s ease-in-out infinite alternate;
+}
+
+@keyframes aw-twinkle {
+	from { opacity: 0.45; }
+	to { opacity: 1; }
+}
+
+.awaitick .aw-hero__inner {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+	align-items: center;
+	gap: clamp(2.5rem, 5vw, 5rem);
+	padding-block: clamp(3rem, 7vw, 6rem) clamp(3.5rem, 8vw, 7rem);
+}
+
+.awaitick .aw-brand {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.75rem;
+	font-size: 1.125rem;
+	font-weight: 650;
+	letter-spacing: 0.01em;
+}
+
+.awaitick .aw-brand img {
+	width: 2.75rem;
+	height: 2.75rem;
+}
+
+.awaitick .aw-hero__title {
+	margin-block-start: 1.5rem;
+	font-size: clamp(2.5rem, 5.4vw, 4.25rem);
+	font-weight: 800;
+	line-height: 1.04;
+	letter-spacing: -0.03em;
+	text-wrap: balance;
+	text-shadow: 0 2px 24px rgb(10 27 77 / 0.35);
+}
+
+/* The yellow-to-cyan dash that sits under every store screenshot heading. */
+.awaitick .aw-hero__title::after {
+	content: "";
+	display: block;
+	width: 4.5rem;
+	height: 0.3rem;
+	margin-block-start: 1.5rem;
+	border-radius: 1rem;
+	background: linear-gradient(90deg, var(--aw-star), var(--aw-clip));
+}
+
+.awaitick .aw-hero__lead {
+	max-width: 34rem;
+	margin-block-start: 1.5rem;
+	font-size: clamp(1.0625rem, 1.4vw, 1.2rem);
+	color: rgb(255 255 255 / 0.88);
+}
+
+.awaitick .aw-hero__actions {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.875rem;
+	margin-block-start: 2rem;
+}
+
+.awaitick .aw-hero__note {
+	font-size: 0.9375rem;
+	color: rgb(255 255 255 / 0.75);
+}
+
+.awaitick .aw-button {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.7rem;
+	padding: 0.85rem 1.4rem;
+	border-radius: 0.6rem;
+	background: var(--aw-star);
+	color: #0a1b4d;
+	font-weight: 700;
+	text-decoration: none;
+	box-shadow: 0 10px 30px -10px rgb(248 253 5 / 0.6);
+	transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.awaitick .aw-button:hover {
+	color: #0a1b4d;
+	transform: translateY(-2px);
+	box-shadow: 0 16px 34px -10px rgb(248 253 5 / 0.7);
+}
+
+.awaitick .aw-button:focus-visible,
+.awaitick .aw-links a:focus-visible {
+	outline: 3px solid #fff;
+	outline-offset: 3px;
+}
+
+/* --- The calendar: the app icon, blown up and filled with live tiles ------ */
+
+.awaitick .aw-calendar {
+	position: relative;
+	border-radius: 1.25rem;
+	background: linear-gradient(135deg, var(--aw-sky), var(--aw-blue));
+	box-shadow: 0 40px 80px -30px rgb(3 10 40 / 0.8), 0 0 0 1px rgb(255 255 255 / 0.12) inset;
+	rotate: 1.2deg;
+}
+
+.awaitick .aw-calendar__header {
+	padding: 1.6rem 1.25rem 1rem;
+	border-radius: 1.25rem 1.25rem 0 0;
+	background: linear-gradient(100deg, #0077d2, var(--aw-deep));
+	color: rgb(255 255 255 / 0.85);
+	font-size: 0.8125rem;
+	font-weight: 600;
+	letter-spacing: 0.14em;
+	text-align: center;
+	text-transform: uppercase;
+}
+
+.awaitick .aw-calendar__clip {
+	position: absolute;
+	top: -1.1rem;
+	left: 17%;
+	width: 1.1rem;
+	height: 2.9rem;
+	border-radius: 1rem;
+	background: var(--aw-clip);
+	box-shadow: 0 0 0 0.35rem rgb(0 0 0 / 0.07);
+}
+
+.awaitick .aw-calendar__clip + .aw-calendar__clip {
+	left: auto;
+	right: 17%;
+}
+
+.awaitick .aw-calendar__page {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.75rem;
+	padding: 0.75rem;
+}
+
+.awaitick .aw-tile {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	min-height: 11rem;
+	padding: 1rem 1.1rem;
+	border-radius: 0.5rem;
+	overflow: hidden;
+	color: #fff;
+	background: #0d1f3c center / cover no-repeat;
+	text-shadow: 0 1px 12px rgb(0 0 0 / 0.55);
+}
+
+.awaitick .aw-tile--lead {
+	grid-column: 1 / -1;
+	min-height: 17rem;
+}
+
+.awaitick .aw-tile--christmas {
+	background-image: linear-gradient(rgb(13 31 60 / 0.15), rgb(13 31 60 / 0.35)), url("bg-christmas.webp");
+}
+
+.awaitick .aw-tile--newyear {
+	background-image: linear-gradient(rgb(20 30 60 / 0.3), rgb(20 30 60 / 0.45)), url("bg-newyear.webp");
+}
+
+/* A solid-colour card, as the app makes them when you skip the photo. */
+.awaitick .aw-tile--summer {
+	background: linear-gradient(135deg, #f59e0b, #e8590c);
+}
+
+.awaitick .aw-tile__time {
+	font-weight: 300;
+	font-variant-numeric: tabular-nums;
+	text-align: center;
+}
+
+.awaitick .aw-tile__time p {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	line-height: 1;
+}
+
+.awaitick .aw-tile__time small {
+	margin-block-start: 0.25em;
+	font-size: 0.875rem;
+}
+
+.awaitick .aw-tile__days span {
+	font-size: 2.75rem;
+}
+
+.awaitick .aw-tile__rest {
+	display: flex;
+	justify-content: center;
+	gap: 1rem;
+	margin-block-start: 0.5rem;
+}
+
+.awaitick .aw-tile__rest span {
+	font-size: 1.75rem;
+}
+
+.awaitick .aw-tile__rest small {
+	font-size: 0.75rem;
+}
+
+.awaitick .aw-tile--lead .aw-tile__days span {
+	font-size: 4.5rem;
+}
+
+.awaitick .aw-tile--lead .aw-tile__days small {
+	font-size: 1.25rem;
+}
+
+.awaitick .aw-tile--lead .aw-tile__rest {
+	gap: 1.75rem;
+	margin-block-start: 0.75rem;
+}
+
+.awaitick .aw-tile--lead .aw-tile__rest span {
+	font-size: 2.75rem;
+}
+
+.awaitick .aw-tile--lead .aw-tile__rest small {
+	font-size: 1rem;
+}
+
+.awaitick .aw-tile__celebration {
+	margin-block: auto;
+	font-size: 1.75rem;
+	font-weight: 300;
+	line-height: 1.15;
+	text-align: center;
+}
+
+.awaitick .aw-tile--lead .aw-tile__celebration {
+	font-size: 2.75rem;
+}
+
+.awaitick .aw-tile__name {
+	margin-block-start: 0.75rem;
+	font-size: 1.125rem;
+	font-weight: 400;
+	line-height: 1.2;
+}
+
+.awaitick .aw-tile--lead .aw-tile__name {
+	font-size: 1.625rem;
+}
+
+.awaitick [hidden] {
+	display: none !important;
+}
+
+/* --- Sections ------------------------------------------------------------ */
+
+.awaitick .aw-section {
+	padding-block: clamp(3.5rem, 8vw, 6.5rem);
+}
+
+.awaitick .aw-section--tint {
+	background: var(--aw-tint);
+}
+
+.awaitick .aw-heading {
+	max-width: 44rem;
+	margin: 0 auto clamp(2.5rem, 6vw, 4.5rem);
+	text-align: center;
+}
+
+.awaitick .aw-heading--start {
+	margin: 0 0 1.75rem;
+	text-align: start;
+}
+
+.awaitick .aw-heading h2,
+.awaitick .aw-cta h2 {
+	font-size: clamp(1.875rem, 3.6vw, 2.75rem);
+	font-weight: 800;
+	line-height: 1.1;
+	letter-spacing: -0.025em;
+	text-wrap: balance;
+}
+
+.awaitick .aw-heading p {
+	margin-block-start: 1rem;
+	font-size: 1.125rem;
+	color: var(--aw-muted);
+}
+
+.awaitick .aw-feature,
+.awaitick .aw-extras,
+.awaitick .aw-pro {
+	display: grid;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+	align-items: center;
+	gap: clamp(1.75rem, 5vw, 4.5rem);
+}
+
+.awaitick .aw-feature + .aw-feature {
+	margin-block-start: clamp(3rem, 7vw, 6rem);
+}
+
+.awaitick .aw-feature--flip .aw-feature__copy {
+	order: 2;
+}
+
+.awaitick .aw-feature--flip,
+.awaitick .aw-pro {
+	grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+
+.awaitick .aw-feature h3 {
+	font-size: clamp(1.5rem, 2.4vw, 1.875rem);
+	font-weight: 750;
+	line-height: 1.15;
+	letter-spacing: -0.02em;
+	text-wrap: balance;
+}
+
+/* A little calendar tab above each feature heading. */
+.awaitick .aw-feature h3::before {
+	content: "";
+	display: block;
+	width: 2.25rem;
+	height: 0.3rem;
+	margin-block-end: 1.1rem;
+	border-radius: 1rem;
+	background: linear-gradient(90deg, var(--aw-blue), var(--aw-clip));
+}
+
+.awaitick .aw-feature p {
+	margin-block-start: 0.9rem;
+	font-size: 1.0625rem;
+	color: var(--aw-muted);
+}
+
+.awaitick .aw-shot img {
+	width: 100%;
+	border-radius: 0.6rem;
+	border: 1px solid var(--aw-line);
+	box-shadow: var(--aw-shadow);
+}
+
+.awaitick .aw-list {
+	display: grid;
+	gap: 0.9rem;
+}
+
+.awaitick .aw-list li {
+	position: relative;
+	padding-inline-start: 2rem;
+	color: var(--aw-muted);
+}
+
+.awaitick .aw-list strong {
+	color: var(--aw-text);
+	font-weight: 650;
+}
+
+/* The star from the app icon, on its blue calendar square. */
+.awaitick .aw-list li::before {
+	content: "";
+	position: absolute;
+	inset-inline-start: 0;
+	top: 0.2em;
+	width: 1.25rem;
+	height: 1.25rem;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' rx='5' fill='%230a8ade'/%3E%3Cpath fill='%23f8fd05' d='M10 3.6l1.9 4.2 4.6.5-3.4 3.1 1 4.5-4.1-2.3-4.1 2.3 1-4.5-3.4-3.1 4.6-.5z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* --- Closing call to action ---------------------------------------------- */
+
+.awaitick .aw-cta__inner {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding-block: clamp(3.5rem, 8vw, 6rem) clamp(2.5rem, 5vw, 3.5rem);
+	text-align: center;
+}
+
+.awaitick .aw-cta__icon {
+	width: 6rem;
+	height: 6rem;
+	filter: drop-shadow(0 18px 24px rgb(3 10 40 / 0.5));
+}
+
+.awaitick .aw-cta h2 {
+	margin-block-start: 1.25rem;
+}
+
+.awaitick .aw-platforms {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 1rem;
+	width: min(100%, 52rem);
+	margin-block-start: 2.5rem;
+}
+
+.awaitick .aw-platforms__item {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0.75rem;
+	padding: 1.5rem 1rem;
+	border-radius: 0.9rem;
+	border: 1px dashed rgb(255 255 255 / 0.3);
+	font-size: 0.9375rem;
+	color: rgb(255 255 255 / 0.75);
+}
+
+.awaitick .aw-platforms__item--live {
+	border: 1px solid rgb(255 255 255 / 0.22);
+	background: rgb(255 255 255 / 0.09);
+	color: rgb(255 255 255 / 0.9);
+}
+
+.awaitick .aw-soon {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.6rem;
+	padding-block: 0.85rem;
+	color: #fff;
+	font-weight: 650;
+}
+
+.awaitick .aw-links {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.5rem 2rem;
+	margin-block-start: 3rem;
+	padding-block-start: 1.75rem;
+	width: 100%;
+	border-block-start: 1px solid rgb(255 255 255 / 0.16);
+}
+
+.awaitick .aw-links a {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding-block: 0.4rem;
+	color: rgb(255 255 255 / 0.9);
+	font-weight: 550;
+	text-decoration: none;
+}
+
+.awaitick .aw-links a:hover {
+	color: var(--aw-star);
+	text-decoration: underline;
+	text-underline-offset: 0.25em;
+}
+
+/* Site heading colours would otherwise win over the inherited ones. */
+.awaitick h2,
+.awaitick h3 {
+	color: var(--aw-text);
+}
+
+.awaitick .aw-hero h1,
+.awaitick .aw-hero h2,
+.awaitick .aw-cta h2 {
+	color: #fff;
+}
+
+/* --- Small screens ------------------------------------------------------- */
+
+@media (max-width: 60rem) {
+	.awaitick .aw-hero__inner,
+	.awaitick .aw-feature,
+	.awaitick .aw-feature--flip,
+	.awaitick .aw-extras,
+	.awaitick .aw-pro {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.awaitick .aw-feature--flip .aw-feature__copy {
+		order: 0;
+	}
+
+	.awaitick .aw-pro .aw-shot {
+		order: 2;
+	}
+
+	.awaitick .aw-calendar {
+		max-width: 34rem;
+		margin-inline: auto;
+		width: 100%;
+		rotate: none;
+	}
+}
+
+@media (max-width: 36rem) {
+	.awaitick .aw-platforms {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.awaitick .aw-tile {
+		min-height: 9.5rem;
+		padding: 0.8rem;
+	}
+
+	.awaitick .aw-tile--lead {
+		min-height: 14rem;
+	}
+
+	.awaitick .aw-tile__days span {
+		font-size: 2.25rem;
+	}
+
+	.awaitick .aw-tile__rest {
+		gap: 0.6rem;
+	}
+
+	.awaitick .aw-tile__rest span {
+		font-size: 1.375rem;
+	}
+
+	.awaitick .aw-tile__rest small {
+		font-size: 0.625rem;
+	}
+
+	.awaitick .aw-tile--lead .aw-tile__days span {
+		font-size: 3.5rem;
+	}
+
+	.awaitick .aw-tile--lead .aw-tile__rest {
+		gap: 1.25rem;
+	}
+
+	.awaitick .aw-tile--lead .aw-tile__rest span {
+		font-size: 2.25rem;
+	}
+
+	.awaitick .aw-tile--lead .aw-tile__rest small {
+		font-size: 0.875rem;
+	}
+
+	.awaitick .aw-tile__name {
+		font-size: 1rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.awaitick .aw-hero__dots {
+		animation: none;
+	}
+
+	.awaitick .aw-button {
+		transition: none;
+	}
+
+	.awaitick .aw-button:hover {
+		transform: none;
+	}
+}

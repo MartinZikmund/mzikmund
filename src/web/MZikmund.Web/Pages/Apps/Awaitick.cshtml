@@ -1,0 +1,230 @@
+@page "/Apps/Awaitick"
+@using MZikmund.Web.Apps
+@{
+	var app = AppCatalog.Find("Awaitick")!;
+	MetaTags.Title = app.Name;
+	MetaTags.Description = app.Tagline;
+	ViewData[ViewDataProperties.FullBleed] = true;
+
+	var storeUrl = app.StoreLinks.First(link => link.Store == AppStore.Microsoft).Url;
+
+	// Server-rendered starting values, so the cards are not empty without JavaScript.
+	// The script then re-targets them to the visitor's local midnight.
+	var now = DateTime.UtcNow;
+	TimeSpan Until(int month, int day)
+	{
+		var target = new DateTime(now.Year, month, day, 0, 0, 0, DateTimeKind.Utc);
+		return (target < now.Date ? target.AddYears(1) : target) - now;
+	}
+
+	var cards = new[]
+	{
+		(Key: "christmas", Name: "Christmas", Month: 12, Day: 25, Celebration: "Merry Christmas!", Size: "lead"),
+		(Key: "newyear", Name: "New Year", Month: 1, Day: 1, Celebration: "Happy New Year!", Size: "small"),
+		(Key: "summer", Name: "Summer break", Month: 7, Day: 1, Celebration: "It's Summer break!", Size: "small"),
+	};
+}
+
+@section Head {
+	<link rel="stylesheet" href="~/apps/awaitick/style.css" asp-append-version="true" />
+}
+
+<div class="awaitick">
+	<section class="aw-hero">
+		<div class="aw-hero__dots" aria-hidden="true"></div>
+		<div class="aw-wrap aw-hero__inner">
+			<div class="aw-hero__copy">
+				<p class="aw-brand">
+					<img src="~/apps/awaitick/icon.png" alt="" width="44" height="44" />
+					<span>Awaitick</span>
+				</p>
+				<h1 class="aw-hero__title">Some days you just can't wait for.</h1>
+				<p class="aw-hero__lead">
+					The trip, the birthday, the wedding, the very last exam. Awaitick turns them into
+					good-looking live countdowns that tick down the days, hours, minutes and seconds,
+					so the waiting becomes part of the fun.
+				</p>
+				<div class="aw-hero__actions">
+					<a class="aw-button" href="@storeUrl" target="_blank" rel="noopener">
+						<svg class="icon" aria-hidden="true"><use href="#i-microsoft"></use></svg>
+						<span>Get it from Microsoft Store</span>
+					</a>
+					<p class="aw-hero__note">Free on Windows 10 and 11. Android and iOS are on the way.</p>
+				</div>
+			</div>
+
+			<div class="aw-calendar">
+				<span class="aw-calendar__clip" aria-hidden="true"></span>
+				<span class="aw-calendar__clip" aria-hidden="true"></span>
+				<p class="aw-calendar__header">Ticking right now</p>
+				<div class="aw-calendar__page">
+					@foreach (var card in cards)
+					{
+						var left = Until(card.Month, card.Day);
+						var isToday = left <= TimeSpan.Zero;
+						<article class="aw-tile aw-tile--@card.Key aw-tile--@card.Size" data-aw-month="@card.Month" data-aw-day="@card.Day">
+							<div class="aw-tile__time" role="timer" aria-label="Time left until @card.Name" hidden="@isToday">
+								<p class="aw-tile__days"><span data-aw="days">@left.Days.ToString("00")</span><small>days</small></p>
+								<div class="aw-tile__rest">
+									<p><span data-aw="hours">@left.Hours.ToString("00")</span><small>hours</small></p>
+									<p><span data-aw="minutes">@left.Minutes.ToString("00")</span><small>minutes</small></p>
+									<p><span data-aw="seconds">@left.Seconds.ToString("00")</span><small>seconds</small></p>
+								</div>
+							</div>
+							<p class="aw-tile__celebration" data-aw="celebration" hidden="@(!isToday)">@card.Celebration</p>
+							<h2 class="aw-tile__name">@card.Name</h2>
+						</article>
+					}
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="aw-section">
+		<div class="aw-wrap">
+			<header class="aw-heading">
+				<h2>Built for the fun part: looking forward</h2>
+				<p>A date in the calendar says when. A countdown says how soon, and that feels very different.</p>
+			</header>
+
+			<div class="aw-feature">
+				<div class="aw-feature__copy">
+					<h3>Everything you're waiting for, in one place</h3>
+					<p>
+						Every event gets its own card, with your photo or a rich colour behind it and the time
+						left ticking on top. Open the app and see at a glance what's coming up next.
+					</p>
+				</div>
+				<figure class="aw-shot">
+					<img src="~/apps/awaitick/countdowns.webp" width="1060" height="684" loading="lazy"
+						 alt="Awaitick main window with a grid of countdown cards for Canada Day, Independence Day, Bastille Day and Indian Independence Day, each showing days, hours, minutes and seconds over a themed photo." />
+				</figure>
+			</div>
+
+			<div class="aw-feature aw-feature--flip">
+				<div class="aw-feature__copy">
+					<h3>Watch the moment arrive</h3>
+					<p>
+						Full-screen mode gives a single countdown the whole display. Park it on a second monitor
+						or a spare tablet, switch on "keep screen on", and let it tick until your own celebration
+						message takes over.
+					</p>
+				</div>
+				<figure class="aw-shot">
+					<img src="~/apps/awaitick/fullscreen.webp" width="1060" height="684" loading="lazy"
+						 alt="A single countdown to Indian Independence Day filling the whole window: 51 days, 6 hours, 22 minutes and 9 seconds over a sunset photo of a waving flag." />
+				</figure>
+			</div>
+
+			<div class="aw-feature">
+				<div class="aw-feature__copy">
+					<h3>Start in seconds</h3>
+					<p>
+						Not sure what to count down to yet? Pick one of 17 ready-made presets, from New Year
+						and Easter to Halloween and Christmas. Most come with their own themed photo, and
+						the date is already filled in.
+					</p>
+				</div>
+				<figure class="aw-shot">
+					<img src="~/apps/awaitick/presets.webp" width="1060" height="684" loading="lazy"
+						 alt="New Countdown screen with a Create my own event button and a grid of presets such as Earth Day, Halloween, New Year, Valentine's Day, Easter and Christmas." />
+				</figure>
+			</div>
+
+			<div class="aw-feature aw-feature--flip">
+				<div class="aw-feature__copy">
+					<h3>Make it truly yours</h3>
+					<p>
+						Name it, set the date and time, then dress it up: your own photo, how strongly it shows
+						through, a background colour, light or dark text, and the message that appears when
+						the big moment finally comes. A live preview shows what you're getting.
+					</p>
+				</div>
+				<figure class="aw-shot">
+					<img src="~/apps/awaitick/editor.webp" width="1060" height="684" loading="lazy"
+						 alt="Edit event screen for Christmas with date, time and celebration message fields, text colour and background options, and a live preview of the countdown card." />
+				</figure>
+			</div>
+		</div>
+	</section>
+
+	<section class="aw-section aw-section--tint">
+		<div class="aw-wrap aw-extras">
+			<div>
+				<header class="aw-heading aw-heading--start">
+					<h2>Small things that add up</h2>
+				</header>
+				<ul class="aw-list">
+					<li><strong>Reminders.</strong> A notification pops up when the event arrives, so the day doesn't sneak past you.</li>
+					<li><strong>Live tiles.</strong> Pin a countdown to Start and keep an eye on it without opening the app.</li>
+					<li><strong>Sharing.</strong> Send the time left to the people you're counting down with.</li>
+					<li><strong>English and Czech.</strong> Because "Vánoce" deserves a countdown too.</li>
+					<li><strong>Light, dark or system theme.</strong> Fluent design that feels at home on Windows.</li>
+					<li><strong>No account needed.</strong> Your countdowns are stored right on your device.</li>
+				</ul>
+			</div>
+			<figure class="aw-shot">
+				<img src="~/apps/awaitick/settings.webp" width="1418" height="684" loading="lazy"
+					 alt="Awaitick settings with a theme selector and toggles for Keep Screen On and Notifications." />
+			</figure>
+		</div>
+	</section>
+
+	<section class="aw-section">
+		<div class="aw-wrap aw-pro">
+			<figure class="aw-shot">
+				<img src="~/apps/awaitick/pro.webp" width="1060" height="684" loading="lazy"
+					 alt="Awaitick Pro screen comparing Free and Pro: unlimited countdowns, no ads and full customization, as a one-time purchase." />
+			</figure>
+			<div>
+				<header class="aw-heading aw-heading--start">
+					<h2>Free to start, Pro if you run out of room</h2>
+					<p>
+						The free version handles up to 3 countdowns, which is plenty for most years.
+						Got a busier calendar? Awaitick Pro is a small one-time purchase. No subscription,
+						yours forever.
+					</p>
+				</header>
+				<ul class="aw-list">
+					<li><strong>Unlimited countdowns</strong> for every moment that matters.</li>
+					<li><strong>No ads.</strong></li>
+					<li><strong>Full customization,</strong> including your own background photos.</li>
+				</ul>
+			</div>
+		</div>
+	</section>
+
+	<section class="aw-cta">
+		<div class="aw-hero__dots" aria-hidden="true"></div>
+		<div class="aw-wrap aw-cta__inner">
+			<img class="aw-cta__icon" src="~/apps/awaitick/icon.png" alt="" width="96" height="96" loading="lazy" />
+			<h2>What are you looking forward to?</h2>
+			<ul class="aw-platforms">
+				<li class="aw-platforms__item aw-platforms__item--live">
+					<a class="aw-button" href="@storeUrl" target="_blank" rel="noopener">
+						<svg class="icon" aria-hidden="true"><use href="#i-microsoft"></use></svg>
+						<span>Microsoft Store</span>
+					</a>
+					<span>Windows 10 and 11, available now</span>
+				</li>
+				<li class="aw-platforms__item">
+					<span class="aw-soon"><svg class="icon" aria-hidden="true"><use href="#i-google-play"></use></svg>Android</span>
+					<span>Coming soon</span>
+				</li>
+				<li class="aw-platforms__item">
+					<span class="aw-soon"><svg class="icon" aria-hidden="true"><use href="#i-apple"></use></svg>iPhone and iPad</span>
+					<span>Coming soon</span>
+				</li>
+			</ul>
+			<nav class="aw-links" aria-label="Awaitick links">
+				<a href="/Apps"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>All apps</a>
+				<a href="@app.PrivacyPolicyPath"><svg class="icon" aria-hidden="true"><use href="#i-shield-check"></use></svg>Privacy policy</a>
+				<a href="mailto:appsupport@zikmund.dev"><svg class="icon" aria-hidden="true"><use href="#i-envelope"></use></svg>Support</a>
+			</nav>
+		</div>
+	</section>
+</div>
+
+@section BodyEnd {
+	<script src="~/apps/awaitick/countdown.js" asp-append-version="true" defer></script>
+}
