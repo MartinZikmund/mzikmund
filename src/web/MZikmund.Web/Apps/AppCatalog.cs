@@ -10,9 +10,9 @@ public static class AppCatalog
 		new(
 			Slug: "DailyPlants",
 			Name: "Daily Plants",
-			Tagline: "Track the whole plant foods you eat every day.",
-			AccentColor: "#2e7d32",
-			IconPath: null,
+			Tagline: "A calm, private checklist for Dr. Greger's Daily Dozen and Twenty-One Tweaks.",
+			AccentColor: "#4c7a56",
+			IconPath: "~/apps/dailyplants/icon.png",
 			Platforms: ["Windows", "Android", "iOS"],
 			StoreLinks:
 			[

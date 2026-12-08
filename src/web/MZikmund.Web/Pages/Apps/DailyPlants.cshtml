@@ -1,0 +1,309 @@
+@page "/Apps/DailyPlants"
+@using MZikmund.Web.Apps
+@model MZikmund.Web.Pages.Apps.DailyPlantsModel
+@{
+	var app = Model.App;
+	MetaTags.Title = app.Name;
+	MetaTags.Description = "A calm, private checklist for Dr. Greger's Daily Dozen and Twenty-One Tweaks. One tap per serving, no account, no ads, no tracking.";
+	ViewData[ViewDataProperties.FullBleed] = true;
+
+	const string assets = "~/apps/dailyplants";
+
+	// Names and servings per day match the app's own checklist definitions.
+	(string Name, int Servings, string Icon)[] dailyDozen =
+	[
+		("Beans", 3, "beans"),
+		("Berries", 1, "berries"),
+		("Other Fruits", 3, "other_fruits"),
+		("Greens", 2, "greens"),
+		("Cruciferous Vegetables", 1, "cruciferous"),
+		("Other Vegetables", 2, "other_vegetables"),
+		("Flaxseed", 1, "flaxseed"),
+		("Nuts and Seeds", 1, "nuts"),
+		("Herbs and Spices", 1, "herbs_spices"),
+		("Whole Grains", 3, "whole_grains"),
+		("Beverages", 5, "beverages"),
+		("Exercise", 1, "exercise"),
+	];
+
+	string[] tweaks =
+	[
+		"Preload Water", "Negative Calorie Preload", "Incorporate Vinegar", "Undistracted Meals",
+		"Twenty-Minute Rule", "Front-Load Calories", "Time-Restricted Eating", "Deflour Your Diet",
+		"Black Cumin", "Garlic Powder", "Ground Ginger or Cayenne", "Nutritional Yeast", "Cumin",
+		"Green Tea", "Stay Hydrated", "Exercise Timing", "Get Enough Sleep", "Weigh Yourself Twice",
+		"Implementation Intentions", "Fast After 7:00 PM", "Mild Trendelenburg",
+	];
+
+	(string Name, string Serving, int Servings, int Done, string Icon)[] demo =
+	[
+		("Beans", "100 g cooked or 70 g hummus", 3, 2, "beans"),
+		("Berries", "70 g fresh/frozen or 40 g dried", 1, 0, "berries"),
+		("Greens", "60 g raw or 90 g cooked", 2, 1, "greens"),
+		("Whole Grains", "100 g hot cereal or 1 slice bread", 3, 1, "whole_grains"),
+		("Flaxseed", "1 tbsp ground", 1, 0, "flaxseed"),
+	];
+	var demoTotal = demo.Sum(item => item.Servings);
+	var demoDone = demo.Sum(item => item.Done);
+
+	(AppStore Store, string Icon, string Label, string Platform)[] stores =
+	[
+		(AppStore.Microsoft, "i-microsoft", "Microsoft Store", "Windows"),
+		(AppStore.Apple, "i-apple", "App Store", "iPhone and iPad"),
+		(AppStore.GooglePlay, "i-google-play", "Google Play", "Android"),
+	];
+}
+
+@section Head {
+	<link rel="preload" href="~/apps/dailyplants/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin />
+	<link rel="stylesheet" href="~/apps/dailyplants/style.css" asp-append-version="true" />
+}
+
+<article class="dp">
+
+	<header class="dp-hero">
+		<div class="dp-wrap dp-hero__grid">
+			<div class="dp-hero__copy">
+				<a class="dp-back" href="/Apps">&larr; All apps</a>
+				<p class="dp-lockup">
+					<img src="@Url.Content($"{assets}/icon.png")" alt="" width="56" height="56" />
+					<span>Daily Plants</span>
+				</p>
+				<h1 class="dp-display">Eat more plants, every&nbsp;day.</h1>
+				<p class="dp-lead">A calm, private checklist for Dr. Greger's Daily Dozen and Twenty-One Tweaks. One tap per serving, and you always know what's still to go.</p>
+				<ul class="dp-stores">
+					@foreach (var store in stores)
+					{
+						if (Model.StoreUrl(store.Store) is { } url)
+						{
+							<li>
+								<a class="dp-store" href="@url" target="_blank" rel="noopener">
+									<svg class="icon" aria-hidden="true"><use href="#@store.Icon"></use></svg>
+									<span><small>@store.Platform</small>@store.Label</span>
+								</a>
+							</li>
+						}
+					}
+				</ul>
+				<p class="dp-caption">Free. No account, no ads, no tracking, no subscription.</p>
+			</div>
+
+			<div class="dp-hero__stage">
+				<img class="dp-window dp-light" src="@Url.Content($"{assets}/desktop-diary.webp")" width="1600" height="933"
+					 alt="Daily Plants on Windows: today's checklist showing 17 of 25 servings, with seven items still to go and six done" />
+				<img class="dp-window dp-dark" src="@Url.Content($"{assets}/desktop-diary-dark.webp")" width="1600" height="933" loading="lazy"
+					 alt="Daily Plants on Windows in the dark theme: today's checklist showing 17 of 25 servings" />
+				<span class="dp-phone dp-hero__phone">
+					<img class="dp-light" src="@Url.Content($"{assets}/phone-diary.webp")" width="660" height="1434"
+						 alt="The same checklist on an iPhone" />
+					<img class="dp-dark" src="@Url.Content($"{assets}/phone-diary-dark.webp")" width="660" height="1434" loading="lazy"
+						 alt="The same checklist on an iPhone in the dark theme" />
+				</span>
+			</div>
+		</div>
+
+		<div class="dp-sill" aria-hidden="true">
+			<div class="dp-wrap dp-sill__produce">
+				<img src="@Url.Content($"{assets}/food/berries.svg")" alt="" width="72" height="72" />
+				<img src="@Url.Content($"{assets}/food/greens.svg")" alt="" width="72" height="72" />
+				<img src="@Url.Content($"{assets}/food/other_vegetables.svg")" alt="" width="72" height="72" />
+			</div>
+		</div>
+	</header>
+
+	<section class="dp-section dp-try" aria-labelledby="dp-try-title">
+		<div class="dp-wrap dp-try__grid">
+			<div class="dp-try__copy">
+				<p class="dp-overline">How it works</p>
+				<h2 class="dp-title" id="dp-try-title">One tap per serving. That's the whole trick.</h2>
+				<p>You've read <cite>How Not to Die</cite>, and you're sold on beans, berries and greens. The hard part is remembering, on a busy Tuesday, whether you've had your flaxseed.</p>
+				<p>So every serving is a dot. Tap <strong>+</strong>, the dot fills in, and finished items fade back so what's left stands out. Go on, try it. This one's a tiny copy of the real thing.</p>
+			</div>
+
+			<div class="dp-sheet" data-dp-checklist data-total="@demoTotal">
+				<p class="dp-overline">Diary</p>
+				<p class="dp-sheet__date">A busy Tuesday</p>
+				<p class="dp-tally" aria-live="polite"><span data-dp-count>@demoDone</span> of @demoTotal</p>
+				<div class="dp-progress" aria-hidden="true"><span data-dp-bar style="width: @(demoDone * 100 / demoTotal)%"></span></div>
+				<ul class="dp-rows">
+					@foreach (var item in demo)
+					{
+						<li class="dp-row @(item.Done == item.Servings ? "is-done" : "")" data-dp-row data-servings="@item.Servings" data-done="@item.Done">
+							<img src="@Url.Content($"{assets}/food/{item.Icon}.png")" alt="" width="32" height="32" loading="lazy" />
+							<div class="dp-row__text">
+								<strong>@item.Name</strong>
+								<span>@item.Serving</span>
+							</div>
+							<button class="dp-step" type="button" data-dp-minus aria-label="Remove a serving of @item.Name">&minus;</button>
+							<span class="dp-dots" aria-hidden="true">
+								@for (var i = 0; i < item.Servings; i++)
+								{
+									<i class="@(i < item.Done ? "is-on" : "")"></i>
+								}
+							</span>
+							<button class="dp-step dp-step--plus" type="button" data-dp-plus aria-label="Add a serving of @item.Name">+</button>
+						</li>
+					}
+				</ul>
+				<p class="dp-sheet__note" data-dp-note hidden>A perfect day! The app throws confetti here. Your browser gets a polite nod.</p>
+			</div>
+		</div>
+	</section>
+
+	<section class="dp-section dp-lists" aria-labelledby="dp-lists-title">
+		<div class="dp-wrap">
+			<p class="dp-overline">Two checklists, your choice</p>
+			<h2 class="dp-title" id="dp-lists-title">Straight from the books, minus the homework.</h2>
+			<div class="dp-lists__grid">
+				<div>
+					<h3 class="dp-subtitle">Daily Dozen <span>from <cite>How Not to Die</cite></span></h3>
+					<ul class="dp-index">
+						@foreach (var item in dailyDozen)
+						{
+							<li>
+								<img src="@Url.Content($"{assets}/food/{item.Icon}.png")" alt="" width="24" height="24" loading="lazy" />
+								<span>@item.Name</span>
+								<span class="dp-dots" role="img" aria-label="@item.Servings @(item.Servings == 1 ? "serving" : "servings") a day">
+									@for (var i = 0; i < item.Servings; i++)
+									{
+										<i class="is-on"></i>
+									}
+								</span>
+							</li>
+						}
+					</ul>
+				</div>
+				<div>
+					<h3 class="dp-subtitle">Twenty-One Tweaks <span>from <cite>How Not to Diet</cite></span></h3>
+					<ol class="dp-tweaks">
+						@foreach (var tweak in tweaks)
+						{
+							<li>@tweak</li>
+						}
+					</ol>
+				</div>
+			</div>
+			<p class="dp-caption dp-lists__note">Use one or both, and switch off anything you don't track. Each dot is one serving a day.</p>
+		</div>
+	</section>
+
+	<section class="dp-section dp-features" aria-labelledby="dp-features-title">
+		<div class="dp-wrap">
+			<p class="dp-overline">What's inside</p>
+			<h2 class="dp-title" id="dp-features-title">A quiet app that does a few things well.</h2>
+
+			<div class="dp-feature">
+				<div class="dp-feature__copy">
+					<p class="dp-feature__no">No. 1</p>
+					<h3 class="dp-subtitle">Know what counts</h3>
+					<p>Is hummus a bean? (Yes.) Tap any item for its serving size, which foods count and why it matters, with the latest NutritionFacts.org videos on the topic right below.</p>
+				</div>
+				<div class="dp-feature__shots">
+					<img class="dp-window" src="@Url.Content($"{assets}/desktop-details.webp")" width="1600" height="933" loading="lazy"
+						 alt="Item details for Beans on Windows, with serving size, health benefits and related videos" />
+					<span class="dp-phone"><img src="@Url.Content($"{assets}/phone-details.webp")" width="660" height="1434" loading="lazy"
+						 alt="Item details for Beans on iPhone" /></span>
+				</div>
+			</div>
+
+			<div class="dp-feature dp-feature--flip">
+				<div class="dp-feature__copy">
+					<p class="dp-feature__no">No. 2</p>
+					<h3 class="dp-subtitle">Streaks and statistics</h3>
+					<p>Thirty days of progress, your current and longest streak, and an honest list of what you miss most. There's optional weight tracking too, with a goal and a trend chart, in metric or imperial.</p>
+				</div>
+				<div class="dp-feature__shots">
+					<img class="dp-window" src="@Url.Content($"{assets}/desktop-statistics.webp")" width="1600" height="933" loading="lazy"
+						 alt="Statistics on Windows: daily completion for the last 30 days, a 23-day streak and a per-item breakdown" />
+					<span class="dp-phone"><img src="@Url.Content($"{assets}/phone-statistics-weight.webp")" width="660" height="1434" loading="lazy"
+						 alt="Statistics with a weight trend chart on iPhone" /></span>
+				</div>
+			</div>
+
+			<div class="dp-feature">
+				<div class="dp-feature__copy">
+					<p class="dp-feature__no">No. 3</p>
+					<h3 class="dp-subtitle">31 achievements</h3>
+					<p>From your first perfect day to a streak that lasts a whole year. Small, slightly silly rewards for eating your greens, which is more than your parents ever offered.</p>
+				</div>
+				<div class="dp-feature__shots">
+					<img class="dp-window" src="@Url.Content($"{assets}/desktop-achievements.webp")" width="1600" height="933" loading="lazy"
+						 alt="Achievements on Windows, with milestones, streaks and perfect days" />
+					<span class="dp-phone"><img src="@Url.Content($"{assets}/phone-achievements.webp")" width="660" height="1434" loading="lazy"
+						 alt="Achievements on iPhone" /></span>
+				</div>
+			</div>
+
+			<div class="dp-feature dp-feature--flip">
+				<div class="dp-feature__copy">
+					<p class="dp-feature__no">No. 4</p>
+					<h3 class="dp-subtitle">Learn as you go</h3>
+					<p>The latest articles, videos, podcasts, recipes, Q&amp;A and webinars from NutritionFacts.org, right in the app and searchable. Read the full piece on their site when something catches your eye.</p>
+				</div>
+				<div class="dp-feature__shots">
+					<img class="dp-window" src="@Url.Content($"{assets}/desktop-resources.webp")" width="1600" height="933" loading="lazy"
+						 alt="Resources on Windows, listing recent content from NutritionFacts.org" />
+					<span class="dp-phone"><img src="@Url.Content($"{assets}/phone-resources.webp")" width="660" height="1434" loading="lazy"
+						 alt="Resources on iPhone" /></span>
+				</div>
+			</div>
+
+			<ul class="dp-extras">
+				<li><strong>Missed a day?</strong> Go back and fill it in.</li>
+				<li><strong>Make it yours.</strong> Light, dark and high contrast themes.</li>
+				<li><strong>21 languages,</strong> from Bulgarian to Traditional Chinese.</li>
+				<li><strong>Your data, your file.</strong> Full backup and restore, plus CSV export.</li>
+			</ul>
+		</div>
+	</section>
+
+	<section class="dp-parade" aria-labelledby="dp-private-title">
+		<div class="dp-wrap dp-parade__grid">
+			<div>
+				<p class="dp-overline">Private by design</p>
+				<h2 class="dp-display" id="dp-private-title">Your diary stays on your device.</h2>
+				<p>There's no server to send it to. The app only goes online to load the public NutritionFacts.org feeds. Moving to a new phone? Export a backup and import it there.</p>
+				<p><a href="@app.PrivacyPolicyPath">Read the privacy policy</a></p>
+			</div>
+			<ul class="dp-nos">
+				<li><span>No</span> account</li>
+				<li><span>No</span> ads</li>
+				<li><span>No</span> tracking</li>
+				<li><span>No</span> subscription</li>
+			</ul>
+		</div>
+	</section>
+
+	<section class="dp-section dp-get" aria-labelledby="dp-get-title">
+		<div class="dp-wrap dp-get__inner">
+			<img class="dp-get__icon" src="@Url.Content($"{assets}/icon.png")" alt="Daily Plants app icon" width="112" height="112" loading="lazy" />
+			<h2 class="dp-title" id="dp-get-title">Get Daily Plants</h2>
+			<p class="dp-lead">Free on Windows, iPhone, iPad and Android. It's open source too, so you can peek under the lid.</p>
+			<ul class="dp-stores">
+				@foreach (var store in stores)
+				{
+					if (Model.StoreUrl(store.Store) is { } url)
+					{
+						<li>
+							<a class="dp-store" href="@url" target="_blank" rel="noopener">
+								<svg class="icon" aria-hidden="true"><use href="#@store.Icon"></use></svg>
+								<span><small>@store.Platform</small>@store.Label</span>
+							</a>
+						</li>
+					}
+				}
+			</ul>
+			<ul class="dp-links">
+				<li><a href="/Apps">All apps</a></li>
+				<li><a href="@app.PrivacyPolicyPath">Privacy policy</a></li>
+				<li><a href="https://github.com/MartinZikmund/daily-plants" target="_blank" rel="noopener">Source on GitHub</a></li>
+				<li><a href="https://github.com/MartinZikmund/daily-plants/issues" target="_blank" rel="noopener">Support and feedback</a></li>
+			</ul>
+			<p class="dp-fineprint">Daily Plants is an independent app and is not affiliated with or endorsed by Dr. Michael Greger or NutritionFacts.org. It isn't medical advice, so talk to your doctor before making big changes to your diet. Food icons by <a href="https://icons8.com" target="_blank" rel="noopener">Icons8</a>.</p>
+		</div>
+	</section>
+</article>
+
+@section BodyEnd {
+	<script src="~/apps/dailyplants/checklist.js" asp-append-version="true" defer></script>
+}
