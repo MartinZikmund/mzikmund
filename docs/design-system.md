@@ -24,7 +24,7 @@ specificity, and utilities always win. Never write `!important`.
 | File | Contains |
 |---|---|
 | `Styles/_tokens.scss` | All custom properties, light/dark/high-contrast |
-| `Styles/_fonts.scss` | Self-hosted `@font-face` (Inter, Source Serif 4, JetBrains Mono) |
+| `Styles/_fonts.scss` | Self-hosted `@font-face` (Inter, JetBrains Mono) |
 | `Styles/_base.scss` | Reset, element defaults, focus, skip link |
 | `Styles/_layout.scss` | `.container`, `.section`, `.card-grid`, `.article-layout` |
 | `Styles/_code.scss` | ColorCode token colours + GitHub Gist dark theme |
@@ -38,7 +38,7 @@ Never hard-code a colour, size, radius or duration. Everything is a
 `--mz-*` custom property.
 
 - **Type**: `--mz-text-caption|body|body-large|subtitle|title|title-large|display`
-- **Fonts**: `--mz-font-sans` (UI), `--mz-font-serif` (article body), `--mz-font-mono` (code)
+- **Fonts**: `--mz-font-sans` (UI), `--mz-font-reading` (article body), `--mz-font-mono` (code)
 - **Weight**: `--mz-weight-regular|medium|semibold` — Fluent uses SemiBold, never Bold
 - **Space**: `--mz-space-1..10` on a strict 4px grid (4, 8, 12, 16, 24, 32, 36, 48, 64, 96)
 - **Radius**: `--mz-radius-control` (4px), `--mz-radius-card` / `--mz-radius-overlay` (8px), `--mz-radius-pill`

@@ -177,7 +177,7 @@ Stacks:
 - `--mz-font-display` — same with `"Segoe UI Variable Display"` first; Subtitle and larger (applied by `mz.type()`).
 - `--mz-font-reading` — article body. **Sans** (= `--mz-font-sans`), decided deliberately: it matches the Fluent chrome, holds up next to dense inline code, and Segoe UI Variable Text is tuned for exactly this size. Readability comes from size (17→19px), 1.7 leading and the 42rem measure, not from a serif.
 - `--mz-font-mono` — `"Cascadia Code", "Cascadia Mono", "JetBrains Mono Variable", …`. Ligatures are off globally.
-- `--mz-font-serif` — legacy alias; Source Serif 4 is no longer the article face. B may use it for pull quotes or drop it (then remove the `@font-face` blocks and the fontsource package via `build-assets.mjs`).
+- `--mz-font-serif` — removed in phase 3 together with Source Serif 4.
 
 Inter is self-hosted as the non-Windows fallback and is **not preloaded**
 anymore: on Windows it is never fetched.

@@ -97,7 +97,6 @@
     // Long-form article body. Sans on purpose: it matches the Fluent chrome and
     // sits better next to the dense inline code of a technical post.
     --mz-font-reading: var(--mz-font-sans);
-    --mz-font-serif: "Source Serif 4 Variable", Georgia, Cambria, "Times New Roman", serif, var(--mz-emoji); // legacy alias — pull quotes only, if at all
 
     // --- Type ramp -----------------------------------------------------------
     // Fluent's ramp, scaled up from app to reading distance (Body 14 → 16).
