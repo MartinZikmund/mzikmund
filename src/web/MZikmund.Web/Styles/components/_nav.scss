@@ -6,8 +6,8 @@
 // Below md: LeftMinimal mode. A hamburger opens a modal pane (<dialog>) with
 // the pill on the left edge of the current row.
 //
-// Also home to the small pieces of chrome that float over a page: breadcrumb,
-// reading progress and back-to-top.
+// Also home to the breadcrumb and the back-to-top control. The reading
+// progress bar lives in _article.scss.
 // =============================================================================
 
 @use "../mixins" as mz;
@@ -488,18 +488,6 @@
     color: var(--mz-text-tertiary);
     width: 0.75em;
     height: 0.75em;
-  }
-
-  // --- Reading progress ------------------------------------------------------
-  .reading-progress {
-    position: fixed;
-    inset-block-start: 0;
-    inset-inline-start: 0;
-    z-index: 60;
-    height: var(--mz-space-half);
-    width: 0;
-    background-color: var(--mz-accent-fill);
-    transition: width var(--mz-duration-faster) linear;
   }
 
   // --- Back to top -----------------------------------------------------------
