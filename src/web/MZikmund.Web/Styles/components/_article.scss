@@ -47,8 +47,8 @@
 @layer components {
 
   // --- Page layout -----------------------------------------------------------
-  // Header, table of contents, article, in that source order. Below lg they
-  // stack; from lg the TOC becomes a sticky rail on the right and the reading
+  // Header, table of contents, article, in that source order. Below xl they
+  // stack; from xl the TOC becomes a sticky rail on the right and the reading
   // column is centred in the space that is left (overrides _layout.scss).
   .article-layout {
     --article-rail: 16rem;
@@ -75,19 +75,32 @@
   }
 
   // Must match TableOfContents.ts StackedBreakpoint.
-  @include mz.up(lg) {
+  // The article always stays centred: the TOC lives in the right-hand margin,
+  // and an equal margin on the left keeps the middle column on the page's axis.
+  @include mz.up(xl) {
     .article-layout {
+      --article-side: calc(var(--article-rail) + var(--mz-space-6));
+
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       align-items: start;
-      gap: var(--mz-space-6) var(--mz-space-8);
+      gap: var(--mz-space-6) 0;
     }
 
-    // The rail column is reserved from first paint (the aside is in the markup),
-    // so nothing moves when the script fills it in. A post without headings
-    // gets .is-empty and goes back to one centred column.
+    // Reserved from first paint (the server renders .is-empty for posts
+    // without enough headings), so nothing moves when the script fills it in.
+    // Two margins plus a full measure can be wider than the container, so the
+    // layout may spill evenly into the gutters (never closer than space-4 to
+    // the window edge) to keep the full reading width.
     .article-layout:has(> .toc:not(.is-empty)) {
-      grid-template-columns: minmax(0, 1fr) var(--article-rail);
+      margin-inline: max(
+        calc(var(--mz-space-4) - var(--mz-gutter)),
+        min(0px, calc((100% - var(--mz-measure) - 2 * var(--article-side)) / 2))
+      );
+      grid-template-columns:
+        minmax(var(--article-side), 1fr)
+        minmax(0, var(--article-breakout))
+        minmax(var(--article-side), 1fr);
     }
 
     .article-layout__header,
@@ -96,9 +109,16 @@
       max-width: none;
     }
 
-    .article-layout__aside {
+    .article-layout:has(> .toc:not(.is-empty)) > .article-layout__header,
+    .article-layout:has(> .toc:not(.is-empty)) > .article-layout__main {
       grid-column: 2;
+    }
+
+    .article-layout__aside {
+      grid-column: 3;
       grid-row: 1 / span 2;
+      justify-self: end;
+      width: var(--article-rail);
       max-width: none;
       padding-inline-start: 0;
       max-height: none;

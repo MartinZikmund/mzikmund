@@ -10,8 +10,8 @@
 $breakpoints: (
   sm: 40rem, //   640 — large phones, landscape
   md: 48rem, //   768 — tablets; nav bar replaces the drawer
-  lg: 64rem, //  1024 — small laptops; article gains the TOC rail
-  xl: 80rem, //  1280 — desktop
+  lg: 64rem, //  1024 — small laptops
+  xl: 80rem, //  1280 — desktop; article gains the TOC rail
   xxl: 100rem // 1600 — large / ultrawide
 );
 
