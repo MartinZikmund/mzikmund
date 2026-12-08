@@ -1,0 +1,29 @@
+@page "/Apps/{slug}"
+@model MZikmund.Web.Pages.Apps.DetailsModel
+@*
+	Fallback for catalog apps without a custom showcase. A custom page declares
+	the literal route /Apps/<Slug>, which wins over this template.
+*@
+@{
+	var app = Model.App;
+	MetaTags.Title = app.Name;
+	MetaTags.Description = app.Tagline;
+}
+
+<div class="app-fallback" style="--app-accent: @app.AccentColor">
+	<partial name="_AppIcon" model="app" />
+	<h1 class="app-fallback__title">@app.Name</h1>
+	<p class="page-header__lead">@app.Tagline</p>
+	@if (app.Platforms.Count > 0)
+	{
+		<p class="app-card__platforms">@string.Join(" · ", app.Platforms)</p>
+	}
+	<partial name="_StoreButtons" model="app.StoreLinks" />
+	<p class="app-fallback__links">
+		<a href="/Apps">All apps</a>
+		@if (app.PrivacyPolicyPath is not null)
+		{
+			<a href="@app.PrivacyPolicyPath">Privacy policy</a>
+		}
+	</p>
+</div>

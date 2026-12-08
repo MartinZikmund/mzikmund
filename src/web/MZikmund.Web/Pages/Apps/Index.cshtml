@@ -1,0 +1,33 @@
+@page
+@model MZikmund.Web.Pages.Apps.IndexModel
+@{
+	MetaTags.Title = "Apps";
+	MetaTags.Description = "Apps I build for Windows, Android, iOS and the web, mostly with .NET and Uno Platform.";
+}
+
+<div class="page-header">
+	<h1 class="page-header__title">Apps</h1>
+	<p class="page-header__lead">Apps I build in my spare time, mostly with .NET and Uno Platform, so one codebase lands on Windows, Android, iOS and the web.</p>
+</div>
+
+<ul class="app-grid">
+	@foreach (var app in Model.Apps)
+	{
+		<li class="card app-card" style="--app-accent: @app.AccentColor">
+			<div class="app-card__header">
+				<partial name="_AppIcon" model="app" />
+				<div>
+					<h2 class="app-card__title">
+						<a class="card__link" href="@app.PagePath">@app.Name</a>
+					</h2>
+					@if (app.Platforms.Count > 0)
+					{
+						<p class="app-card__platforms">@string.Join(" · ", app.Platforms)</p>
+					}
+				</div>
+			</div>
+			<p class="app-card__tagline">@app.Tagline</p>
+			<span class="app-card__more">Learn more<svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></span>
+		</li>
+	}
+</ul>

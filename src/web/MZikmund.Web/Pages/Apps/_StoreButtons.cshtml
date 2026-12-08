@@ -1,0 +1,24 @@
+@using MZikmund.Web.Apps
+@model IReadOnlyList<AppStoreLink>
+
+@if (Model.Count > 0)
+{
+	<ul class="store-buttons">
+		@foreach (var link in Model)
+		{
+			var (icon, label) = link.Store switch
+			{
+				AppStore.Microsoft => ("i-microsoft", "Microsoft Store"),
+				AppStore.Apple => ("i-apple", "App Store"),
+				AppStore.GooglePlay => ("i-google-play", "Google Play"),
+				_ => ("i-box-arrow-up-right", "Open in browser"),
+			};
+			<li>
+				<a class="store-button" href="@link.Url" target="_blank" rel="noopener">
+					<svg class="icon" aria-hidden="true"><use href="#@icon"></use></svg>
+					<span>@label</span>
+				</a>
+			</li>
+		}
+	</ul>
+}

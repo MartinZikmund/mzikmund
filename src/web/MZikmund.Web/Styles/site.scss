@@ -22,6 +22,7 @@
 @use "components/toc";
 @use "components/footer";
 @use "components/comments";
+@use "components/apps";
 
 // Motion last among components: it layers page transitions, scroll-driven
 // entrances and the Reveal highlight over the components defined above.

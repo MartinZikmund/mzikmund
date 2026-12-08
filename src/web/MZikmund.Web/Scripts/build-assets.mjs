@@ -48,6 +48,8 @@ const ICONS = [
 	// Comments UI.
 	'chat-left-text', 'hand-thumbs-up', 'hand-thumbs-up-fill', 'reply', 'flag',
 	'trash3', 'person-circle', 'google', 'apple', 'envelope', 'x-lg', 'pencil',
+	// Apps showcase.
+	'microsoft', 'google-play', 'grid', 'shield-check', 'box-arrow-up-right',
 ];
 
 const iconDir = join(NM, 'bootstrap-icons', 'icons');
