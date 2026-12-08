@@ -324,7 +324,7 @@ Inline SVG sprite in `Pages/Shared/_IconSprite.cshtml`, generated from the
 Sizes: `.icon` (1em), `.icon--lg` (1.25em). Available ids: `i-github`,
 `i-twitter-x`, `i-youtube`, `i-facebook`, `i-code-slash`, `i-calendar3`,
 `i-arrow-left`, `i-arrow-up`, `i-inbox`, `i-circle-half`, `i-sun`,
-`i-moon-stars`, `i-play-circle`, `i-play-fill`, `i-file-earmark-pdf`, `i-list`,
+`i-moon-stars`, `i-play-circle`, `i-play-fill`, `i-file-earmark-pdf`, `i-list`, `i-list-ul`,
 `i-link-45deg`, `i-check-lg`, `i-image`, `i-rss`, `i-tag`, `i-folder2-open`,
 `i-chevron-right`, `i-chat-left-text`, `i-hand-thumbs-up`,
 `i-hand-thumbs-up-fill`, `i-reply`, `i-flag`, `i-trash3`, `i-person-circle`,
