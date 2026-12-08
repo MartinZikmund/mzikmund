@@ -1,12 +1,17 @@
 // =============================================================================
-// Table of contents — WinUI NavigationView left-pane behaviour: subtle hover
-// fill, and a vertical accent bar marking the active section.
+// Table of contents — built by TableOfContents.ts.
+//
+// From xl: a sticky rail on a layer, items behaving like NavigationView items
+// (subtle hover fill, accent pill on the current section). Below xl: the same
+// list inside an Expander above the article, collapsed by default.
 // =============================================================================
+
+@use "../mixins" as mz;
 
 @layer components {
 
   .toc {
-    // Populated by JS; stays hidden until it has entries.
+    // Stays out of the way until the script has entries for it.
     display: none;
 
     &.is-visible {
@@ -15,116 +20,202 @@
   }
 
   .toc__nav {
-    padding: var(--mz-space-4);
-    background-color: var(--mz-card);
-    border: 1px solid var(--mz-stroke-card);
-    border-radius: var(--mz-radius-card);
-    // A content layer beside the article, not a card floating over it.
-    box-shadow: var(--mz-elev-layer);
+    @include mz.surface-layer;
+    display: flex;
+    flex-direction: column;
+    padding: var(--mz-space-1);
   }
 
+  // Rail heading; the Expander header replaces it below xl.
   .toc__title {
+    display: none;
+    padding: var(--mz-space-2) var(--mz-space-3);
+    @include mz.type(body-small);
+    font-family: var(--mz-font-sans);
+    font-weight: var(--mz-weight-semibold);
+    color: var(--mz-text-primary);
+  }
+
+  .toc__toggle {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--mz-space-2);
+    gap: var(--mz-space-3);
     width: 100%;
-    font-size: var(--mz-text-caption);
+    min-height: var(--mz-touch-target);
+    padding-inline: var(--mz-space-3);
+    border-radius: var(--mz-radius-control);
+    @include mz.type(body-small);
     font-weight: var(--mz-weight-semibold);
-    letter-spacing: var(--mz-tracking-wide);
-    text-transform: uppercase;
-    color: var(--mz-text-tertiary);
-    margin-block-end: var(--mz-space-3);
+    text-align: start;
+
+    @include mz.hover {
+      background-color: var(--mz-subtle-hover);
+    }
+
+    &:active {
+      background-color: var(--mz-subtle-pressed);
+    }
+
+    // Sprite chevron points right: down when collapsed, up when expanded.
+    .icon {
+      color: var(--mz-text-secondary);
+      rotate: 90deg;
+    }
+
+    &[aria-expanded="true"] .icon {
+      rotate: -90deg;
+    }
   }
 
   .toc__list {
     list-style: none;
     padding: 0;
-    margin: 0;
   }
 
+  .toc__nav > .toc__list {
+    max-height: 60svh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-block-start: var(--mz-space-1);
+    border-block-start: 1px solid var(--mz-stroke-divider);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .toc__item + .toc__item,
   .toc__list--nested {
-    padding-inline-start: var(--mz-space-3);
+    margin-block-start: var(--mz-space-half);
   }
 
   .toc__link {
+    --toc-indent: 0rem;
+
     position: relative;
-    display: block;
-    padding: var(--mz-space-2) var(--mz-space-3);
+    display: flex;
+    align-items: center;
+    min-height: var(--mz-control-height);
+    padding-block: var(--mz-space-1);
+    padding-inline: calc(var(--mz-space-3) + var(--toc-indent)) var(--mz-space-3);
     border-radius: var(--mz-radius-control);
     color: var(--mz-text-secondary);
-    font-size: var(--mz-text-caption);
-    line-height: var(--mz-leading-snug);
+    @include mz.type(body-small);
     text-decoration: none;
+    text-wrap: pretty;
     transition:
       background-color var(--mz-duration-fast) var(--mz-ease-standard),
       color var(--mz-duration-fast) var(--mz-ease-standard);
 
-    &:hover {
-      background-color: var(--mz-shimmer);
+    @include mz.hover {
+      background-color: var(--mz-subtle-hover);
       color: var(--mz-text-primary);
     }
 
+    &:active {
+      background-color: var(--mz-subtle-pressed);
+    }
+
+    // The list scrolls, so the ring has to stay inside the item.
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+
+    // Selection indicator. A border, not a fill, so forced colours keep it.
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0;
+      inset-block-start: 50%;
+      height: 1rem;
+      border-inline-start: 3px solid var(--mz-accent-fill);
+      border-radius: var(--mz-radius-pill);
+      translate: 0 -50%;
+      scale: 1 0;
+      opacity: 0;
+    }
+
     &.is-active {
-      background-color: var(--mz-accent-subtle);
-      color: var(--mz-accent-text);
-      font-weight: var(--mz-weight-semibold);
+      background-color: var(--mz-subtle-hover);
+      color: var(--mz-text-primary);
+      font-weight: var(--mz-weight-medium);
 
       &::before {
-        content: "";
-        position: absolute;
-        inset-inline-start: 0;
-        inset-block: 20%;
-        width: 3px;
-        border-radius: var(--mz-radius-pill);
-        background-color: var(--mz-accent-text);
+        scale: 1;
+        opacity: 1;
       }
     }
   }
 
-  .toc__item--3 .toc__link {
-    padding-inline-start: var(--mz-space-5);
+  // Hierarchy is an indent of the label only; the pill keeps one edge.
+  .toc__item--3 > .toc__link {
+    --toc-indent: var(--mz-space-3);
   }
 
-  .toc__item--4 .toc__link {
-    padding-inline-start: var(--mz-space-6);
-    font-size: 0.75rem;
+  .toc__item--4 > .toc__link {
+    --toc-indent: var(--mz-space-5);
   }
 
-  // --- Collapsed on narrow viewports ---------------------------------------
-  @media (max-width: 79.99rem) {
+  // --- Rail ------------------------------------------------------------------
+  // Must match TableOfContents.ts StackedBreakpoint.
+  @include mz.up(xl) {
+    .toc__nav {
+      max-height: calc(100svh - var(--mz-header-height) - var(--mz-space-8));
+      padding: var(--mz-space-2);
+    }
+
     .toc__title {
-      cursor: pointer;
-      margin-block-end: 0;
-
-      &::after {
-        content: "";
-        width: 0.5rem;
-        height: 0.5rem;
-        border-inline-end: 2px solid currentColor;
-        border-block-end: 2px solid currentColor;
-        rotate: 45deg;
-        translate: 0 -2px;
-        transition: rotate var(--mz-duration-normal) var(--mz-ease-standard);
-      }
-
-      &[aria-expanded="true"] {
-        margin-block-end: var(--mz-space-3);
-
-        &::after {
-          rotate: 225deg;
-          translate: 0 2px;
-        }
-      }
+      display: block;
     }
 
-    .toc__list[hidden] {
+    .toc__toggle {
       display: none;
     }
 
-    .toc__list {
-      max-height: 22rem;
-      overflow-y: auto;
+    .toc__nav > .toc__list {
+      min-height: 0;
+      max-height: none;
+      padding-block-start: 0;
+      border-block-start: none;
+    }
+
+    .toc__link {
+      min-height: var(--mz-control-height-sm);
+    }
+  }
+}
+
+// --- Motion ------------------------------------------------------------------
+@layer components {
+
+  @include mz.motion-safe {
+    .toc__toggle .icon {
+      transition: rotate var(--mz-duration-normal) var(--mz-ease-standard);
+    }
+
+    // The pill grows from its centre, as it does in NavigationView.
+    .toc__link::before {
+      transition:
+        scale var(--mz-duration-fast) var(--mz-ease-entrance),
+        opacity var(--mz-duration-faster) var(--mz-ease-standard);
+    }
+
+    .toc__nav > .toc__list:not([hidden]) {
+      animation: toc-expand var(--mz-duration-normal) var(--mz-ease-entrance);
+    }
+
+    @include mz.up(xl) {
+      .toc__nav > .toc__list:not([hidden]) {
+        animation: none;
+      }
+    }
+  }
+
+  @keyframes toc-expand {
+    from {
+      opacity: 0;
+      translate: 0 calc(var(--mz-space-2) * -1);
     }
   }
 }

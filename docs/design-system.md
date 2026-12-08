@@ -174,6 +174,28 @@ numbers give way to the "Page 3 of 12" status.
 `.prose` on the content wrapper. Styles every element the Markdig pipeline can
 emit — do not add per-element classes in templates.
 
+A post page is one `.article-layout` holding, in source order,
+`header.post-hero.article-layout__header` (`_PostHero.cshtml`: category chips,
+`h1.post-hero__title`, `.post-hero__meta`, then `.post-hero__banner`),
+`aside#toc-container.toc.article-layout__aside` and `.article-layout__main`
+(`article.blog-post` > `.post-content.prose` + `footer.post-footer`, then
+`.comments`). Below `xl` they stack; from `xl` the TOC is a sticky rail and the
+reading column is centred in what is left. `PostPreview` and `PostEmbed` use the
+same layout without the aside, which collapses it to one centred column.
+
+Inside `.prose` the text keeps to `--mz-measure`, while code blocks, gists,
+figures and tables of five or more columns take `--prose-breakout` (up to
+56rem where the column has the room). Markdig custom containers (`::: note`,
+`tip`, `warning`, `danger` and their synonyms) render as InfoBars.
+
+Code: `CodeBlocks.ts` wraps each ColorCode block (`div.csharp > pre`) or plain
+fence (`pre > code`) in `.code-block` with a `.code-block__header` (language
+name + `.btn.code-block__copy`). Before it runs, and without JavaScript, the
+ColorCode wrapper shows a header of the same height through `::before`, so the
+upgrade shifts nothing. Syntax colours are the `--mz-code-*` tokens in
+`_code.scss`; gist embeds are re-themed with the same tokens from an unlayered
+block there (GitHub's stylesheet is unlayered and would otherwise win).
+
 ### Other
 `.empty-state` (+ `.empty-state__title`), `.page-note`, `.contact` /
 `.contact-card`, `.error-page`, `.prose-page` (+ `.prose-page__meta` for the
@@ -187,8 +209,10 @@ root, `[data-filter-controls][hidden]` (revealed by the script),
 
 `.comments`, `.comment` (+ `--reply`, `--tombstone`, `__badge`, `__actions`, `__action`, `__editor`),
 `.comment-composer`, `.signin-dialog` — the comments section and the site's first
-modal. Comments do not reuse `.card` (its hover lift and stretched link assume
-one link per card). Every `[hidden]` inside `.comments` is forced to
+modal. Comments are plain rows separated by dividers, not cards; their buttons,
+inputs and badges are the shared `.btn`, `.input`/`.field` and `.badge` (the
+`comment__*` classes on them only position). `_Comments.cshtml` and
+`CommentRenderer.ts` emit the same markup and must change together. Every `[hidden]` inside `.comments` is forced to
 `display: none`, because the component rules set `display` on the same elements.
 
 ## Motion
@@ -363,10 +387,13 @@ Renaming any of these silently breaks a feature — no error:
 
 | Hook | Used by |
 |---|---|
-| `article.blog-post` | reading progress bar page gate |
-| `.post-content` | TOC, heading anchors, table wrapping |
-| `h2/h3/h4` inside `.post-content` | TOC + heading anchors (h1/h5/h6 ignored) |
-| `#toc-container` | TOC mount point; hidden until `.is-visible` |
+| `article.blog-post` | reading progress: page gate, and the element whose scroll progress is shown |
+| `.site-header` | the reading progress bar is appended to it (top of the viewport when absent, as in the embed) |
+| `.post-content` | TOC, heading anchors, code block headers, table wrapping |
+| `h2/h3/h4` inside `.post-content` | TOC + heading anchors (`a.heading-anchor`; h1/h5/h6 ignored) |
+| `pre` inside `.post-content` | upgraded to `.code-block` by `CodeBlocks.ts` (not `.mermaid`, not inside `.gist`) |
+| `#toc-container` | TOC mount point; hidden until `.is-visible`, `.is-empty` when the post has fewer than two headings (the layout then drops the rail column) |
+| `.toc__toggle`, `#toc-list`, `.toc__link.is-active` | TOC expander below `xl` and the current-section marker |
 | `#theme-dropdown`, `[data-theme-trigger]`, `[data-theme-menu]`, `[data-value]` | theme switcher |
 | `#theme-icon use` | theme icon swap |
 | `[data-nav-toggle]`, `#site-drawer`, `[data-nav-close]` | navigation pane (below `md`) |
@@ -390,9 +417,9 @@ Renaming any of these silently breaks a feature — no error:
 `Scripts/site.ts` initialises `TableOfContents` **before** `HeadingLinks`,
 because the TOC assigns the heading ids that HeadingLinks requires.
 
-The 1280px breakpoint appears in both `TableOfContents.ts`
-(`StackedBreakpoint`) and `_layout.scss` (`@media (min-width: 80rem)`) — they
-must move together.
+The 1280px breakpoint appears in `TableOfContents.ts` (`StackedBreakpoint`)
+and as `mz.up(xl)` in `_article.scss` and `_toc.scss` — they must move
+together.
 
 ## Rules
 

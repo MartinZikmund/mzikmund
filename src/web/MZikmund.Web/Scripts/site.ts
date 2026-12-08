@@ -6,6 +6,7 @@ import { ConnectedAnimation, Reveal } from "./Motion";
 import { ReadingProgressBar } from "./ReadingProgressBar";
 import { TableOfContents } from "./TableOfContents";
 import { HeadingLinks } from "./HeadingLinks";
+import { CodeBlocks } from "./CodeBlocks";
 import { ListFilter } from "./ListFilter";
 
 // Wires up the theme flyout. The theme itself was already applied by
@@ -31,3 +32,6 @@ new HeadingLinks().init();
 
 // Filter box on long lists (the tag index).
 new ListFilter().init();
+
+// Language label and copy button on each code block.
+new CodeBlocks().init();

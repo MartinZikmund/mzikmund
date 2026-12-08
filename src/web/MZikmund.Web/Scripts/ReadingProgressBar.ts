@@ -1,71 +1,77 @@
+/**
+ * Reading progress for a post: how far through the article body the reader is,
+ * not how far down the page — comments and the footer do not count.
+ *
+ * The bar is scaled with a custom property rather than resized, so updating
+ * it never triggers layout.
+ */
 export class ReadingProgressBar {
-    private progressBar: HTMLElement | null = null;
+	private progressBar: HTMLElement | null = null;
+	private article: HTMLElement | null = null;
+	private scheduled = false;
 
-    public init(): void {
-        // Wait for DOM to be ready before checking for blog post page
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', () => {
-                this.initialize();
-            });
-        } else {
-            // DOM already loaded
-            this.initialize();
-        }
-    }
+	public init(): void {
+		if (document.readyState === 'loading') {
+			document.addEventListener('DOMContentLoaded', () => this.initialize());
+		} else {
+			this.initialize();
+		}
+	}
 
-    private initialize(): void {
-        // Only initialize if we're on a blog post page
-        if (!this.isBlogPostPage()) {
-            return;
-        }
+	private initialize(): void {
+		// Post pages only.
+		this.article = document.querySelector<HTMLElement>('article.blog-post');
+		if (!this.article) {
+			return;
+		}
 
-        this.createProgressBar();
-        this.setupScrollListener();
-    }
+		this.createProgressBar();
 
-    private isBlogPostPage(): boolean {
-        // Check if we're on a blog post page by looking for the article with class blog-post
-        return document.querySelector('article.blog-post') !== null;
-    }
+		const onScroll = () => {
+			if (this.scheduled) {
+				return;
+			}
+			this.scheduled = true;
+			requestAnimationFrame(() => {
+				this.scheduled = false;
+				this.updateProgress();
+			});
+		};
 
-    private createProgressBar(): void {
-        // Create the progress bar element
-        this.progressBar = document.createElement('div');
-        this.progressBar.id = 'reading-progress-bar';
-        this.progressBar.className = 'reading-progress';
-        this.progressBar.setAttribute('role', 'presentation');
+		window.addEventListener('scroll', onScroll, { passive: true });
+		window.addEventListener('resize', onScroll, { passive: true });
+		this.updateProgress();
+	}
 
-        // Insert at the beginning of the body
-        document.body.insertBefore(this.progressBar, document.body.firstChild);
-    }
+	private createProgressBar(): void {
+		this.progressBar = document.createElement('div');
+		this.progressBar.id = 'reading-progress-bar';
+		this.progressBar.className = 'reading-progress';
+		// Decorative: the scrollbar already tells assistive tech the position.
+		this.progressBar.setAttribute('aria-hidden', 'true');
 
-    private setupScrollListener(): void {
-        window.addEventListener('scroll', () => {
-            this.updateProgress();
-        }, { passive: true });
+		// On the sticky header's bottom edge where there is one; otherwise (the
+		// embed view) pinned to the top of the viewport by the stylesheet.
+		const header = document.querySelector('.site-header');
+		if (header) {
+			header.appendChild(this.progressBar);
+		} else {
+			document.body.insertBefore(this.progressBar, document.body.firstChild);
+		}
+	}
 
-        // Initial update
-        this.updateProgress();
-    }
+	private updateProgress(): void {
+		if (!this.progressBar || !this.article) {
+			return;
+		}
 
-    private updateProgress(): void {
-        if (!this.progressBar) {
-            return;
-        }
+		// 0 when the article's top reaches the top of the viewport, 1 when its
+		// bottom reaches the bottom of the viewport.
+		const rect = this.article.getBoundingClientRect();
+		const distance = rect.height - window.innerHeight;
+		const progress = distance > 0 ? -rect.top / distance : (rect.top <= 0 ? 1 : 0);
+		const clamped = Math.min(Math.max(progress, 0), 1);
 
-        // Calculate scroll progress
-        const windowHeight = window.innerHeight;
-        const documentHeight = document.documentElement.scrollHeight;
-        const scrollTop = window.scrollY || document.documentElement.scrollTop;
-
-        // Calculate percentage (0-100)
-        const maxScroll = documentHeight - windowHeight;
-        const scrollPercentage = maxScroll > 0 ? (scrollTop / maxScroll) * 100 : 0;
-
-        // Clamp between 0 and 100
-        const progress = Math.min(Math.max(scrollPercentage, 0), 100);
-
-        // Update the progress bar width
-        this.progressBar.style.width = `${progress}%`;
-    }
+		this.progressBar.style.setProperty('--progress', clamped.toFixed(4));
+	}
 }

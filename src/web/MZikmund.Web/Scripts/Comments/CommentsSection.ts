@@ -852,7 +852,7 @@ export class CommentsSection {
 		editor.className = "comment__editor";
 
 		const input = document.createElement("textarea");
-		input.className = "comment__editor-input";
+		input.className = "input comment__editor-input";
 		input.rows = 4;
 		input.maxLength = MaxLength;
 		input.value = known.content;

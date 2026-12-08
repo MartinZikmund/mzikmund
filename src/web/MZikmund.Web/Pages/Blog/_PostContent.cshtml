@@ -22,16 +22,16 @@
 
         @if (Model.BlogPost!.Tags.Length > 0)
         {
-            <div class="post-tags">
+            <ul class="tag-list" aria-label="Tags">
                 @foreach (var tag in Model.BlogPost!.Tags)
                 {
-                    <a class="tag" asp-page="/Blog/TagPostList" asp-route-tagName="@tag.RouteName">#@tag.DisplayName</a>
+                    <li><a class="tag" asp-page="/Blog/TagPostList" asp-route-tagName="@tag.RouteName">#@tag.DisplayName</a></li>
                 }
-            </div>
+            </ul>
         }
 
         <div class="author-bio">
-            <img src="~/img/logo.png" alt="Martin Zikmund" width="64" height="64" />
+            <img src="~/img/logo.png" alt="" width="64" height="64" />
             <div>
                 <p class="author-bio__name">Martin Zikmund</p>
                 <p class="author-bio__text">Open-source developer, speaker, and .NET enthusiast building cross-platform apps with Uno Platform.</p>
