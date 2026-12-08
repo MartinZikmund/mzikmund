@@ -5,132 +5,195 @@
 // stylesheet from wwwroot/apps/<slug>/ and only reuse .store-buttons.
 // =============================================================================
 
+@use "../mixins" as mz;
+
 @layer components {
 
-	.site-main--bleed {
-		padding-block-end: 0;
-	}
+  .site-main--bleed {
+    padding-block-end: 0;
+  }
 
-	.app-grid {
-		display: grid;
-		gap: var(--mz-space-5);
-		grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
-		padding: 0;
-		margin: 0;
-		list-style: none;
-	}
+  // --- Catalog ---------------------------------------------------------------
+  // A .card in a .card-grid; the app's accent only tints the top of the card,
+  // the way the Store tints a product tile behind its icon.
+  .app-grid {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
 
-	.app-card {
-		gap: var(--mz-space-4);
-		padding: var(--mz-space-5);
-		border-block-start: 4px solid var(--app-accent, var(--mz-accent));
-	}
+  .app-card {
+    background-image: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--app-accent, var(--mz-accent)) 14%, transparent),
+      transparent 7rem
+    );
 
-	.app-card__header {
-		display: flex;
-		align-items: center;
-		gap: var(--mz-space-4);
-	}
+    @include mz.forced-colors {
+      background-image: none;
+    }
+  }
 
-	.app-card__title {
-		font-size: var(--mz-text-subtitle);
-		margin: 0;
-	}
+  .app-card__header {
+    display: flex;
+    align-items: center;
+    gap: var(--mz-space-4);
+  }
 
-	.app-card__platforms {
-		margin: var(--mz-space-1) 0 0;
-		color: var(--mz-text-secondary);
-		font-size: var(--mz-text-caption);
-	}
+  .app-card__heading {
+    min-width: 0;
+  }
 
-	.app-card__tagline {
-		flex: 1;
-		margin: 0;
-		color: var(--mz-text-secondary);
-	}
+  .app-card__title {
+    margin: 0;
+  }
 
-	.app-card__more {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--mz-space-1);
-		color: var(--mz-accent-text);
-		font-weight: 600;
-	}
+  .app-card__platforms {
+    @include mz.type(caption);
+    margin: var(--mz-space-1) 0 0;
+    color: var(--mz-text-secondary);
+  }
 
-	.app-icon {
-		flex: none;
-		width: 4rem;
-		height: 4rem;
-		border-radius: 22%;
-		object-fit: cover;
-		box-shadow: var(--mz-elev-card);
-	}
+  .app-card__tagline {
+    flex: 1;
+    margin: 0;
+    color: var(--mz-text-secondary);
+  }
 
-	.app-icon--monogram {
-		display: grid;
-		place-items: center;
-		background: linear-gradient(135deg, var(--app-accent, var(--mz-accent)), color-mix(in srgb, var(--app-accent, var(--mz-accent)) 60%, #000));
-		color: #fff;
-		font-size: 1.75rem;
-		font-weight: 700;
-	}
+  .app-card__more {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mz-space-1);
+    color: var(--mz-accent-text);
+    font-weight: var(--mz-weight-semibold);
 
-	// Store buttons deliberately avoid the official badge artwork, which comes
-	// with per-store usage rules; a plain button with the store glyph is enough.
-	.store-buttons {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--mz-space-3);
-		padding: 0;
-		margin: 0;
-		list-style: none;
-	}
+    .icon {
+      transition: translate var(--mz-duration-fast) var(--mz-ease-standard);
+    }
+  }
 
-	.store-button {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--mz-space-2);
-		padding: var(--mz-space-2) var(--mz-space-4);
-		border-radius: var(--mz-radius-large);
-		background-color: #000;
-		color: #fff;
-		font-weight: 600;
-		text-decoration: none;
-		border: 1px solid rgb(255 255 255 / 0.2);
-		transition: translate var(--mz-duration-normal) var(--mz-ease-standard);
+  .app-card:has(.card__link:hover) .app-card__more .icon {
+    @include mz.motion-safe {
+      translate: 2px 0;
+    }
+  }
 
-		&:hover {
-			color: #fff;
-			translate: 0 -1px;
-		}
+  // Store icons are squircles on a transparent background, so the radius only
+  // matters for the monogram and for square artwork.
+  .app-icon {
+    flex: none;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 22%;
+    object-fit: cover;
+  }
 
-		.icon {
-			width: 1.25rem;
-			height: 1.25rem;
-		}
-	}
+  .app-icon--monogram {
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, var(--app-accent, var(--mz-accent)), color-mix(in srgb, var(--app-accent, var(--mz-accent)) 60%, #000));
+    color: #fff;
+    font-family: var(--mz-font-display);
+    font-size: 1.75rem;
+    font-weight: var(--mz-weight-semibold);
+    box-shadow: var(--mz-elev-layer);
 
-	.app-fallback {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: var(--mz-space-4);
-		padding-block: var(--mz-space-9);
-		text-align: center;
+    @include mz.forced-colors {
+      border: 1px solid CanvasText;
+      background: Canvas;
+      color: CanvasText;
+    }
+  }
 
-		.app-icon {
-			width: 6rem;
-			height: 6rem;
-		}
-	}
+  // --- Store buttons ---------------------------------------------------------
+  // Shared with the custom showcases, so they keep the dark store-badge look
+  // in both themes. Official badge artwork comes with per-store usage rules; a
+  // plain button with the store glyph is enough.
+  .store-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mz-space-3);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
 
-	.app-fallback__title {
-		font-size: var(--mz-text-title-large);
-		margin: 0;
-	}
+  .store-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mz-space-2);
+    min-height: var(--mz-touch-target);
+    padding: var(--mz-space-2) var(--mz-space-4);
+    border-radius: var(--mz-radius-large);
+    background-color: #000;
+    color: #fff;
+    font-weight: var(--mz-weight-semibold);
+    text-decoration: none;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    transition: translate var(--mz-duration-normal) var(--mz-ease-standard);
 
-	.app-fallback__links {
-		display: flex;
-		gap: var(--mz-space-5);
-	}
+    &:hover {
+      color: #fff;
+      translate: 0 -1px;
+    }
+
+    &:active {
+      translate: none;
+      color: rgb(255 255 255 / 0.8);
+    }
+
+    .icon {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+
+    @include mz.forced-colors {
+      border-color: ButtonText;
+      background-color: ButtonFace;
+      color: ButtonText;
+    }
+  }
+
+  // --- Fallback app page -----------------------------------------------------
+  .app-fallback {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--mz-space-5);
+    max-width: var(--mz-measure);
+
+    .page-header__lead {
+      margin: 0;
+    }
+  }
+
+  .app-fallback__header {
+    display: flex;
+    align-items: center;
+    gap: var(--mz-space-5);
+
+    .app-icon {
+      width: 6rem;
+      height: 6rem;
+    }
+
+    .page-header__title {
+      margin: 0;
+    }
+
+    @include mz.down(sm) {
+      .app-icon {
+        width: 4rem;
+        height: 4rem;
+      }
+    }
+  }
+
+  .app-fallback__heading {
+    min-width: 0;
+  }
+
+  .app-fallback__links {
+    margin: 0;
+  }
 }
