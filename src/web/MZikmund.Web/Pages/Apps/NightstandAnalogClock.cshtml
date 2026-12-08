@@ -1,0 +1,252 @@
+@page "/Apps/NightstandAnalogClock"
+@using MZikmund.Web.Apps
+@model MZikmund.Web.Pages.Apps.NightstandAnalogClockModel
+@{
+	var app = Model.App;
+	MetaTags.Title = app.Name;
+	MetaTags.Description = "A big, simple analog bedside clock for Windows with 59 photo backdrops and dimming for both the photo and the clock.";
+	ViewData[ViewDataProperties.FullBleed] = true;
+
+	var assets = Url.Content("~/apps/nightstandanalogclock");
+	var storeUrl = app.StoreLinks.First(link => link.Store == AppStore.Microsoft).Url;
+
+	// The backdrops the hero can switch between, all shipped with the app.
+	(string File, string Name)[] backdrops =
+	[
+		("peace", "Lake at dusk"),
+		("stockholmsunset", "Meadow at sunset"),
+		("twilightpalms", "Palms at twilight"),
+		("boston", "City skyline at sunset"),
+		("seasunrise", "Sunrise over the sea"),
+		("fog", "Foggy morning"),
+	];
+
+	// Stand-ins for the Windows accent colour, which tints the second hand.
+	(string Color, string Name)[] accents =
+	[
+		("#e81123", "Red"),
+		("#ff8c00", "Orange"),
+		("#107c10", "Green"),
+		("#0078d4", "Blue"),
+		("#b146c2", "Orchid"),
+	];
+}
+
+@section Head {
+	<link rel="stylesheet" href="~/apps/nightstandanalogclock/style.css" asp-append-version="true" />
+}
+
+<div class="nac" data-nac>
+	<section class="nac-hero" aria-labelledby="nac-title">
+		<div class="nac-hero__photo is-active" data-nac-photo style="background-image: url('@assets/bg-@(backdrops[0].File).webp')"></div>
+		<div class="nac-hero__photo" data-nac-photo></div>
+
+		<div class="nac-hero__inner">
+			<div class="nac-hero__copy">
+				<a class="nac-back" href="/Apps">
+					<svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+					All apps
+				</a>
+				<p class="nac-eyebrow">
+					<img src="@assets/icon.png" asp-append-version="true" alt="" width="40" height="40" />
+					<span>Windows app · ticking since 2013</span>
+				</p>
+				<h1 class="nac-title" id="nac-title">Nightstand Analog Clock</h1>
+				<p class="nac-lead">A big, calm analog clock for the screen next to your bed. Pick a photo, dim it until your eyes are happy, and go to sleep.</p>
+				<div class="nac-cta">
+					<a class="nac-store" href="@storeUrl" target="_blank" rel="noopener">
+						<svg class="icon" aria-hidden="true"><use href="#i-microsoft"></use></svg>
+						<span><small>Get it from the</small>Microsoft Store</span>
+					</a>
+					<p class="nac-cta__note">Free. An optional in-app upgrade removes the ads.</p>
+				</div>
+			</div>
+
+			<div class="nac-hero__clock">
+				@* Same geometry as the app's clock face: 800 unit dial with a 40 unit margin. *@
+				<svg class="nac-clock" data-nac-clock viewBox="0 0 880 880" role="img" aria-label="Live analog clock, drawn like the one in the app">
+					<circle class="nac-clock__ring" cx="440" cy="440" r="395" />
+					<g class="nac-clock__numerals" aria-hidden="true">
+						@for (var hour = 1; hour <= 12; hour++)
+						{
+							var angle = hour * Math.PI / 6;
+							var x = (440 + 322 * Math.Sin(angle)).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+							var y = (440 - 322 * Math.Cos(angle)).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+							@Html.Raw($"<text x=\"{x}\" y=\"{y}\">{hour}</text>")
+						}
+					</g>
+					<g data-nac-hand="hour" transform="rotate(305 440 440)">
+						<rect class="nac-clock__hour" x="433" y="240" width="14" height="200" />
+					</g>
+					<circle class="nac-clock__hour" cx="440" cy="440" r="15" />
+					<g data-nac-hand="minute" transform="rotate(60 440 440)">
+						<rect class="nac-clock__minute" x="435" y="140" width="10" height="300" />
+					</g>
+					<circle class="nac-clock__minute" cx="440" cy="440" r="11" />
+					<g class="nac-clock__second-hand" data-nac-hand="second" transform="rotate(0 440 440)">
+						<rect class="nac-clock__second" x="437" y="140" width="6" height="300" />
+					</g>
+					<circle class="nac-clock__second" cx="440" cy="440" r="7" />
+				</svg>
+			</div>
+		</div>
+
+		@* Mirrors the app's menu: change background, background opacity, clock opacity. Needs JS, so it stays hidden without it. *@
+		<div class="nac-bar" data-nac-bar>
+			<div class="nac-bar__inner">
+				<p class="nac-bar__hint">Go on, play with it. These are the same knobs the app has.</p>
+
+				<fieldset class="nac-bar__group nac-bar__group--backdrops">
+					<legend>Change background</legend>
+					<div class="nac-thumbs">
+						@for (var i = 0; i < backdrops.Length; i++)
+						{
+							var backdrop = backdrops[i];
+							<button class="nac-thumb" type="button" data-nac-backdrop="@assets/bg-@(backdrop.File).webp" aria-pressed="@(i == 0 ? "true" : "false")" title="@backdrop.Name">
+								<img src="@assets/thumb-@(backdrop.File).webp" alt="@backdrop.Name" width="96" height="60" loading="lazy" />
+							</button>
+						}
+					</div>
+				</fieldset>
+
+				<div class="nac-bar__group">
+					<label for="nac-bg-opacity">Background opacity</label>
+					<input class="nac-range" id="nac-bg-opacity" type="range" min="10" max="100" value="60" data-nac-range="bg" />
+				</div>
+
+				<div class="nac-bar__group">
+					<label for="nac-clock-opacity">Clock opacity</label>
+					<input class="nac-range" id="nac-clock-opacity" type="range" min="15" max="100" value="100" data-nac-range="clock" />
+				</div>
+
+				<fieldset class="nac-bar__group">
+					<legend>Windows accent colour</legend>
+					<div class="nac-swatches">
+						@for (var i = 0; i < accents.Length; i++)
+						{
+							var accent = accents[i];
+							<button class="nac-swatch" type="button" style="--swatch: @accent.Color" data-nac-accent="@accent.Color" aria-pressed="@(i == 0 ? "true" : "false")" aria-label="@accent.Name" title="@accent.Name"></button>
+						}
+					</div>
+				</fieldset>
+			</div>
+		</div>
+	</section>
+
+	<section class="nac-section" aria-labelledby="nac-features-title">
+		<div class="nac-wrap">
+			<p class="nac-kicker">What it does</p>
+			<h2 class="nac-heading" id="nac-features-title">It tells the time. Beautifully. That's the whole job.</h2>
+
+			<ul class="nac-tiles">
+				<li class="nac-tile nac-tile--feature">
+					<span class="nac-tile__figure" aria-hidden="true">59</span>
+					<h3>Photo backdrops</h3>
+					<p>Sunsets, mountains, city lights and one very photogenic butterfly. Swap whenever you fancy a change of scenery.</p>
+				</li>
+				<li class="nac-tile">
+					<svg class="nac-tile__icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="9" /><path d="M24 4v6M24 38v6M4 24h6M38 24h6M9.9 9.9l4.2 4.2M33.9 33.9l4.2 4.2M9.9 38.1l4.2-4.2M33.9 14.1l4.2-4.2" /></svg>
+					<h3>Dim the photo</h3>
+					<p>Slide the background opacity from full colour down to barely there, so the screen glows instead of glares.</p>
+				</li>
+				<li class="nac-tile">
+					<svg class="nac-tile__icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" stroke-dasharray="4 5" /><path d="M24 12v12l8 5" /></svg>
+					<h3>Fade the clock too</h3>
+					<p>The clock has its own opacity slider. Bright and bold on the desk, a faint ghost at 3 AM.</p>
+				</li>
+				<li class="nac-tile">
+					<svg class="nac-tile__icon nac-tile__icon--accent" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" /><path class="nac-tile__accent" d="M24 24L37 11" /><circle class="nac-tile__accent" cx="24" cy="24" r="2.5" /></svg>
+					<h3>Your accent colour</h3>
+					<p>The second hand picks up your Windows accent colour. A tiny detail, and oddly satisfying.</p>
+				</li>
+				<li class="nac-tile">
+					<svg class="nac-tile__icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="11" width="38" height="26" /><path d="M12 24v-6h6M36 24v6h-6M12 18l8 8M36 30l-8-8" /></svg>
+					<h3>Any size, any way up</h3>
+					<p>The face scales to fill whatever window you give it: landscape, portrait, or a sliver snapped to the side of the screen.</p>
+				</li>
+				<li class="nac-tile">
+					<svg class="nac-tile__icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 12h14L8 30h14M28 22h11L28 36h11" /></svg>
+					<h3>Nothing to set up</h3>
+					<p>No account, no settings maze, no tutorial. Open it and it's a clock. You were going to sleep anyway.</p>
+				</li>
+			</ul>
+		</div>
+	</section>
+
+	<section class="nac-wall" aria-labelledby="nac-wall-title">
+		<img class="nac-wall__image" src="@assets/backgrounds-wall.webp" asp-append-version="true" width="1600" height="600" loading="lazy"
+			 alt="A grid of all 59 background photos bundled with the app: sunsets, mountains, cities, beaches, forests and close-ups of leaves." />
+		<div class="nac-wall__caption">
+			<h2 id="nac-wall-title">All 59 of them.</h2>
+			<p>Every backdrop ships inside the app, so the clock works just as well when the Wi-Fi has gone to bed before you.</p>
+		</div>
+	</section>
+
+	<section class="nac-section" aria-labelledby="nac-shots-title">
+		<div class="nac-wrap">
+			<p class="nac-kicker">Screenshots</p>
+			<h2 class="nac-heading" id="nac-shots-title">Same clock, whichever way you turn it.</h2>
+
+			<div class="nac-shots">
+				<figure class="nac-shot nac-shot--menu">
+					<img src="@assets/screenshot-menu.webp" asp-append-version="true" width="1600" height="1243" loading="lazy"
+						 alt="The app on Windows 11 with a seaside sunset backdrop and its menu open, showing Remove ads, Change background, Adjust background opacity and Adjust clock opacity." />
+					<figcaption>On Windows 11 today, with the whole menu open. Yes, that's all of it.</figcaption>
+				</figure>
+				<figure class="nac-shot nac-shot--landscape">
+					<img src="@assets/screenshot-landscape.webp" asp-append-version="true" width="1366" height="768" loading="lazy"
+						 alt="The clock full screen in landscape over a dimmed meadow sunset, with white hands and a red second hand." />
+					<figcaption>Full screen in landscape.</figcaption>
+				</figure>
+				<figure class="nac-shot nac-shot--portrait">
+					<img src="@assets/screenshot-portrait.webp" asp-append-version="true" width="768" height="1366" loading="lazy"
+						 alt="The clock in portrait orientation over a lake at dusk." />
+					<figcaption>And standing up.</figcaption>
+				</figure>
+			</div>
+		</div>
+	</section>
+
+	<section class="nac-section nac-section--about" aria-labelledby="nac-about-title">
+		<div class="nac-wrap nac-about">
+			<div class="nac-about__story">
+				<p class="nac-kicker">The backstory</p>
+				<h2 class="nac-heading" id="nac-about-title">A Windows 8 veteran that never stopped ticking.</h2>
+				<p>I wrote the first version in 2013, when Windows tablets were the exciting new thing and everybody suddenly had a spare screen by the bed. Tablets came and went, the clock stayed. It still installs and runs happily on Windows 10 and 11, on anything from a laptop to that old Surface you can't bring yourself to recycle.</p>
+				<a class="nac-store" href="@storeUrl" target="_blank" rel="noopener">
+					<svg class="icon" aria-hidden="true"><use href="#i-microsoft"></use></svg>
+					<span><small>Get it from the</small>Microsoft Store</span>
+				</a>
+			</div>
+
+			<dl class="nac-facts">
+				<div>
+					<dt>Runs on</dt>
+					<dd>Windows 10 and 11</dd>
+				</div>
+				<div>
+					<dt>Price</dt>
+					<dd>Free, with optional ad removal</dd>
+				</div>
+				<div>
+					<dt>First released</dt>
+					<dd>February 2013</dd>
+				</div>
+				<div>
+					<dt>Good to know</dt>
+					<dd>
+						<ul class="nac-links">
+							<li><a href="@app.PrivacyPolicyPath">Privacy policy</a></li>
+							<li><a href="mailto:appsupport@zikmund.dev">Support: appsupport@zikmund.dev</a></li>
+							<li><a href="/Apps">All my apps</a></li>
+						</ul>
+					</dd>
+				</div>
+			</dl>
+		</div>
+	</section>
+</div>
+
+@section BodyEnd {
+	<script src="~/apps/nightstandanalogclock/clock.js" asp-append-version="true" defer></script>
+}

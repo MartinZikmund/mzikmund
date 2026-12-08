@@ -1,0 +1,386 @@
+@page "/Apps/MerryCountdown"
+@using MZikmund.Web.Apps
+@model MZikmund.Web.Pages.Apps.MerryCountdownModel
+@*
+	Showcase for Merry Countdown. Store listings point here as the support URL,
+	so the #support section has to stay.
+*@
+@{
+	var app = Model.App;
+	MetaTags.Title = "Merry Countdown";
+	MetaTags.Description = "How many sleeps until Christmas? A cosy animated countdown, an advent calendar with a surprise behind every door and a wish list for every kid. Help and support included.";
+	ViewData[ViewDataProperties.FullBleed] = true;
+	const string Assets = "~/apps/merrycountdown";
+}
+
+@section Head {
+	<link rel="preload" href="~/apps/merrycountdown/baloo2-bold.woff2" as="font" type="font/woff2" crossorigin />
+	<link rel="stylesheet" href="~/apps/merrycountdown/style.css" asp-append-version="true" />
+}
+
+@functions {
+	private static (string Icon, string Label) Describe(AppStore store) => store switch
+	{
+		AppStore.Microsoft => ("i-microsoft", "Microsoft Store"),
+		AppStore.Apple => ("i-apple", "App Store"),
+		AppStore.GooglePlay => ("i-google-play", "Google Play"),
+		_ => ("i-box-arrow-up-right", "Open in browser"),
+	};
+}
+
+<article class="mc">
+	<header class="mc-hero">
+		<div class="mc-sky" aria-hidden="true">
+			<span class="mc-snow mc-snow--far"></span>
+			<span class="mc-snow mc-snow--near"></span>
+			<span class="mc-moon"></span>
+		</div>
+
+		<div class="mc-wrap mc-hero__inner">
+			<div class="mc-hero__copy">
+				<a class="mc-back" href="/Apps">
+					<svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+					All apps
+				</a>
+				<div class="mc-brand">
+					<img class="mc-brand__icon" src="@Url.Content($"{Assets}/icon.png")" alt="" width="96" height="96" />
+					<div>
+						<h1 class="mc-title">Merry Countdown</h1>
+						<p class="mc-title__cs">or, in Czech, <span lang="cs">Čekání na Vánoce</span></p>
+					</div>
+				</div>
+				<p class="mc-lead">How many sleeps until Christmas? A big, cosy countdown, an advent calendar with a surprise
+					behind every door, and a wish list for every kid in the family.</p>
+
+				<ul class="mc-stores">
+					@foreach (var link in app.StoreLinks)
+					{
+						var (icon, label) = Describe(link.Store);
+						<li>
+							<a class="mc-store" href="@link.Url" target="_blank" rel="noopener">
+								<svg class="icon" aria-hidden="true"><use href="#@icon"></use></svg>
+								<span><small>Get it on</small>@label</span>
+							</a>
+						</li>
+					}
+				</ul>
+				<p class="mc-hero__note">No ads. No accounts. No tracking. Just Christmas.</p>
+			</div>
+
+			<div class="mc-stage">
+				<div class="mc-sign" data-mc-sign role="img" aria-label="@Model.Sleeps sleeps until Christmas">
+					<span class="mc-sign__rope" aria-hidden="true"></span>
+					<span class="mc-sign__rope" aria-hidden="true"></span>
+					<span class="mc-sign__snow" aria-hidden="true"></span>
+					<p class="mc-sign__sleeps" aria-hidden="true">
+						<b data-mc-sleeps>@Model.Sleeps</b>
+						<span data-mc-unit>@(Model.Sleeps == 1 ? "sleep" : "sleeps")</span>
+					</p>
+					<p class="mc-sign__clock" data-mc-clock aria-hidden="true" hidden>
+						<i>0</i><i>0</i><em>:</em><i>0</i><i>0</i><em>:</em><i>0</i><i>0</i>
+					</p>
+					<p class="mc-sign__until" data-mc-until aria-hidden="true">until Christmas</p>
+				</div>
+
+				<div class="mc-scene" aria-hidden="true">
+					<span class="mc-scene__glow"></span>
+					<img class="mc-scene__tree" src="@Url.Content($"{Assets}/tree.svg")" alt="" width="456" height="456" />
+					<svg class="mc-door mc-door--open" viewBox="-50 0 250 290" width="250" height="290">
+						<defs>
+							<radialGradient id="mc-warm" cx=".5" cy=".55" r=".7">
+								<stop offset="0" stop-color="#FFD98A" /><stop offset=".55" stop-color="#E89A3C" /><stop offset="1" stop-color="#7A3A18" />
+							</radialGradient>
+						</defs>
+						<path d="M0 290V100A100 100 0 0 1 200 100V290Z" fill="#F7F4FF" />
+						<path d="M14 290V102A86 86 0 0 1 186 102V290Z" fill="url(#mc-warm)" />
+						<path d="M14 290V102A86 86 0 0 1 60 26L60 290Z" fill="#D62846" stroke="#F2B8C3" stroke-width="8" transform="translate(-58 0) skewY(-8)" />
+					</svg>
+					<svg class="mc-door mc-door--closed" viewBox="0 0 200 290" width="200" height="290">
+						<path d="M0 290V100A100 100 0 0 1 200 100V290Z" fill="#F7F4FF" />
+						<path d="M14 290V102A86 86 0 0 1 186 102V290Z" fill="#1FA476" />
+						<circle cx="100" cy="112" r="44" fill="none" stroke="#1B5A45" stroke-width="20" />
+						<circle cx="100" cy="112" r="44" fill="none" stroke="#1FA476" stroke-width="12" stroke-dasharray="10 14" />
+						<circle cx="100" cy="66" r="9" fill="#D62846" />
+						<rect x="44" y="190" width="112" height="78" rx="10" fill="rgba(0,0,0,.14)" />
+						<circle cx="160" cy="176" r="10" fill="#FFC95C" />
+					</svg>
+					<img class="mc-sticker mc-sticker--teddy" src="@Url.Content($"{Assets}/stickers/teddy.svg")" alt="" width="96" height="96" />
+					<img class="mc-sticker mc-sticker--gift" src="@Url.Content($"{Assets}/stickers/gift.svg")" alt="" width="96" height="96" />
+					<img class="mc-sticker mc-sticker--star" src="@Url.Content($"{Assets}/stickers/star.svg")" alt="" width="96" height="96" />
+					<img class="mc-sticker mc-sticker--reindeer" src="@Url.Content($"{Assets}/stickers/reindeer.svg")" alt="" width="96" height="96" />
+					<img class="mc-sticker mc-sticker--candy" src="@Url.Content($"{Assets}/stickers/candy.svg")" alt="" width="96" height="96" />
+				</div>
+			</div>
+		</div>
+		<span class="mc-hill" aria-hidden="true"></span>
+	</header>
+
+	<section class="mc-section" aria-labelledby="mc-features">
+		<div class="mc-wrap">
+			<p class="mc-kicker">What's inside</p>
+			<h2 class="mc-h2" id="mc-features">Five little doors worth opening</h2>
+
+			<div class="mc-feature">
+				<div class="mc-feature__copy">
+					<span class="mc-tag" aria-hidden="true">1</span>
+					<h3>Make the wait for Christmas magical</h3>
+					<p>Kids count the sleeps in a big animated scene they can read before they can read. Tap the snowy
+						village and it reacts. Tap anywhere else and you get sparkles, because of course you do.</p>
+				</div>
+				<figure class="mc-shot mc-shot--window">
+					<img src="@Url.Content($"{Assets}/home.webp")" width="1600" height="1001" loading="lazy"
+						 alt="The Merry Countdown home screen: a wooden sign reading 13 sleeps hangs over a snowy village at night." />
+				</figure>
+			</div>
+
+			<div class="mc-feature mc-feature--flip">
+				<div class="mc-feature__copy">
+					<span class="mc-tag mc-tag--fir" aria-hidden="true">2</span>
+					<h3>A little surprise every single day</h3>
+					<p>24 advent doors hide jokes with a hidden punchline, festive facts, little missions, kind deeds and
+						Christmas videos. The doors shuffle themselves every year and wait patiently if you miss a day.</p>
+				</div>
+				<figure class="mc-shot mc-shot--window mc-shot--duo">
+					<img src="@Url.Content($"{Assets}/doors.webp")" width="1600" height="1001" loading="lazy"
+						 alt="The advent doors screen with 24 colourful arched doors, some open with a sticker inside, the rest locked." />
+					<img class="mc-shot__phone" src="@Url.Content($"{Assets}/phone-door.webp")" width="717" height="1600" loading="lazy"
+						 alt="An opened door on a phone: a kind thing to do, with confetti falling around the card." />
+				</figure>
+			</div>
+
+			<div class="mc-feature">
+				<div class="mc-feature__copy">
+					<span class="mc-tag mc-tag--dusk" aria-hidden="true">3</span>
+					<h3>Every kid writes their own letter</h3>
+					<p>To Santa or to Ježíšek, whoever does the deliveries at your place. Write a wish or pick pictures if
+						you can't write yet, sign the letter and watch it fly away. Forgot something? It opens again.</p>
+				</div>
+				<figure class="mc-shot mc-shot--window">
+					<img src="@Url.Content($"{Assets}/wishes.webp")" width="1600" height="781" loading="lazy"
+						 alt="The wish list screen: a letter starting Dear Santa with four wishes and a grid of pictures to pick from." />
+				</figure>
+			</div>
+
+			<div class="mc-feature mc-feature--flip">
+				<div class="mc-feature__copy">
+					<span class="mc-tag mc-tag--gold" aria-hidden="true">4</span>
+					<h3>Count down together on the big screen</h3>
+					<p>Leave Family Display running on a TV or tablet all advent: the scene, the number of sleeps, the
+						clock and a card for every kid. It keeps the screen awake and drifts gently to protect the panel.</p>
+				</div>
+				<figure class="mc-shot mc-shot--tv">
+					<img src="@Url.Content($"{Assets}/family-display.webp")" width="1600" height="900" loading="lazy"
+						 alt="Family Display in full screen: the countdown sign, the date and time, and cards for Emma and Leo above a fact of the day." />
+				</figure>
+			</div>
+
+			<div class="mc-feature">
+				<div class="mc-feature__copy">
+					<span class="mc-tag" aria-hidden="true">5</span>
+					<h3>Christmas in the corner of your screen</h3>
+					<p>On Windows, a small always-on-top window keeps the countdown going during homework, games and,
+						allegedly, work.</p>
+				</div>
+				<figure class="mc-shot mc-shot--mini">
+					<img src="@Url.Content($"{Assets}/mini.webp")" width="634" height="401" loading="lazy"
+						 alt="The mini countdown window showing 13 sleeps and a ticking clock." />
+					<figcaption>Always on top!</figcaption>
+				</figure>
+			</div>
+		</div>
+	</section>
+
+	<section class="mc-section mc-section--alt" aria-labelledby="mc-scenes">
+		<div class="mc-wrap">
+			<p class="mc-kicker">Scenes</p>
+			<h2 class="mc-h2" id="mc-scenes">Pick the scene that makes your family smile</h2>
+			<p class="mc-sub">The snowy village and a snow globe you can shake are free. Northern lights, a cosy
+				fireplace and a toy train come with Pro.</p>
+			<ul class="mc-scenes">
+				<li>
+					<img src="@Url.Content($"{Assets}/scene-village.webp")" width="1000" height="626" loading="lazy"
+						 alt="Snowy village scene with lit houses and a decorated tree under a full moon." />
+					<span>Snowy village</span>
+				</li>
+				<li>
+					<img src="@Url.Content($"{Assets}/scene-aurora.webp")" width="1000" height="626" loading="lazy"
+						 alt="Northern lights scene: green and purple aurora above a snowy cabin." />
+					<span>Northern lights <b>Pro</b></span>
+				</li>
+				<li>
+					<img src="@Url.Content($"{Assets}/scene-fireplace.webp")" width="1000" height="626" loading="lazy"
+						 alt="Fireplace scene: a brick fireplace with three stockings and presents on the floor." />
+					<span>Cosy fireplace <b>Pro</b></span>
+				</li>
+				<li>
+					<img src="@Url.Content($"{Assets}/scene-train.webp")" width="1000" height="626" loading="lazy"
+						 alt="Toy train scene: a colourful steam train rolling through snowy hills." />
+					<span>Toy train <b>Pro</b></span>
+				</li>
+			</ul>
+		</div>
+	</section>
+
+	<section class="mc-section" aria-labelledby="mc-pocket">
+		<div class="mc-wrap">
+			<p class="mc-kicker">Phones and tablets</p>
+			<h2 class="mc-h2" id="mc-pocket">Fits in a pocket, too</h2>
+			<p class="mc-sub">Same countdown, same doors, same letters. Just closer to sticky little fingers.</p>
+			<ul class="mc-phones">
+				<li><img src="@Url.Content($"{Assets}/phone-sleeps.webp")" width="717" height="1600" loading="lazy"
+						 alt="The countdown on a phone: 13 sleeps above the snowy village, with two family events listed." /></li>
+				<li><img src="@Url.Content($"{Assets}/phone-doors.webp")" width="717" height="1600" loading="lazy"
+						 alt="Advent doors on a phone, 11 of 24 opened, with a switch between Emma and Leo." /></li>
+				<li><img src="@Url.Content($"{Assets}/phone-door.webp")" width="717" height="1600" loading="lazy"
+						 alt="An opened door on a phone revealing a kind thing to do." /></li>
+				<li><img src="@Url.Content($"{Assets}/phone-wishes.webp")" width="717" height="1600" loading="lazy"
+						 alt="Emma's wish list on a phone: a letter to Santa with four wishes." /></li>
+			</ul>
+		</div>
+	</section>
+
+	<section class="mc-section mc-section--alt" aria-labelledby="mc-pro">
+		<div class="mc-wrap mc-split">
+			<div>
+				<p class="mc-kicker">Free and Pro</p>
+				<h2 class="mc-h2" id="mc-pro">Free for the whole advent. One optional upgrade.</h2>
+				<p class="mc-sub">The countdown, all 24 doors, Family Display and a wish list for every kid cost nothing.
+					Merry Countdown Pro adds the family extras. It's one purchase, not a subscription, so there's
+					nothing to renew.</p>
+				<img class="mc-split__sticker" src="@Url.Content($"{Assets}/stickers/gift.svg")" alt="" width="120" height="120" loading="lazy" />
+			</div>
+			<div class="mc-table-wrap">
+				<table class="mc-table">
+					<thead>
+						<tr><th scope="col"><span class="mc-sr">Feature</span></th><th scope="col">Free</th><th scope="col">Pro</th></tr>
+					</thead>
+					<tbody>
+						<tr><th scope="row">Countdown, 24 doors, Family Display</th><td><span class="mc-yes">Yes</span></td><td><span class="mc-yes">Yes</span></td></tr>
+						<tr><th scope="row">A wish list and doors for every kid</th><td><span class="mc-yes">Yes</span></td><td><span class="mc-yes">Yes</span></td></tr>
+						<tr><th scope="row">Christmas Eve or Day, Santa or Ježíšek</th><td><span class="mc-yes">Yes</span></td><td><span class="mc-yes">Yes</span></td></tr>
+						<tr><th scope="row">Scenes</th><td>2</td><td>5</td></tr>
+						<tr><th scope="row">Your own photos as a slideshow</th><td><span class="mc-no">No</span></td><td><span class="mc-yes">Yes</span></td></tr>
+						<tr><th scope="row">Personal messages behind doors</th><td><span class="mc-no">No</span></td><td><span class="mc-yes">Yes</span></td></tr>
+						<tr><th scope="row">Countdowns to birthdays and family events</th><td><span class="mc-no">No</span></td><td><span class="mc-yes">Yes</span></td></tr>
+						<tr><th scope="row">Exact time of the big moment</th><td><span class="mc-no">No</span></td><td><span class="mc-yes">Yes</span></td></tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</section>
+
+	<section class="mc-section" aria-labelledby="mc-kids">
+		<div class="mc-wrap">
+			<p class="mc-kicker">Made for little ones</p>
+			<h2 class="mc-h2" id="mc-kids">Fun for kids, relaxing for parents</h2>
+			<ul class="mc-cards">
+				<li>
+					<img src="@Url.Content($"{Assets}/stickers/star.svg")" alt="" width="56" height="56" loading="lazy" />
+					<h3>Nothing leaves your device</h3>
+					<p>No ads, no accounts, no tracking. Names, wishes and photos stay on your device.</p>
+				</li>
+				<li>
+					<img src="@Url.Content($"{Assets}/stickers/lock.svg")" alt="" width="56" height="56" loading="lazy" />
+					<h3>A grown-up check</h3>
+					<p>Purchases, videos and sharing sit behind a multiplication question. Kids are smart, but times
+						tables still work.</p>
+				</li>
+				<li>
+					<img src="@Url.Content($"{Assets}/stickers/teddy.svg")" alt="" width="56" height="56" loading="lazy" />
+					<h3>No reading required</h3>
+					<p>Pictures and big buttons for kids who can't read yet, and a number of sleeps anyone understands.</p>
+				</li>
+				<li>
+					<img src="@Url.Content($"{Assets}/stickers/bell.svg")" alt="" width="56" height="56" loading="lazy" />
+					<h3>Your kind of Christmas</h3>
+					<p>English and Czech, Santa or Ježíšek, and Christmas Eve or Christmas Day as the big day.</p>
+				</li>
+			</ul>
+		</div>
+	</section>
+
+	<section class="mc-cta" aria-labelledby="mc-get">
+		<div class="mc-sky" aria-hidden="true">
+			<span class="mc-snow mc-snow--far"></span>
+		</div>
+		<div class="mc-wrap mc-cta__inner">
+			<img class="mc-cta__tree" src="@Url.Content($"{Assets}/tree.svg")" alt="" width="140" height="140" loading="lazy" />
+			<h2 class="mc-h2" id="mc-get">Start counting the sleeps</h2>
+			<p class="mc-cta__platforms">Windows · Android · iPhone and iPad</p>
+			<ul class="mc-stores">
+				@foreach (var link in app.StoreLinks)
+				{
+					var (icon, label) = Describe(link.Store);
+					<li>
+						<a class="mc-store" href="@link.Url" target="_blank" rel="noopener">
+							<svg class="icon" aria-hidden="true"><use href="#@icon"></use></svg>
+							<span><small>Get it on</small>@label</span>
+						</a>
+					</li>
+				}
+			</ul>
+			@if (!app.StoreLinks.Any(link => link.Store == AppStore.Apple))
+			{
+				<p class="mc-cta__note">The App Store link will show up here once the listing is live.</p>
+			}
+		</div>
+		<span class="mc-hill" aria-hidden="true"></span>
+	</section>
+
+	<section class="mc-section mc-support" id="support" aria-labelledby="mc-support">
+		<div class="mc-wrap">
+			<p class="mc-kicker">Support</p>
+			<h2 class="mc-h2" id="mc-support">Need help?</h2>
+
+			<div class="mc-support__grid">
+				<div class="mc-letter">
+					<p class="mc-letter__hi">Dear grown-up,</p>
+					<p>Write to <a href="mailto:appstore@zikmund.dev">appstore@zikmund.dev</a>. Please mention your device
+						and the app version, which helps a lot in tracking things down.</p>
+					<p class="mc-letter__bye">Love from,<br />Martin</p>
+					<a class="mc-button" href="mailto:appstore@zikmund.dev">
+						<svg class="icon" aria-hidden="true"><use href="#i-envelope"></use></svg>
+						Send an email
+					</a>
+				</div>
+
+				<div class="mc-faq">
+					<h3 class="mc-faq__title">Frequently asked questions</h3>
+					<dl>
+						<div>
+							<dt>How do I restore my Pro purchase?</dt>
+							<dd>Open Settings (the gear), then Get the full version, then Restore purchases. Pro is a one-time
+								purchase, not a subscription, so there is nothing to renew.</dd>
+						</div>
+						<div>
+							<dt>What is the grown-up check?</dt>
+							<dd>A simple multiplication question that guards purchases, videos and sharing, so little ones
+								can't wander off into them by accident.</dd>
+						</div>
+						<div>
+							<dt>Where is my data stored?</dt>
+							<dd>Everything stays on your device. There are no accounts, no ads and no tracking.</dd>
+						</div>
+						<div>
+							<dt>Which platforms are supported?</dt>
+							<dd>Windows, Android, iPhone and iPad.</dd>
+						</div>
+					</dl>
+				</div>
+			</div>
+
+			<nav class="mc-legal" aria-label="Legal">
+				<h3>Legal</h3>
+				<ul>
+					<li><a href="/Apps/MerryCountdown/PrivacyPolicy">Privacy policy</a></li>
+					<li><a href="/Apps/MerryCountdown/TermsOfService">Terms of service</a></li>
+					<li><a href="/Apps">All apps</a></li>
+				</ul>
+			</nav>
+		</div>
+	</section>
+</article>
+
+@section BodyEnd {
+	<script src="~/apps/merrycountdown/countdown.js" asp-append-version="true" defer></script>
+}

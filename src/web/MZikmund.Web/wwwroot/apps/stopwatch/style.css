@@ -1,0 +1,740 @@
+/* Fluent Stopwatch showcase (/Apps/Stopwatch). Everything is scoped under .fsw. */
+
+.fsw {
+	/* Accent pairs: the deep tone fills buttons in light theme, the pale one in dark theme. */
+	--fsw-accent-deep: #8a3d9c;
+	--fsw-accent-pale: #dea5e9;
+
+	--fsw-accent: var(--fsw-accent-deep);
+	--fsw-on-accent: #fff;
+	--fsw-bloom: var(--fsw-accent-pale);
+
+	--fsw-wall: #e8e6f0;
+	--fsw-page: #f7f7fb;
+	--fsw-tint: #eeeef5;
+	--fsw-window: #f3f4fa;
+	--fsw-card: #fff;
+	--fsw-text: #1b1b1f;
+	--fsw-muted: #5c5d66;
+	--fsw-stroke: rgb(0 0 0 / 0.09);
+	--fsw-control: rgb(255 255 255 / 0.85);
+	--fsw-control-hover: rgb(255 255 255 / 0.55);
+	--fsw-shadow: 0 32px 64px rgb(20 16 40 / 0.22), 0 2px 21px rgb(20 16 40 / 0.14);
+
+	--fsw-font: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", "Inter Variable", system-ui, -apple-system, Roboto, sans-serif;
+
+	background: var(--fsw-page);
+	color: var(--fsw-text);
+	font-family: var(--fsw-font);
+	line-height: 1.5;
+}
+
+.fsw[data-accent="teal"] {
+	--fsw-accent-deep: #156b7a;
+	--fsw-accent-pale: #6fd3e2;
+}
+
+.fsw[data-accent="blue"] {
+	--fsw-accent-deep: #0067c0;
+	--fsw-accent-pale: #4cc2ff;
+}
+
+.fsw[data-accent="orange"] {
+	--fsw-accent-deep: #b5470b;
+	--fsw-accent-pale: #ff9d5c;
+}
+
+html[data-theme="dark"] .fsw {
+	--fsw-accent: var(--fsw-accent-pale);
+	--fsw-on-accent: #101014;
+	--fsw-bloom: var(--fsw-accent-deep);
+
+	--fsw-wall: #100e1d;
+	--fsw-page: #14151d;
+	--fsw-tint: #191a24;
+	--fsw-window: #1c2130;
+	--fsw-card: #222636;
+	--fsw-text: #fff;
+	--fsw-muted: #b9bccb;
+	--fsw-stroke: rgb(255 255 255 / 0.09);
+	--fsw-control: rgb(255 255 255 / 0.07);
+	--fsw-control-hover: rgb(255 255 255 / 0.11);
+	--fsw-shadow: 0 32px 64px rgb(0 0 0 / 0.5), 0 2px 21px rgb(0 0 0 / 0.35);
+}
+
+@media (prefers-color-scheme: dark) {
+	html:not([data-theme="light"]) .fsw {
+		--fsw-accent: var(--fsw-accent-pale);
+		--fsw-on-accent: #101014;
+		--fsw-bloom: var(--fsw-accent-deep);
+
+		--fsw-wall: #100e1d;
+		--fsw-page: #14151d;
+		--fsw-tint: #191a24;
+		--fsw-window: #1c2130;
+		--fsw-card: #222636;
+		--fsw-text: #fff;
+		--fsw-muted: #b9bccb;
+		--fsw-stroke: rgb(255 255 255 / 0.09);
+		--fsw-control: rgb(255 255 255 / 0.07);
+		--fsw-control-hover: rgb(255 255 255 / 0.11);
+		--fsw-shadow: 0 32px 64px rgb(0 0 0 / 0.5), 0 2px 21px rgb(0 0 0 / 0.35);
+	}
+}
+
+.fsw *,
+.fsw *::before,
+.fsw *::after {
+	box-sizing: border-box;
+}
+
+.fsw :focus-visible {
+	outline: 2px solid var(--fsw-text);
+	outline-offset: 2px;
+}
+
+.fsw .fsw-wrap {
+	width: min(100%, 72rem);
+	margin-inline: auto;
+	padding-inline: clamp(1rem, 4vw, 2.5rem);
+}
+
+.fsw .fsw-wrap--narrow {
+	width: min(100%, 54rem);
+}
+
+.fsw .fsw-visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- Hero */
+
+/* A desktop wallpaper: two soft blooms in the accent colour, like the Windows 11 default. */
+.fsw .fsw-hero {
+	padding-block: 1.5rem clamp(2.5rem, 6vw, 4.5rem);
+	background:
+		radial-gradient(55% 60% at 88% 100%, color-mix(in srgb, var(--fsw-bloom) 75%, transparent), transparent 72%),
+		radial-gradient(45% 55% at 4% 78%, color-mix(in srgb, var(--fsw-bloom) 45%, #3a36c9 25%), transparent 70%),
+		var(--fsw-wall);
+	transition: background-color 0.3s;
+}
+
+.fsw .fsw-back {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	color: var(--fsw-muted);
+	font-size: 0.9375rem;
+	text-decoration: none;
+}
+
+.fsw .fsw-back:hover {
+	color: var(--fsw-text);
+}
+
+.fsw .fsw-back .icon {
+	width: 1rem;
+	height: 1rem;
+}
+
+.fsw .fsw-intro {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding-block: clamp(1.5rem, 4vw, 3rem) clamp(2rem, 4vw, 3rem);
+	text-align: center;
+}
+
+.fsw .fsw-intro__icon {
+	width: 6rem;
+	height: 6rem;
+	filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.25));
+}
+
+.fsw .fsw-intro__title {
+	margin: 0.75rem 0 0;
+	color: var(--fsw-text);
+	font-family: var(--fsw-font);
+	font-size: clamp(2.5rem, 5vw + 1rem, 4.25rem);
+	font-weight: 600;
+	line-height: 1.05;
+	letter-spacing: -0.02em;
+}
+
+.fsw .fsw-intro__lead {
+	max-width: 34rem;
+	margin: 1rem 0 0;
+	color: var(--fsw-muted);
+	font-size: clamp(1.0625rem, 0.6vw + 1rem, 1.25rem);
+	text-wrap: balance;
+}
+
+.fsw .fsw-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.75rem;
+	margin-top: 1.75rem;
+}
+
+/* Fluent buttons: 4px corners, hairline border, darker bottom edge. */
+.fsw .fsw-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.6rem;
+	min-height: 2.75rem;
+	padding: 0.5rem 1.1rem;
+	border: 1px solid var(--fsw-stroke);
+	border-bottom-color: color-mix(in srgb, var(--fsw-text) 22%, transparent);
+	border-radius: 6px;
+	background: var(--fsw-control);
+	color: var(--fsw-text);
+	font-size: 1rem;
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+	transition: background-color 0.1s, opacity 0.1s;
+}
+
+.fsw .fsw-button:hover {
+	background: var(--fsw-control-hover);
+	color: var(--fsw-text);
+}
+
+.fsw .fsw-button--accent {
+	border-color: transparent;
+	background: var(--fsw-accent);
+	color: var(--fsw-on-accent);
+}
+
+.fsw .fsw-button--accent:hover {
+	background: var(--fsw-accent);
+	color: var(--fsw-on-accent);
+	opacity: 0.9;
+}
+
+.fsw .fsw-button .icon {
+	width: 1.1rem;
+	height: 1.1rem;
+}
+
+/* ---------------------------------------------------------------- App window */
+
+.fsw .fsw-window {
+	container-type: inline-size;
+	width: min(100%, 56rem);
+	margin-inline: auto;
+	overflow: hidden;
+	border: 1px solid var(--fsw-stroke);
+	border-radius: 8px;
+	background: var(--fsw-window);
+	box-shadow: var(--fsw-shadow);
+}
+
+.fsw .fsw-window__titlebar {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	height: 3rem;
+	padding-inline: 1rem 0;
+	color: var(--fsw-text);
+	font-size: 0.75rem;
+}
+
+.fsw .fsw-window__caption {
+	display: flex;
+	margin-inline-start: auto;
+}
+
+.fsw .fsw-window__caption svg {
+	width: 2.875rem;
+	height: 3rem;
+	padding: 1.0625rem 1.125rem;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1;
+}
+
+.fsw .fsw-window__body {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: clamp(0.5rem, 3cqi, 2rem) clamp(0.75rem, 4cqi, 2.5rem) clamp(1.5rem, 5cqi, 3rem);
+}
+
+/* The app sets the time in Segoe UI at 120px with the hundredths at 80px. */
+.fsw .fsw-time {
+	color: var(--fsw-text);
+	font-size: clamp(2.75rem, 15.5cqi, 7.5rem);
+	font-weight: 400;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.15;
+	letter-spacing: -0.01em;
+	white-space: nowrap;
+}
+
+.fsw .fsw-time__fraction {
+	font-size: 0.667em;
+}
+
+.fsw .fsw-controls {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin-top: clamp(0.5rem, 2cqi, 1rem);
+}
+
+.fsw .fsw-round {
+	display: grid;
+	place-items: center;
+	width: 4rem;
+	height: 4rem;
+	padding: 0;
+	border: 1px solid var(--fsw-stroke);
+	border-radius: 50%;
+	background: var(--fsw-control);
+	color: var(--fsw-text);
+	cursor: pointer;
+	transition: background-color 0.1s, scale 0.1s, opacity 0.1s;
+}
+
+.fsw .fsw-round:hover:not(:disabled) {
+	background: var(--fsw-control-hover);
+}
+
+.fsw .fsw-round:active:not(:disabled) {
+	scale: 0.95;
+}
+
+.fsw .fsw-round:disabled {
+	cursor: default;
+	opacity: 0.4;
+}
+
+.fsw .fsw-round svg {
+	width: 1.5rem;
+	height: 1.5rem;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.5;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.fsw .fsw-round--accent {
+	width: 5rem;
+	height: 5rem;
+	border-color: transparent;
+	background: var(--fsw-accent);
+	color: var(--fsw-on-accent);
+}
+
+.fsw .fsw-round--accent:hover:not(:disabled) {
+	background: var(--fsw-accent);
+	opacity: 0.9;
+}
+
+.fsw .fsw-round--accent svg {
+	width: 2rem;
+	height: 2rem;
+	fill: currentColor;
+	stroke: none;
+}
+
+.fsw .fsw-round__pause,
+.fsw .is-running .fsw-round__play {
+	display: none;
+}
+
+.fsw .is-running .fsw-round__pause {
+	display: block;
+}
+
+/* Laps: the app's table, with its accent rule under the header. */
+.fsw .fsw-laps {
+	width: min(100%, 37.5rem);
+	margin: clamp(1.25rem, 4cqi, 2rem) 0 0;
+	border-collapse: collapse;
+	color: var(--fsw-text);
+	font-size: 0.875rem;
+	font-variant-numeric: tabular-nums;
+	text-align: start;
+}
+
+.fsw .fsw-laps caption {
+	padding: 0 0.5rem 0.75rem;
+	color: var(--fsw-muted);
+	caption-side: top;
+	text-align: start;
+}
+
+.fsw .fsw-laps caption span + span {
+	float: inline-end;
+}
+
+.fsw .fsw-laps th,
+.fsw .fsw-laps td {
+	width: 33.33%;
+	padding: 0.55rem 0.5rem;
+	border: 0;
+	background: none;
+	color: inherit;
+	font-weight: 400;
+	text-align: start;
+}
+
+.fsw .fsw-laps thead th {
+	border-bottom: 1px solid var(--fsw-accent);
+	font-weight: 600;
+}
+
+.fsw .fsw-laps tbody th {
+	font-weight: 700;
+}
+
+.fsw .fsw-laps__mark {
+	margin-inline-start: 0.6rem;
+	font-size: 0.75rem;
+	font-weight: 600;
+}
+
+.fsw .fsw-laps .fsw-laps__empty {
+	width: auto;
+	padding-block: 1.25rem;
+	color: var(--fsw-muted);
+}
+
+.fsw .fsw-hero__hint {
+	margin: 1.25rem 0 0;
+	color: var(--fsw-muted);
+	font-size: 0.9375rem;
+	text-align: center;
+}
+
+/* ---------------------------------------------------------------- Sections */
+
+.fsw .fsw-section {
+	padding-block: clamp(3rem, 7vw, 5.5rem);
+}
+
+.fsw .fsw-section--tinted {
+	border-block: 1px solid var(--fsw-stroke);
+	background: var(--fsw-tint);
+}
+
+.fsw .fsw-heading {
+	margin: 0;
+	color: var(--fsw-text);
+	font-family: var(--fsw-font);
+	font-size: clamp(1.75rem, 2vw + 1.1rem, 2.5rem);
+	font-weight: 600;
+	line-height: 1.15;
+	letter-spacing: -0.015em;
+}
+
+.fsw .fsw-sub {
+	max-width: 40rem;
+	margin: 0.6rem 0 0;
+	color: var(--fsw-muted);
+	font-size: 1.0625rem;
+}
+
+/* Feature list, built like the app's settings cards. */
+.fsw .fsw-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr));
+	gap: 0.5rem;
+	padding: 0;
+	margin: 2rem 0 0;
+	list-style: none;
+}
+
+.fsw .fsw-card {
+	display: flex;
+	align-items: center;
+	gap: 1.25rem;
+	padding: 1.1rem 1.25rem;
+	border: 1px solid var(--fsw-stroke);
+	border-radius: 6px;
+	background: var(--fsw-card);
+}
+
+.fsw .fsw-card__icon {
+	flex: none;
+	width: 1.5rem;
+	height: 1.5rem;
+	fill: none;
+	stroke: var(--fsw-text);
+	stroke-width: 1.4;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.fsw .fsw-card > div {
+	flex: 1;
+}
+
+.fsw .fsw-card h3 {
+	margin: 0;
+	color: var(--fsw-text);
+	font-family: var(--fsw-font);
+	font-size: 1rem;
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.fsw .fsw-card p {
+	margin: 0.15rem 0 0;
+	color: var(--fsw-muted);
+	font-size: 0.875rem;
+	line-height: 1.45;
+}
+
+.fsw .fsw-badge {
+	flex: none;
+	padding: 0.15rem 0.6rem;
+	border-radius: 999px;
+	background: var(--fsw-accent);
+	color: var(--fsw-on-accent);
+	font-size: 0.75rem;
+	font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- Make it yours */
+
+.fsw .fsw-swatches {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-top: 1.25rem;
+}
+
+.fsw .fsw-swatch {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.4rem 0.9rem 0.4rem 0.45rem;
+	border: 1px solid var(--fsw-stroke);
+	border-radius: 999px;
+	background: var(--fsw-card);
+	color: var(--fsw-text);
+	font: inherit;
+	font-size: 0.875rem;
+	cursor: pointer;
+}
+
+.fsw .fsw-swatch[aria-pressed="true"] {
+	border-color: var(--fsw-text);
+	font-weight: 600;
+}
+
+.fsw .fsw-swatch span {
+	width: 1.4rem;
+	height: 1.4rem;
+	border-radius: 50%;
+}
+
+.fsw .fsw-swatch[data-fsw-accent="orchid"] span {
+	background: linear-gradient(135deg, #dea5e9 50%, #8a3d9c 50%);
+}
+
+.fsw .fsw-swatch[data-fsw-accent="teal"] span {
+	background: linear-gradient(135deg, #6fd3e2 50%, #156b7a 50%);
+}
+
+.fsw .fsw-swatch[data-fsw-accent="blue"] span {
+	background: linear-gradient(135deg, #4cc2ff 50%, #0067c0 50%);
+}
+
+.fsw .fsw-swatch[data-fsw-accent="orange"] span {
+	background: linear-gradient(135deg, #ff9d5c 50%, #b5470b 50%);
+}
+
+.fsw .fsw-shots {
+	display: grid;
+	grid-template-columns: repeat(6, 1fr);
+	gap: 1.25rem;
+	margin-top: 2rem;
+}
+
+.fsw .fsw-shot {
+	grid-column: span 2;
+	margin: 0;
+}
+
+.fsw .fsw-shot--wide {
+	grid-column: span 3;
+}
+
+.fsw .fsw-shot img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border: 1px solid var(--fsw-stroke);
+	border-radius: 8px;
+}
+
+.fsw .fsw-shot figcaption {
+	margin-top: 0.6rem;
+	color: var(--fsw-muted);
+	font-size: 0.875rem;
+}
+
+/* ---------------------------------------------------------------- Where to get it */
+
+.fsw .fsw-platforms {
+	width: 100%;
+	margin: 2rem 0 0;
+	border-collapse: collapse;
+	color: var(--fsw-text);
+	font-size: 1rem;
+}
+
+.fsw .fsw-platforms th,
+.fsw .fsw-platforms td {
+	padding: 0.9rem 0.5rem;
+	border: 0;
+	border-bottom: 1px solid var(--fsw-stroke);
+	background: none;
+	color: inherit;
+	text-align: start;
+	vertical-align: middle;
+}
+
+.fsw .fsw-platforms thead th {
+	padding-block: 0.5rem;
+	border-bottom-color: var(--fsw-accent);
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
+.fsw .fsw-platforms tbody th {
+	width: 8rem;
+	font-weight: 700;
+}
+
+.fsw .fsw-platforms td {
+	color: var(--fsw-muted);
+}
+
+.fsw .fsw-platforms td:last-child {
+	width: 1%;
+	text-align: end;
+}
+
+.fsw .fsw-platforms .fsw-button {
+	min-height: 2.25rem;
+	padding-block: 0.3rem;
+	font-size: 0.9375rem;
+}
+
+.fsw .fsw-fineprint {
+	margin: 1.5rem 0 0;
+	color: var(--fsw-muted);
+	font-size: 0.9375rem;
+}
+
+.fsw .fsw-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem 2rem;
+	padding: 0;
+	margin: 1.5rem 0 0;
+	list-style: none;
+}
+
+.fsw .fsw-links a {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	color: var(--fsw-text);
+	font-weight: 600;
+	text-decoration: underline;
+	text-decoration-color: var(--fsw-accent);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.3em;
+}
+
+.fsw .fsw-links .icon {
+	width: 1.1rem;
+	height: 1.1rem;
+}
+
+/* ---------------------------------------------------------------- Small screens */
+
+@media (max-width: 47.99rem) {
+	.fsw .fsw-shot,
+	.fsw .fsw-shot--wide {
+		grid-column: 1 / -1;
+	}
+
+	.fsw .fsw-window__caption svg:not(:last-child) {
+		display: none;
+	}
+
+	.fsw .fsw-round {
+		width: 3.5rem;
+		height: 3.5rem;
+	}
+
+	.fsw .fsw-round--accent {
+		width: 4.5rem;
+		height: 4.5rem;
+	}
+
+	.fsw .fsw-card {
+		gap: 1rem;
+		padding-inline: 1rem;
+	}
+
+	.fsw .fsw-platforms tr {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		align-items: center;
+		gap: 0 0.75rem;
+		padding-block: 0.75rem;
+		border-bottom: 1px solid var(--fsw-stroke);
+	}
+
+	.fsw .fsw-platforms thead {
+		display: none;
+	}
+
+	.fsw .fsw-platforms th,
+	.fsw .fsw-platforms td {
+		width: auto;
+		padding: 0;
+		border: 0;
+	}
+
+	.fsw .fsw-platforms tbody th {
+		grid-column: 1;
+		width: auto;
+	}
+
+	.fsw .fsw-platforms td:nth-child(2) {
+		grid-column: 1;
+		grid-row: 2;
+		font-size: 0.875rem;
+	}
+
+	.fsw .fsw-platforms td:last-child {
+		grid-column: 2;
+		grid-row: 1 / span 2;
+		width: auto;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.fsw *,
+	.fsw *::before,
+	.fsw *::after {
+		transition: none !important;
+	}
+}

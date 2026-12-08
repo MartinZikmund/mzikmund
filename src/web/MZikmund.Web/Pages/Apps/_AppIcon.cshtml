@@ -1,0 +1,11 @@
+@using MZikmund.Web.Apps
+@model AppInfo
+
+@if (Model.IconPath is not null)
+{
+	<img class="app-icon" src="@Url.Content(Model.IconPath)" alt="" width="96" height="96" loading="lazy" />
+}
+else
+{
+	<span class="app-icon app-icon--monogram" aria-hidden="true">@Model.Monogram</span>
+}

@@ -1,0 +1,251 @@
+@page
+@model MZikmund.Web.Pages.Apps.SmsTicket.IndexModel
+@{
+	var app = Model.App;
+	MetaTags.Title = app.Name;
+	MetaTags.Description = app.Tagline;
+	ViewData[ViewDataProperties.FullBleed] = true;
+}
+
+@section Head {
+	<link rel="stylesheet" href="~/apps/smsticket/style.css" asp-append-version="true" />
+}
+
+<div class="smst">
+	<section class="smst-hero">
+		<svg class="smst-wires" viewBox="0 0 1440 600" preserveAspectRatio="none" aria-hidden="true">
+			<path d="M-20 96 C 380 150, 900 60, 1460 170" />
+			<path d="M-20 176 C 420 250, 960 150, 1460 290" />
+			<path d="M1010 110 L 930 600" />
+		</svg>
+		<div class="smst-wrap smst-hero__grid">
+			<div class="smst-hero__copy">
+				<p class="smst-brand">
+					<img src="~/apps/smsticket/icon.png" alt="" width="56" height="56" />
+					<span>SMS Ticket</span>
+				</p>
+				<h1 class="smst-hero__title">The tram is coming. Your ticket is ready.</h1>
+				<p class="smst-hero__lead">
+					SMS Ticket remembers the numbers and codes for public transport in 13 Czech cities, so you don't have to.
+					Pick a city, pick a ticket, and your messaging app opens with the SMS ready to send.
+				</p>
+				<div class="smst-actions">
+					@if (Model.GooglePlayUrl is { } playUrl)
+					{
+						<a class="smst-store" href="@playUrl" target="_blank" rel="noopener">
+							<svg class="icon" aria-hidden="true"><use href="#i-google-play"></use></svg>
+							<span><small>Get it on</small>Google Play</span>
+						</a>
+					}
+					<a class="smst-ghost" href="@IndexModel.RepositoryUrl" target="_blank" rel="noopener">
+						<svg class="icon" aria-hidden="true"><use href="#i-github"></use></svg>
+						Source on GitHub
+					</a>
+				</div>
+				<p class="smst-hero__meta">Android · Czech and English · Free, with a small banner ad</p>
+			</div>
+
+			<div class="smst-hero__stage">
+				<div class="smst-phone smst-phone--hero">
+					<img src="~/apps/smsticket/screen-main.webp" width="720" height="1603"
+						 alt="SMS Ticket showing Brno with two active tickets counting down, three favorites and the ticket types with prices" />
+				</div>
+				<div class="smst-float smst-float--sms" aria-hidden="true">
+					<span class="smst-float__label">To 90206</span>
+					<span class="smst-bubble">BRNO</span>
+					<span class="smst-float__hint">Brno · 75 min · 29 CZK</span>
+				</div>
+				<div class="smst-float smst-float--active" aria-hidden="true">
+					<span class="smst-float__row"><span class="smst-code">PRG</span> 90 min <em>estimate</em></span>
+					<strong>≈ 1 h 16 min</strong>
+					<span class="smst-float__hint">until 6:07 PM</span>
+					<span class="smst-progress"><span></span></span>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="smst-section" aria-labelledby="smst-how">
+		<div class="smst-wrap">
+			<p class="smst-eyebrow">Line 1 · How it works</p>
+			<h2 id="smst-how" class="smst-h2">Three stops and you're riding</h2>
+			<ol class="smst-line">
+				<li class="smst-stop">
+					<h3>Pick your city</h3>
+					<p>Choose it from the list, or let the app find the nearest one. Each city gets its own photo, so you can see at a glance where you're buying.</p>
+				</li>
+				<li class="smst-stop">
+					<h3>Pick your ticket</h3>
+					<p>20 minutes, 75 minutes, the whole day. Prices and validity sit right on the tiles, no fare table archaeology needed.</p>
+				</li>
+				<li class="smst-stop">
+					<h3>Tap “Prepare to send”</h3>
+					<p>Your messaging app opens with the right number and code filled in. You hit send, and the ticket arrives as an SMS.</p>
+				</li>
+			</ol>
+		</div>
+	</section>
+
+	<section class="smst-section smst-section--tint" aria-labelledby="smst-features">
+		<div class="smst-wrap">
+			<p class="smst-eyebrow">What's on board</p>
+			<h2 id="smst-features" class="smst-h2">More than a cheat sheet of SMS codes</h2>
+			<ul class="smst-tickets">
+				<li class="smst-ticket">
+					<span class="smst-ticket__stub">1 tap</span>
+					<h3>Favorites</h3>
+					<p>Star the tickets you buy all the time and get them from the top of the page, or by long-pressing the app icon on your home screen.</p>
+				</li>
+				<li class="smst-ticket">
+					<span class="smst-ticket__stub">≈ 25 min</span>
+					<h3>Live countdown</h3>
+					<p>Active tickets show how much time is left, and a reminder pops up a few minutes before one expires.</p>
+				</li>
+				<li class="smst-ticket">
+					<span class="smst-ticket__stub">until 5:16</span>
+					<h3>Exact validity</h3>
+					<p>Paste or share the confirmation SMS into the app and it reads the real validity from it, instead of estimating.</p>
+				</li>
+				<li class="smst-ticket">
+					<span class="smst-ticket__stub">3 CZK</span>
+					<h3>Duplicates</h3>
+					<p>Deleted the confirmation SMS right before the inspector showed up? Request a duplicate of your valid tickets.</p>
+				</li>
+				<li class="smst-ticket">
+					<span class="smst-ticket__stub">281 CZK</span>
+					<h3>Purchase history</h3>
+					<p>Every ticket you prepared, grouped by month with totals. Great for knowing what the trams really cost you.</p>
+				</li>
+				<li class="smst-ticket">
+					<span class="smst-ticket__stub">IDOS</span>
+					<h3>City info</h3>
+					<p>The transport operator, its SMS ticket rules and a journey planner link, one tap away for every city.</p>
+				</li>
+			</ul>
+		</div>
+	</section>
+
+	<section class="smst-section" aria-labelledby="smst-shots">
+		<div class="smst-wrap">
+			<p class="smst-eyebrow">Take a look</p>
+			<h2 id="smst-shots" class="smst-h2">Looks at home on your phone</h2>
+		</div>
+		<ul class="smst-gallery" tabindex="0" aria-label="Screenshots of SMS Ticket">
+			<li>
+				<figure>
+					<div class="smst-phone">
+						<img src="~/apps/smsticket/screen-picker.webp" width="720" height="1603" loading="lazy"
+							 alt="City picker listing Brno, České Budějovice, Cheb, Hradec Králové and more, with a Use my location option" />
+					</div>
+					<figcaption>13 cities, or just “Use my location”</figcaption>
+				</figure>
+			</li>
+			<li>
+				<figure>
+					<div class="smst-phone">
+						<img src="~/apps/smsticket/screen-history.webp" width="720" height="1603" loading="lazy"
+							 alt="Purchase history grouped by month, with a total of 281 CZK for November" />
+					</div>
+					<figcaption>History with monthly totals</figcaption>
+				</figure>
+			</li>
+			<li>
+				<figure>
+					<div class="smst-phone">
+						<img src="~/apps/smsticket/screen-dark.webp" width="720" height="1603" loading="lazy"
+							 alt="Olomouc in dark mode with the city info menu open: operator website, SMS ticket info and journey planner" />
+					</div>
+					<figcaption>City info, in dark mode</figcaption>
+				</figure>
+			</li>
+			<li>
+				<figure>
+					<div class="smst-phone">
+						<img src="~/apps/smsticket/screen-settings.webp" width="720" height="1603" loading="lazy"
+							 alt="Settings with theme and language choices" />
+					</div>
+					<figcaption>Light, dark or high contrast, Czech or English</figcaption>
+				</figure>
+			</li>
+			<li>
+				<figure>
+					<div class="smst-phone">
+						<img src="~/apps/smsticket/screen-main.webp" width="720" height="1603" loading="lazy"
+							 alt="Brno ticket screen with active tickets, favorites and the Prepare to send button" />
+					</div>
+					<figcaption>Everything for your city on one screen</figcaption>
+				</figure>
+			</li>
+		</ul>
+	</section>
+
+	<section class="smst-section smst-section--tint" aria-labelledby="smst-cities">
+		<div class="smst-wrap smst-cities">
+			<div>
+				<p class="smst-eyebrow">Network map</p>
+				<h2 id="smst-cities" class="smst-h2">13 cities on the line</h2>
+				<p class="smst-text">
+					Prices and numbers live in a single file on GitHub, and the app downloads the latest version by itself,
+					so a fare change doesn't need an app update. Spotted an outdated price or a missing city?
+					<a href="@IndexModel.RepositoryUrl/issues/new" target="_blank" rel="noopener">Open an issue</a> or send a pull request.
+				</p>
+			</div>
+			<ul class="smst-citylist">
+				@foreach (var (code, name) in Model.Cities)
+				{
+					<li><span class="smst-code">@code</span>@name</li>
+				}
+			</ul>
+		</div>
+	</section>
+
+	<section class="smst-section" aria-labelledby="smst-honest">
+		<div class="smst-wrap">
+			<p class="smst-eyebrow">The small print, in normal-sized print</p>
+			<h2 id="smst-honest" class="smst-h2">No funny business</h2>
+			<ul class="smst-facts">
+				<li>
+					<h3>You pay your operator</h3>
+					<p>The ticket is charged to your phone bill or credit: the ticket price plus the price of the SMS itself. The app doesn't take a cut.</p>
+				</li>
+				<li>
+					<h3>You press send</h3>
+					<p>The app never sends an SMS on its own and never reads your inbox. It only prepares the message.</p>
+				</li>
+				<li>
+					<h3>No account, no server</h3>
+					<p>Favorites and history stay on your phone. The app is open source under the MIT license, so you can check for yourself.</p>
+				</li>
+			</ul>
+		</div>
+	</section>
+
+	<section class="smst-cta" aria-labelledby="smst-cta">
+		<svg class="smst-wires" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true">
+			<path d="M-20 60 C 400 110, 900 20, 1460 100" />
+			<path d="M-20 120 C 420 180, 960 90, 1460 190" />
+		</svg>
+		<div class="smst-wrap smst-cta__inner">
+			<img class="smst-cta__tram" src="~/apps/smsticket/tram.svg" alt="" width="96" height="96" loading="lazy" />
+			<h2 id="smst-cta" class="smst-h2">Next stop: your pocket</h2>
+			<div class="smst-actions">
+				@if (Model.GooglePlayUrl is { } ctaPlayUrl)
+				{
+					<a class="smst-store" href="@ctaPlayUrl" target="_blank" rel="noopener">
+						<svg class="icon" aria-hidden="true"><use href="#i-google-play"></use></svg>
+						<span><small>Get it on</small>Google Play</span>
+					</a>
+				}
+			</div>
+			<p class="smst-links">
+				<a href="/Apps">All apps</a>
+				@if (app.PrivacyPolicyPath is not null)
+				{
+					<a href="@app.PrivacyPolicyPath">Privacy policy</a>
+				}
+				<a href="@IndexModel.RepositoryUrl" target="_blank" rel="noopener">Source code</a>
+				<a href="@IndexModel.RepositoryUrl/issues/new" target="_blank" rel="noopener">Report a problem</a>
+			</p>
+		</div>
+	</section>
+</div>
