@@ -95,65 +95,95 @@ click whose target is the `<dialog>` itself as a click on the scrim.
 `.site-footer__social`) + `.site-footer__meta`.
 
 ### Buttons
-`.btn` plus exactly one variant: `.btn--accent` (primary), `.btn--standard`
-(secondary), `.btn--subtle` (tertiary), `.btn--accent-subtle`.
-Sizes: `.btn--sm`, `.btn--lg`. Works on `<a>`, `<button>` and `<span>`.
-
-Use `<span class="btn ...">` when the element is **inside** a card's wrapping
-anchor — a nested anchor or button there is invalid HTML.
+`.btn` plus exactly one variant: `.btn--accent` (primary, one per view region),
+`.btn--standard` (secondary), `.btn--subtle` (tertiary), `.btn--accent-subtle`
+(hyperlink button). Sizes: `.btn--sm`, `.btn--lg`. `.btn--icon` makes it square
+(needs an `aria-label`), `.btn--block` full width. Works on `<a>`, `<button>`
+and `<span>`. Disabled: `:disabled`, `[aria-disabled="true"]` or `.is-disabled`.
 
 Arrow nudge: `<span class="btn__arrow">→</span>`.
+
+### Form fields
+```html
+<div class="field">
+  <label class="field__label" for="x">Name</label>
+  <input class="input" id="x" aria-describedby="x-hint">   <!-- also textarea, select -->
+  <p class="field__hint" id="x-hint">…</p>               <!-- or .field__error -->
+</div>
+```
+
+`[aria-invalid="true"]` on the input gives the critical underline. Wrap a
+`<select class="input">` in `<span class="select">` for the Fluent chevron.
+`.input-group` puts a leading `.icon` inside an input. `.check` is a label
+wrapping a native checkbox or radio; `.toggle` + `.toggle__track` is a
+ToggleSwitch built on `<input type="checkbox" role="switch">`.
+
+### InfoBar
+`.infobar` + `.infobar--success|caution|critical` (none = informational), with
+`.infobar__icon`, `.infobar__body`, `.infobar__title`, `.infobar__actions`.
 
 ### Cards
 ```html
 <article class="card">
   <div class="card__media">                     <!-- or card__media card__media--empty -->
-    <img class="card__image" loading="lazy">
-    <div class="card__badges"><span class="badge">…</span></div>
+    <img class="card__image" loading="lazy">     <!-- --empty: img.card__placeholder -->
+    <span class="card__play">…</span>            <!-- videos only -->
   </div>
   <div class="card__body">
-    <div class="meta"><span class="meta__item">…</span></div>
+    <ul class="card__categories"><li><a class="badge badge--subtle">…</a></li></ul>
     <h3 class="card__title">
       <a class="card__link" href="…">Title</a>   <!-- stretched link covers the card -->
     </h3>
-    <p class="card__excerpt">
-    <div class="card__footer">
+    <div class="card__excerpt">                  <!-- + card__excerpt--short for 2 lines -->
+    <div class="card__footer meta"><span class="meta__item">…</span></div>
   </div>
 </article>
 ```
 
-`.card__link::after` covers the whole card, so the card must contain **no other
-interactive element**. The accessible name goes on `.card__link`.
+`.card__link::after` covers the whole card and its text is the accessible
+name. Anything else that must stay clickable (the category chips, links in an
+excerpt) needs `position: relative; z-index: 1` — both are already handled in
+`_card.scss`; don't add other interactive elements without doing the same.
+
+The card is a size container (`container: card / inline-size`): from 30rem of
+its own width the media moves beside the text. That only happens in a
+single-column grid, so no viewport breakpoint is involved.
 
 Grid wrapper: `.card-grid` (auto-fitting, no column classes).
 
+### Link list
+Navigation targets are rows on one shared layer, not a card each:
+`ul.link-list` (+ `--columns`) > `li` > `a.link-row` with `.link-row__icon`,
+`.link-row__text` (`.link-row__title`, `.link-row__description`), an optional
+`.badge.badge--count` or `.link-row__meta`, and `.link-row__chevron`. Used by
+the category index and the contact page.
+
 ### Badges and tags
-`.badge` + `.badge--accent|subtle|neutral`. Tag pills: `.tag`.
+`.badge` (neutral) + `.badge--subtle|accent|count`. Tag chips: `.tag`
+(+ `.tag__count`, `.tag--empty`) inside a `.tag-list`. The tag index wraps its
+list in `.tag-index` with a filter box (see `ListFilter.ts` below).
 
-### Hero
-`.hero` > `.container` > `.hero__inner`, which holds two columns from `lg`:
-`.hero__intro` (`.hero__greeting`, `.hero__title`, `.hero__lead`, `.hero__facts` >
-`.hero__fact`, `.hero__actions`) and `nav.hero__paths` — a list of
-`a.hero__path` rows (`.hero__path-icon`, `.hero__path-title`,
-`.hero__path-text`, `.hero__path-chevron`).
-
-The home page body is wrapped in `.home` and closes with `.home-cta`
-(`.home-cta__title`, `.home-cta__text`, `.home-cta__actions`).
-
-Post hero: `.post-hero` > `.post-hero__banner` (image) + `.post-hero__body` >
-`.post-hero__inner`. **The title sits below the image on a solid surface**, not
-overlaid on it.
-
-### Page header
-`.page-header` > `.page-header__title`, `.page-header__lead`, `.page-header__actions`.
+### Pagination
+Hand-written in `_PostList.cshtml` (no `PagedListPager`):
+`nav.pagination` > `a.pagination__link.pagination__link--prev`,
+`ol.pagination__pages` (links, `aria-current="page"`, `li.pagination__ellipsis`),
+`p.pagination__status` and `a.pagination__link--next`. Below `sm` the page
+numbers give way to the "Page 3 of 12" status.
 
 ### Article
 `.prose` on the content wrapper. Styles every element the Markdig pipeline can
 emit — do not add per-element classes in templates.
 
 ### Other
-`.empty-state`, `.pagination` / `.pagination__link`, `.taxonomy-card`,
-`.author-bio`, `.toc`, `.reading-progress`, `.back-to-top`.
+`.empty-state` (+ `.empty-state__title`), `.page-note`, `.contact` /
+`.contact-card`, `.error-page`, `.prose-page` (+ `.prose-page__meta` for the
+effective-date line of a policy), `.author-bio`, `.toc`, `.reading-progress`,
+`.back-to-top`.
+
+`ListFilter.ts` filters a long server-rendered list in place: `[data-filter]`
+root, `[data-filter-controls][hidden]` (revealed by the script),
+`[data-filter-input]`, `[data-filter-item="text"]` per entry and a
+`[data-filter-status]` live region.
 
 `.comments`, `.comment` (+ `--reply`, `--tombstone`, `__badge`, `__actions`, `__action`, `__editor`),
 `.comment-composer`, `.signin-dialog` — the comments section and the site's first
@@ -184,7 +214,8 @@ Four mechanisms, each a progressive enhancement that degrades to nothing:
   `view-transition-name: post-hero-image` to the clicked card's image; the post
   banner carries the same name, so the image travels between pages.
 - **Entrances** — scroll-driven via `animation-timeline: view()`. No JS, no
-  IntersectionObserver, and they replay as you browse.
+  IntersectionObserver, and they replay as you browse. Section heads only: cards
+  no longer animate in, their hover is a shadow step plus Reveal.
 - **Reveal** — the pointer-tracked radial highlight. `Motion.ts` publishes
   `--mz-reveal-x/y` from one delegated, rAF-coalesced listener.
 

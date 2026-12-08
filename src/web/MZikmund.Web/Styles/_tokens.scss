@@ -188,10 +188,6 @@
     --mz-accent-dark-2: #003e92;
     --mz-accent-dark-3: #001a68;
 
-    // Legacy aliases — remove once phase 2 no longer references them.
-    --mz-shimmer: var(--mz-subtle-hover); // legacy alias
-    --mz-stroke-focus: var(--mz-focus-outer); // legacy alias
-
     accent-color: var(--mz-accent-fill);
 
     @media (min-width: 100rem) {

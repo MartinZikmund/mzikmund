@@ -1,52 +1,78 @@
 // =============================================================================
-// Cards — post, video and taxonomy.
+// Cards and lists — post and video cards, link rows, the tag index.
 //
-// Fluent cards sit on a layered surface with a hairline stroke and lift only
-// slightly on hover. The old design translated them -8px with a heavy shadow,
-// which reads as Material rather than Fluent.
+// A card is content resting on the page: opaque fill, hairline stroke, a
+// barely-there shadow that steps up one level on hover. No lift, no zoom.
+// Navigation targets (categories, contact links) are rows, not cards.
+// Spec: docs/design/fluent-redesign.md §5.
 // =============================================================================
+
+@use "../mixins" as mz;
 
 @layer components {
 
+  // --- Card ------------------------------------------------------------------
+  // <article class="card">
+  //   <div class="card__media"><img class="card__image"></div>
+  //   <div class="card__body">
+  //     <ul class="card__categories">…</ul>
+  //     <h3 class="card__title"><a class="card__link" href>Title</a></h3>
+  //     <div class="card__excerpt">…</div>
+  //     <div class="card__footer meta">…</div>
+  //   </div>
+  // </article>
   .card {
+    // Text over a thumbnail has to survive whatever was uploaded, so the scrim
+    // is deliberately the same in both themes.
+    --card-scrim: rgb(0 0 0 / 0.64);
+    --card-on-scrim: #fff;
+    --card-media-ratio: 16 / 9;
+    --card-media-share: 40%; // media column of the horizontal layout
+
     position: relative;
     display: flex;
     flex-direction: column;
     height: 100%;
-    background-color: var(--mz-card);
-    border: 1px solid var(--mz-stroke-card);
-    border-radius: var(--mz-radius-card);
-    // Fluent puts cards at elevation 8, and raises them on hover.
-    box-shadow: var(--mz-elev-card);
+    @include mz.surface-card;
     overflow: hidden;
-    transition:
-      box-shadow var(--mz-duration-normal) var(--mz-ease-standard),
-      border-color var(--mz-duration-normal) var(--mz-ease-standard),
-      translate var(--mz-duration-normal) var(--mz-ease-standard);
+    // Lets the card lay itself out by its own width (see the container query).
+    container: card / inline-size;
+    transition: box-shadow var(--mz-duration-fast) var(--mz-ease-standard);
 
-    &:hover {
-      translate: 0 -2px;
-      box-shadow: var(--mz-elev-tooltip);
-      border-color: var(--mz-stroke-control-strong);
+    @include mz.hover {
+      box-shadow: var(--mz-elev-card);
     }
 
-    // The whole card is clickable via a stretched link, but the focus ring
-    // must appear on the card, not on the invisible link box.
-    &:focus-within {
-      outline: 2px solid var(--mz-stroke-focus);
-      outline-offset: 2px;
+    // The link covers the card, so the ring belongs on the card.
+    &:has(.card__link:focus-visible) {
+      @include mz.focus-ring($shadow: var(--mz-elev-layer));
+    }
+
+    // Pressed: settle back onto the page.
+    &:has(.card__link:active) {
+      box-shadow: none;
+    }
+
+    @include mz.forced-colors {
+      --card-scrim: Canvas;
+      --card-on-scrim: CanvasText;
     }
   }
 
-  // Stretched link: covers the card, keeps the accessible name on the anchor.
+  // Stretched link: one click target for the whole card, and the heading text
+  // stays its accessible name.
   .card__link {
-    text-decoration: none;
     color: inherit;
+    text-decoration: none;
 
     &::after {
       content: "";
       position: absolute;
       inset: 0;
+    }
+
+    &:hover {
+      color: inherit;
     }
 
     &:focus-visible {
@@ -57,8 +83,10 @@
 
   .card__media {
     position: relative;
-    aspect-ratio: 16 / 9;
+    flex-shrink: 0;
+    aspect-ratio: var(--card-media-ratio);
     background-color: var(--mz-bg-secondary);
+    border-block-end: 1px solid var(--mz-stroke-card);
     overflow: hidden;
   }
 
@@ -66,264 +94,292 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: scale var(--mz-duration-slow) var(--mz-ease-standard);
   }
 
-  .card:hover .card__image {
-    scale: 1.03;
-  }
-
-  // Placeholder when a post has no hero image — a tinted accent field rather
-  // than an empty grey box.
+  // No hero image: a quiet tinted field with the site mark, so a row of cards
+  // keeps one rhythm without pretending there is a picture.
   .card__media--empty {
     display: grid;
     place-items: center;
-    background:
-      linear-gradient(135deg, var(--mz-accent-subtle), transparent 70%),
-      var(--mz-bg-secondary);
+    background-image: linear-gradient(135deg, var(--mz-accent-subtle-strong), transparent 75%);
+
+    // Below sm the grid is one column: there is no row to keep even, and an
+    // empty block is just more scrolling.
+    @include mz.down(sm) {
+      display: none;
+    }
+  }
+
+  .card__placeholder {
+    width: var(--mz-space-8);
+    height: auto;
+    opacity: 0.55;
+
+    @include mz.forced-colors {
+      opacity: 1;
+    }
+  }
+
+  // Play mark on a video thumbnail.
+  .card__play {
+    position: absolute;
+    inset-block-end: var(--mz-space-3);
+    inset-inline-start: var(--mz-space-3);
+    display: grid;
+    place-items: center;
+    width: var(--mz-space-6);
+    height: var(--mz-space-6);
+    border: 1px solid transparent;
+    border-radius: var(--mz-radius-control);
+    background-color: var(--card-scrim);
+    color: var(--card-on-scrim);
 
     .icon {
-      width: 2rem;
-      height: 2rem;
-      color: var(--mz-text-tertiary);
+      width: 1rem;
+      height: 1rem;
     }
-  }
-
-  .card__badges {
-    position: absolute;
-    inset-block-start: var(--mz-space-3);
-    inset-inline-start: var(--mz-space-3);
-    z-index: 1;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--mz-space-1);
-  }
-
-  // Over photography the badge has to survive whatever was uploaded, so it
-  // carries its own scrim and stays theme-INVARIANT — a theme-aware colour
-  // would be illegible on half the images in the archive.
-  .card__media:not(.card__media--empty) .card__badges .badge {
-    background-color: rgb(0 0 0 / 0.72);
-    color: #fff;
-    box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
-
-    @supports (backdrop-filter: blur(1px)) {
-      background-color: rgb(0 0 0 / 0.55);
-      backdrop-filter: blur(8px) saturate(140%);
-    }
-  }
-
-  // Over the tinted placeholder there is no image to fight, so the scrim is
-  // pure weight. Use the ordinary theme-aware subtle badge instead — it reads
-  // as part of the design rather than as an overlay on nothing.
-  .card__media--empty .card__badges .badge {
-    background-color: var(--mz-accent-subtle-strong);
-    color: var(--mz-accent-text);
   }
 
   .card__body {
     display: flex;
     flex-direction: column;
     flex: 1 1 auto;
-    gap: var(--mz-space-2);
-    padding: var(--mz-space-4);
-  }
-
-  .card__title {
-    font-size: var(--mz-text-subtitle);
-    line-height: var(--mz-leading-snug);
-    letter-spacing: var(--mz-tracking-normal);
-    transition: color var(--mz-duration-fast) var(--mz-ease-standard);
-  }
-
-  .card:hover .card__title {
-    color: var(--mz-accent-text);
-  }
-
-  // The excerpt is raw post HTML and can contain links. .card__link::after
-  // covers the whole card, so without this any such link is unclickable.
-  .card__excerpt a {
-    position: relative;
-    z-index: 1;
-  }
-
-  .card__excerpt {
-    color: var(--mz-text-secondary);
-    font-size: var(--mz-text-body);
-    line-height: var(--mz-leading-normal);
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .card__footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
     gap: var(--mz-space-3);
-    margin-block-start: auto;
-    padding-block-start: var(--mz-space-2);
-  }
-
-  // --- Video card ----------------------------------------------------------
-  .card__play {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    background-color: rgb(0 0 0 / 0.25);
-    color: #fff;
-    opacity: 0;
-    transition: opacity var(--mz-duration-normal) var(--mz-ease-standard);
-
-    .icon {
-      width: 3.5rem;
-      height: 3.5rem;
-      filter: drop-shadow(0 2px 8px rgb(0 0 0 / 0.5));
-    }
-  }
-
-  .card:hover .card__play,
-  .card:focus-within .card__play {
-    opacity: 1;
-  }
-
-  // --- Taxonomy list (categories) ------------------------------------------
-  //
-  // These are navigation targets, not content, so they follow the WinUI
-  // NavigationView item shape — a compact single-line row with a hover fill and
-  // an accent bar — rather than the content-card shape they used to borrow.
-  // A card per category cost ~165px each and fitted about five on a phone.
-  // One contiguous content layer holding all the rows — the Fluent "standard
-  // pattern" — rather than a surface per item. Compact rows on the bare base
-  // layer read as floating text with nothing to sit on.
-  .taxonomy-list {
-    display: grid;
-    gap: var(--mz-space-1);
-    grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
-    padding: var(--mz-space-2);
-    background-color: var(--mz-card);
-    border: 1px solid var(--mz-stroke-card);
-    border-radius: var(--mz-radius-card);
-    box-shadow: var(--mz-elev-layer);
-  }
-
-  .taxonomy-row {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: var(--mz-space-3);
-    min-height: 2.75rem;
-    padding: var(--mz-space-2) var(--mz-space-3);
-    border-radius: var(--mz-radius-control);
-    color: var(--mz-text-primary);
-    text-decoration: none;
-    transition:
-      background-color var(--mz-duration-fast) var(--mz-ease-standard),
-      color var(--mz-duration-fast) var(--mz-ease-standard);
-
-    // Fluent selection/hover indicator, grown from the centre.
-    &::before {
-      content: "";
-      position: absolute;
-      inset-inline-start: 0;
-      inset-block: 50%;
-      width: 3px;
-      border-radius: var(--mz-radius-pill);
-      background-color: var(--mz-accent-text);
-      opacity: 0;
-      transition:
-        inset-block var(--mz-duration-fast) var(--mz-ease-standard),
-        opacity var(--mz-duration-fast) var(--mz-ease-standard);
-    }
-
-    &:hover {
-      background-color: var(--mz-shimmer);
-      color: var(--mz-accent-text);
-
-      &::before {
-        inset-block: 22%;
-        opacity: 1;
-      }
-    }
-
-    .icon {
-      color: var(--mz-text-tertiary);
-      flex-shrink: 0;
-    }
-
-    &:hover .icon {
-      color: var(--mz-accent-text);
-    }
-  }
-
-  .taxonomy-row__name {
-    flex: 1 1 auto;
     min-width: 0;
-    font-weight: var(--mz-weight-medium);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    padding: var(--mz-card-padding);
   }
 
-  // Right-aligned so counts form a scannable column.
-  .taxonomy-row__count {
-    flex-shrink: 0;
-    color: var(--mz-text-tertiary);
-    font-size: var(--mz-text-caption);
-    font-variant-numeric: tabular-nums;
-  }
-
-  // --- Tag cloud -----------------------------------------------------------
-  //
-  // There are ~500 tags. Anything taller than a pill makes this page
-  // unusable, so they wrap as chips with the count inline.
-  .tag-cloud {
+  // Category chips. Real links, raised above the stretched link.
+  .card__categories {
     display: flex;
     flex-wrap: wrap;
     gap: var(--mz-space-2);
-    // Same content layer as the taxonomy list, so both taxonomy pages sit on
-    // a recognisable surface instead of directly on the page ground.
-    padding: var(--mz-space-4);
-    background-color: var(--mz-card);
-    border: 1px solid var(--mz-stroke-card);
-    border-radius: var(--mz-radius-card);
-    box-shadow: var(--mz-elev-layer);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    a {
+      position: relative;
+      z-index: 1;
+
+      // A 24px chip is too small for a finger: extend its hit area to 44px.
+      @media (pointer: coarse) {
+        &::after {
+          content: "";
+          position: absolute;
+          inset: calc((1.5rem - var(--mz-touch-target)) / 2) 0;
+        }
+      }
+    }
   }
 
-  .tag__count {
-    margin-inline-start: var(--mz-space-2);
-    padding-inline: 0.375rem;
-    border-radius: var(--mz-radius-pill);
-    background-color: var(--mz-shimmer);
+  .card__title {
+    @include mz.type(subtitle);
+    @include mz.line-clamp(3);
+    transition: color var(--mz-duration-fast) var(--mz-ease-standard);
+  }
+
+  .card:has(.card__link:hover) .card__title {
+    @media (hover: hover) {
+      color: var(--mz-accent-text);
+    }
+  }
+
+  @include mz.forced-colors {
+    .card__link {
+      color: LinkText;
+      text-decoration: underline;
+    }
+  }
+
+  .card__excerpt {
+    @include mz.type(body);
+    @include mz.line-clamp(3);
+    color: var(--mz-text-secondary);
+
+    // The excerpt is post HTML: keep it one flowing block and keep any link
+    // in it clickable above the stretched link.
+    * {
+      display: inline;
+      margin: 0;
+    }
+
+    a {
+      position: relative;
+      z-index: 1;
+    }
+
+    img,
+    picture,
+    figure,
+    br {
+      display: none;
+    }
+  }
+
+  .card__excerpt--short {
+    @include mz.line-clamp(2);
+  }
+
+  .card__footer {
+    margin-block-start: auto;
+    padding-block-start: var(--mz-space-1);
+  }
+
+  // Wide card (a single-column list on a large phone or small tablet): media
+  // beside the text instead of above it. Driven by the card's own width.
+  @container card (min-width: 30rem) {
+    .card__media {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      width: var(--card-media-share);
+      aspect-ratio: auto;
+      border-block-end: none;
+      border-inline-end: 1px solid var(--mz-stroke-card);
+    }
+
+    // Beside the text the placeholder costs no scrolling, so it comes back.
+    .card__media--empty {
+      display: grid;
+    }
+
+    .card__body {
+      justify-content: center;
+      min-height: 13rem;
+      margin-inline-start: var(--card-media-share);
+    }
+  }
+
+  // --- Link list -------------------------------------------------------------
+  // Navigation rows on one shared layer (categories, contact links) — the
+  // ListView-in-a-card pattern. Rows are not cards.
+  //
+  // <ul class="link-list">
+  //   <li><a class="link-row" href>
+  //     <svg class="icon link-row__icon">…</svg>
+  //     <span class="link-row__text">
+  //       <span class="link-row__title">…</span>
+  //       <span class="link-row__description">…</span>
+  //     </span>
+  //     <span class="badge badge--count">12</span>
+  //     <svg class="icon link-row__chevron">…</svg>
+  //   </a></li>
+  // </ul>
+  .link-list {
+    display: grid;
+    gap: var(--mz-space-1);
+    margin: 0;
+    padding: var(--mz-space-1);
+    list-style: none;
+    @include mz.surface-card;
+  }
+
+  // Two or three columns of rows when there is room.
+  .link-list--columns {
+    grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+  }
+
+  .link-row {
+    display: flex;
+    align-items: center;
+    gap: var(--mz-space-3);
+    height: 100%;
+    min-height: var(--mz-touch-target);
+    padding: var(--mz-space-2) var(--mz-space-3);
+    border: 1px solid transparent;
+    border-radius: var(--mz-radius-control);
+    color: var(--mz-text-primary);
+    text-decoration: none;
+    transition: background-color var(--mz-duration-fast) var(--mz-ease-standard);
+
+    @include mz.hover {
+      background-color: var(--mz-subtle-hover);
+      color: var(--mz-text-primary);
+    }
+
+    &:active {
+      background-color: var(--mz-subtle-pressed);
+    }
+
+    // Rows touch the edge of their layer; keep the ring inside it.
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+
+  .link-row__icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--mz-text-secondary);
+  }
+
+  .link-row__text {
+    display: grid;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .link-row__title {
+    @include mz.type(body);
+  }
+
+  .link-row__description {
+    @include mz.type(caption);
+    color: var(--mz-text-secondary);
+  }
+
+  // Trailing detail (a handle, a file type). Dropped on phones, where the
+  // title and description need the width.
+  .link-row__meta {
+    display: none;
+    flex-shrink: 0;
+    @include mz.type(caption);
     color: var(--mz-text-tertiary);
-    font-size: 0.6875rem;
-    font-variant-numeric: tabular-nums;
+
+    @include mz.up(sm) {
+      display: inline;
+    }
   }
 
-  .tag:hover .tag__count {
-    background-color: var(--mz-accent-subtle-strong);
-    color: var(--mz-accent-text);
+  .link-row__chevron {
+    width: 0.75rem;
+    height: 0.75rem;
+    color: var(--mz-text-tertiary);
   }
 
-  // Tags with no posts lead to an empty listing — keep them reachable but
-  // stop them competing with tags that go somewhere.
-  .tag--empty {
-    opacity: 0.55;
+  // --- Tag index -------------------------------------------------------------
+  // Hundreds of tags, so: chips on one layer, with a filter box above them.
+  .tag-index {
+    display: grid;
+    gap: var(--mz-space-4);
+    padding: var(--mz-card-padding);
+    @include mz.surface-card;
   }
 
-  // --- Author bio ----------------------------------------------------------
+  .tag-index__filter {
+    display: grid;
+    gap: var(--mz-space-2);
+    max-width: 24rem;
+
+    // Revealed by ListFilter.ts; `display: grid` would otherwise beat [hidden].
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .tag-index__status {
+    @include mz.type(caption);
+    color: var(--mz-text-tertiary);
+  }
+
+  // --- Author bio ------------------------------------------------------------
   .author-bio {
     display: flex;
     align-items: center;
     gap: var(--mz-space-4);
-    padding: var(--mz-space-4);
-    background-color: var(--mz-card);
-    border: 1px solid var(--mz-stroke-card);
-    border-radius: var(--mz-radius-card);
-    box-shadow: var(--mz-elev-layer);
+    padding: var(--mz-card-padding);
+    @include mz.surface-layer;
 
     img {
       width: 3.5rem;
@@ -335,45 +391,25 @@
   }
 
   .author-bio__name {
-    font-size: var(--mz-text-body);
-    font-weight: var(--mz-weight-semibold);
-    margin-block-end: var(--mz-space-1);
+    @include mz.type(body-strong);
   }
 
   .author-bio__text {
+    @include mz.type(body-small);
     color: var(--mz-text-secondary);
-    font-size: var(--mz-text-caption);
-    line-height: var(--mz-leading-normal);
   }
 }
 
 // --- Motion ------------------------------------------------------------------
 @layer components {
 
-  // Entrance, driven by scroll position: replays whenever a card enters the
-  // viewport, with no JavaScript and no IntersectionObserver. Content cards
-  // only — taxonomy rows and tag chips are compact navigation targets, and
-  // animating hundreds of them would read as noise.
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .card {
-        animation: mz-rise-in auto both;
-        animation-timeline: view();
-        // Play across the first slice of the element's travel through the
-        // viewport, then hold. `cover 0%` would start it off-screen.
-        animation-range: entry 0% cover 22%;
-      }
-    }
-  }
-
-  // Fluent Reveal: a soft radial highlight that tracks the pointer across a
-  // large surface. Coordinates come from Motion.ts as --mz-reveal-x/y.
+  // Fluent Reveal: a soft highlight that follows the pointer across the card.
+  // Motion.ts publishes the coordinates as --mz-reveal-x / --mz-reveal-y. It is
+  // the card's only hover flourish besides the shadow step.
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .card {
-      // Fallback so the gradient is valid before any pointer movement.
       --mz-reveal-x: 50%;
       --mz-reveal-y: 50%;
-      --mz-reveal-opacity: 0;
     }
 
     .card::before {
@@ -382,26 +418,18 @@
       inset: 0;
       z-index: 0;
       pointer-events: none;
-      opacity: var(--mz-reveal-opacity);
+      opacity: 0;
+      background-image: radial-gradient(16rem circle at var(--mz-reveal-x) var(--mz-reveal-y), var(--mz-accent-subtle), transparent 70%);
       transition: opacity var(--mz-duration-normal) var(--mz-ease-standard);
-      background: radial-gradient(
-        18rem circle at var(--mz-reveal-x) var(--mz-reveal-y),
-        var(--mz-accent-subtle),
-        transparent 60%
-      );
     }
 
-    .card:hover {
-      --mz-reveal-opacity: 1;
+    .card:hover::before {
+      opacity: 1;
     }
 
-    // Keep card content above the highlight.
-    //
-    // z-index WITHOUT position: both are flex items of .card, and z-index
-    // applies to flex items even when statically positioned. Adding
-    // `position: relative` here would make .card__body the containing block
-    // for .card__link::after, shrinking the stretched link to the body and
-    // making the card image un-clickable.
+    // Keep content above the highlight. z-index WITHOUT position: these are
+    // flex items, so it applies, and adding `position: relative` to the body
+    // would shrink the stretched link to it.
     .card__body,
     .card__media {
       z-index: 1;

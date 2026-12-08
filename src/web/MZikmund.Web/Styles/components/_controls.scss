@@ -818,7 +818,8 @@
       }
     }
 
-    &[aria-disabled="true"] {
+    &[aria-disabled="true"],
+    &.is-disabled {
       background-color: transparent;
       color: var(--mz-text-disabled);
       pointer-events: none;
@@ -847,7 +848,8 @@
       box-shadow: none;
     }
 
-    &[aria-disabled="true"] {
+    &[aria-disabled="true"],
+    &.is-disabled {
       background-color: var(--mz-control-disabled);
       box-shadow: none;
     }
@@ -862,7 +864,8 @@
     .pagination__link--next {
       border-color: ButtonText;
 
-      &[aria-disabled="true"] {
+      &[aria-disabled="true"],
+      &.is-disabled {
         border-color: GrayText;
       }
     }

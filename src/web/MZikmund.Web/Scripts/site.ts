@@ -6,6 +6,7 @@ import { ConnectedAnimation, Reveal } from "./Motion";
 import { ReadingProgressBar } from "./ReadingProgressBar";
 import { TableOfContents } from "./TableOfContents";
 import { HeadingLinks } from "./HeadingLinks";
+import { ListFilter } from "./ListFilter";
 
 // Wires up the theme flyout. The theme itself was already applied by
 // theme-init.js, render-blocking, before first paint.
@@ -27,3 +28,6 @@ new ReadingProgressBar().init();
 // HeadingLinks skips any heading without one.
 new TableOfContents().init();
 new HeadingLinks().init();
+
+// Filter box on long lists (the tag index).
+new ListFilter().init();

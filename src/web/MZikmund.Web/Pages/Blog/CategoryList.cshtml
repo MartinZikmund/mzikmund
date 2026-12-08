@@ -21,19 +21,38 @@
     <p class="page-header__lead">Browse posts by category</p>
 </div>
 
-@* Compact navigation rows rather than content cards — see .taxonomy-list. *@
-<nav class="taxonomy-list" aria-label="Categories">
-    @foreach (var category in Model.Categories)
-    {
-        <a class="taxonomy-row" asp-page="/Blog/CategoryPostList" asp-route-categoryName="@category.RouteName"
-           title="@(string.IsNullOrWhiteSpace(category.Description) ? null : category.Description)">
-            <svg class="icon" aria-hidden="true"><use href="#i-folder2-open"></use></svg>
-            <span class="taxonomy-row__name">@category.DisplayName</span>
-            @* The visible count is a bare number so the column stays scannable;
-               the unit lives in the accessible name instead. *@
-            <span class="taxonomy-row__count" aria-label="@category.PostCount @(category.PostCount == 1 ? "post" : "posts")">
-                @category.PostCount
-            </span>
-        </a>
-    }
-</nav>
+@if (Model.Categories.Count == 0)
+{
+    <div class="empty-state">
+        <svg class="icon" aria-hidden="true"><use href="#i-inbox"></use></svg>
+        <h2 class="empty-state__title">No categories yet</h2>
+        <a class="btn btn--standard" asp-page="/Blog/Index">Browse all posts</a>
+    </div>
+}
+else
+{
+    @* Navigation rows on one layer rather than a card per category — see .link-list. *@
+    <nav aria-label="Categories">
+        <ul class="link-list link-list--columns">
+            @foreach (var category in Model.Categories)
+            {
+                <li>
+                    <a class="link-row" asp-page="/Blog/CategoryPostList" asp-route-categoryName="@category.RouteName">
+                        <svg class="icon link-row__icon" aria-hidden="true"><use href="#i-folder2-open"></use></svg>
+                        <span class="link-row__text">
+                            <span class="link-row__title">@category.DisplayName</span>
+                            @if (!string.IsNullOrWhiteSpace(category.Description))
+                            {
+                                <span class="link-row__description">@category.Description</span>
+                            }
+                        </span>
+                        @* The visible count is a bare number so the column stays
+                           scannable; the unit is there for screen readers. *@
+                        <span class="badge badge--count">@category.PostCount<span class="visually-hidden"> @(category.PostCount == 1 ? "post" : "posts")</span></span>
+                        <svg class="icon link-row__chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                    </a>
+                </li>
+            }
+        </ul>
+    </nav>
+}
