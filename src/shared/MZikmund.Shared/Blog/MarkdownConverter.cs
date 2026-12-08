@@ -39,11 +39,11 @@ public class MarkdownConverter : IMarkdownConverter
 			.Build();
 	}
 
-	public string ToHtml(string markdown) => Markdig.Markdown.ToHtml(markdown, _pipeline);
+	public string ToHtml(string markdown) => Markdig.Markdown.ToHtml(Parse(markdown), _pipeline);
 
 	public string ToHtmlWithSourceLines(string markdown)
 	{
-		var document = Markdig.Markdown.Parse(markdown, _pipeline);
+		var document = Parse(markdown);
 
 		using StringWriter writer = new();
 		HtmlRenderer renderer = new(writer);
@@ -70,4 +70,22 @@ public class MarkdownConverter : IMarkdownConverter
 	}
 
 	public string ToPlainText(string markdown) => Markdig.Markdown.ToPlainText(markdown, _pipeline);
+
+	/// <summary>
+	/// The page title is the only h1, so a post written with "#" headings is shifted one level down.
+	/// </summary>
+	private MarkdownDocument Parse(string markdown)
+	{
+		var document = Markdig.Markdown.Parse(markdown, _pipeline);
+		var headings = document.Descendants<HeadingBlock>().ToList();
+		if (headings.Any(heading => heading.Level == 1))
+		{
+			foreach (var heading in headings)
+			{
+				heading.Level = Math.Min(heading.Level + 1, 6);
+			}
+		}
+
+		return document;
+	}
 }
