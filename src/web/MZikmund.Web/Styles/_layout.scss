@@ -86,6 +86,12 @@
     grid-template-columns: repeat(auto-fill, minmax(min(24rem, 100%), 1fr));
   }
 
+  // A fixed, short row (the home page's three latest items): empty tracks
+  // collapse so the cards fill the width instead of leaving a hole.
+  .card-grid--fill {
+    grid-template-columns: repeat(auto-fit, minmax(min(18.5rem, 100%), 1fr));
+  }
+
   // --- Article + table-of-contents split -------------------------------------
   // Below xl the TOC stacks above the article (source order puts the article
   // first, so `order` promotes the TOC for small screens only).

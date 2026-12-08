@@ -82,7 +82,7 @@
             </div>
             <a asp-page="/Blog/Index" class="btn btn--standard">View all posts</a>
         </div>
-        <div class="card-grid">
+        <div class="card-grid card-grid--fill">
             @foreach (var post in Model.BlogPosts)
             {
                 <partial name="_PostListItem" model="post" />
@@ -100,7 +100,7 @@
                 </div>
                 <a asp-page="/Videos" class="btn btn--standard">View all videos</a>
             </div>
-            <div class="card-grid">
+            <div class="card-grid card-grid--fill">
                 @foreach (var video in Model.FeaturedVideos)
                 {
                     <partial name="Shared/_VideoListItem" model="video" />
