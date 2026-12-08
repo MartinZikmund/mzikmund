@@ -1,8 +1,8 @@
 // =============================================================================
 // Table of contents — built by TableOfContents.ts.
 //
-// From xl: a sticky rail on a layer, items behaving like NavigationView items
-// (subtle hover fill, accent pill on the current section). Below xl: the same
+// From lg: a sticky rail on a layer, items behaving like NavigationView items
+// (subtle hover fill, accent pill on the current section). Below lg: the same
 // list inside an Expander above the article, collapsed by default.
 // =============================================================================
 
@@ -26,7 +26,7 @@
     padding: var(--mz-space-1);
   }
 
-  // Rail heading; the Expander header replaces it below xl.
+  // Rail heading; the Expander header replaces it below lg.
   .toc__title {
     display: none;
     padding: var(--mz-space-2) var(--mz-space-3);
@@ -159,7 +159,7 @@
 
   // --- Rail ------------------------------------------------------------------
   // Must match TableOfContents.ts StackedBreakpoint.
-  @include mz.up(xl) {
+  @include mz.up(lg) {
     .toc__nav {
       max-height: calc(100svh - var(--mz-header-height) - var(--mz-space-8));
       padding: var(--mz-space-2);
@@ -205,7 +205,7 @@
       animation: toc-expand var(--mz-duration-normal) var(--mz-ease-entrance);
     }
 
-    @include mz.up(xl) {
+    @include mz.up(lg) {
       .toc__nav > .toc__list:not([hidden]) {
         animation: none;
       }

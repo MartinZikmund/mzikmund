@@ -12,9 +12,9 @@ export interface TocItem {
  * HeadingLinks skips any heading without an id.
  */
 export class TableOfContents {
-	// Must match the xl breakpoint in _mixins.scss, where the TOC moves from an
+	// Must match the lg breakpoint in _mixins.scss, where the TOC moves from an
 	// expander above the article to the right-hand rail.
-	private static readonly StackedBreakpoint = "(max-width: 1279.98px)";
+	private static readonly StackedBreakpoint = "(max-width: 1023.98px)";
 
 	// A one-entry table of contents is noise.
 	private static readonly MinimumHeadings = 2;

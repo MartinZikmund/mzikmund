@@ -290,8 +290,8 @@ small-screen-only pattern (the drawer).
 | (base) | 0 | Phones, 320px and up | Single column, drawer navigation, full-width buttons where it helps |
 | `sm` | 40rem / 640 | Large phones landscape, small tablets | Two-column card grids appear on their own (auto-fill) |
 | `md` | 48rem / 768 | Tablets | **Top nav bar replaces the drawer.** Matches `SiteNav.ts` |
-| `lg` | 64rem / 1024 | Small laptops | Hero goes two-column, three-column grids |
-| `xl` | 80rem / 1280 | Desktop | **Article gains the sticky TOC rail.** Matches `TableOfContents.ts` `StackedBreakpoint` |
+| `lg` | 64rem / 1024 | Small laptops | Hero goes two-column, three-column grids. **Article gains the sticky TOC rail.** Matches `TableOfContents.ts` `StackedBreakpoint` |
+| `xl` | 80rem / 1280 | Desktop | Wider gutters |
 | `xxl` | 100rem / 1600 | Large and ultrawide | Container widens to 1312px. Nothing else stretches |
 
 Rules:
@@ -423,7 +423,7 @@ subtle copy button. Blockquote: 3px `--mz-accent-fill` left bar, secondary
 text, no italics wall. Admonitions/notes: InfoBar style with the status tokens.
 Tables: scroll wrapper, `--mz-bg-secondary` header row, divider rules, 8/12px
 cell padding. Images: 8px radius, centred, captions in `caption` tertiary;
-may break out like code. TOC: `--mz-layer` rail at `xl`+, a collapsed
+may break out like code. TOC: `--mz-layer` rail at `lg`+, a collapsed
 `<details>`-style card above the article below it; items `body-small`,
 `--mz-subtle-hover`, active item marked with the left accent pill. Comments:
 plain rows separated by dividers rather than nested cards; composer uses the

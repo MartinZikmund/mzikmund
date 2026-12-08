@@ -47,8 +47,8 @@
 @layer components {
 
   // --- Page layout -----------------------------------------------------------
-  // Header, table of contents, article, in that source order. Below xl they
-  // stack; from xl the TOC becomes a sticky rail on the right and the reading
+  // Header, table of contents, article, in that source order. Below lg they
+  // stack; from lg the TOC becomes a sticky rail on the right and the reading
   // column is centred in the space that is left (overrides _layout.scss).
   .article-layout {
     --article-rail: 16rem;
@@ -75,7 +75,7 @@
   }
 
   // Must match TableOfContents.ts StackedBreakpoint.
-  @include mz.up(xl) {
+  @include mz.up(lg) {
     .article-layout {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
