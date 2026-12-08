@@ -144,6 +144,7 @@
     a {
       color: inherit;
       text-decoration: underline;
+      @include mz.touch-hit-area;
 
       @include mz.hover {
         color: var(--mz-text-primary);

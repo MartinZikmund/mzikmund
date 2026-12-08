@@ -88,6 +88,7 @@
     padding-inline: var(--mz-space-2);
     gap: var(--mz-space-1);
     @include mz.type(caption);
+    @include mz.touch-hit-area;
   }
 
   .btn--lg {
@@ -585,8 +586,8 @@
   }
 
   // --- Tags ------------------------------------------------------------------
-  // Tappable chips. 28px tall with a mouse, 36px on touch, and the 8px gap of
-  // their list makes up the rest of the 44px target.
+  // Tappable chips. 28px tall with a mouse, 36px on touch, with the hit area
+  // grown to 44px.
   .tag {
     display: inline-flex;
     align-items: center;
@@ -604,6 +605,7 @@
       background-color var(--mz-duration-fast) var(--mz-ease-standard),
       border-color var(--mz-duration-fast) var(--mz-ease-standard),
       color var(--mz-duration-fast) var(--mz-ease-standard);
+    @include mz.touch-hit-area;
 
     @include mz.hover {
       background-color: var(--mz-accent-subtle);

@@ -154,6 +154,24 @@ $type-ramp: (
   min-height: $size;
 }
 
+// Grows the tappable area to 44px on touch without changing the visual size.
+// Takes ::after, so only for elements that don't already use it.
+@mixin touch-hit-area {
+  @media (pointer: coarse) {
+    position: relative;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 50% auto auto 50%;
+      min-width: 100%;
+      width: var(--mz-touch-target);
+      height: var(--mz-touch-target);
+      translate: -50% -50%;
+    }
+  }
+}
+
 @mixin truncate {
   overflow: hidden;
   text-overflow: ellipsis;

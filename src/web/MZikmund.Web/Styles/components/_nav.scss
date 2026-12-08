@@ -466,6 +466,7 @@
     transition:
       background-color var(--mz-duration-fast) var(--mz-ease-standard),
       color var(--mz-duration-fast) var(--mz-ease-standard);
+    @include mz.touch-hit-area;
 
     @include mz.hover {
       background-color: var(--mz-subtle-hover);
