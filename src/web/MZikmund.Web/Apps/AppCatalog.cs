@@ -25,11 +25,15 @@ public static class AppCatalog
 		new(
 			Slug: "MerryCountdown",
 			Name: "Merry Countdown",
-			Tagline: "Christmas countdown, advent calendar and wish list for the whole family.",
-			AccentColor: "#c62828",
-			IconPath: null,
+			Tagline: "How many sleeps until Christmas? A cosy countdown, an advent calendar and a wish list for every kid.",
+			AccentColor: "#c31f3d",
+			IconPath: "~/apps/merrycountdown/icon.png",
 			Platforms: ["Windows", "Android", "iOS"],
-			StoreLinks: [],
+			StoreLinks:
+			[
+				new(AppStore.Microsoft, "https://apps.microsoft.com/detail/9PBWQ0DVQ3F3"),
+				new(AppStore.GooglePlay, "https://play.google.com/store/apps/details?id=dev.mzikmund.merrycountdown"),
+			],
 			PrivacyPolicyPath: "/Apps/MerryCountdown/PrivacyPolicy"),
 
 		new(
