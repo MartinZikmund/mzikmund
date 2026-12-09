@@ -202,7 +202,7 @@ Rules: minimum text size 13px (12px only for uppercase overlines with
 `--mz-tracking-wide`). Weights: 400 and 600; 500 (`--mz-weight-medium`) only
 for selected nav items and buttons. Headings get `text-wrap: balance`,
 paragraphs `text-wrap: pretty` (both global). Reading column: `--mz-measure`
-(42rem ≈ 68ch at reading size); short intros: `--mz-measure-narrow` (52ch).
+(42rem ≈ 68ch at reading size; 46rem ≈ 74ch inside `.article-layout` from `xl`, where code needs the room and the column is centred anyway); short intros: `--mz-measure-narrow` (52ch).
 Never let body text run wider than the measure, even on ultrawide.
 
 ### Spacing
@@ -417,8 +417,8 @@ semibold; space above a heading ≈ 2× the space below it. Paragraph spacing
 1.25em. Links underlined (1px, offset) in `--mz-accent-text`. Inline code:
 `--mz-bg-tertiary` fill, 1px `--mz-stroke-card`, 4px radius, 0.9em. Code
 blocks: 8px radius, 1px stroke, `--mz-elev-layer` at most, horizontal scroll
-inside, may break out of the measure on `xl`+ (up to ~56rem) but never past
-the viewport; a header strip in `--mz-bg-secondary` with language label and a
+inside, and flush with the text column's edges (never wider, never narrower,
+so nothing protrudes); a header strip in `--mz-bg-secondary` with language label and a
 subtle copy button. Blockquote: 3px `--mz-accent-fill` left bar, secondary
 text, no italics wall. Admonitions/notes: InfoBar style with the status tokens.
 Tables: scroll wrapper, `--mz-bg-secondary` header row, divider rules, 8/12px
