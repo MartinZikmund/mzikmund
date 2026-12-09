@@ -127,7 +127,8 @@ async Task Configure(WebApplication app)
 {
 	app.UseRewriter(new RewriteOptions()
 		.Add(new LegacyUrlRedirectRule())
-		.AddRedirectToNonWwwPermanent());
+		.AddRedirectToNonWwwPermanent()
+		.Add(new CanonicalBlogUrlRedirectRule()));
 
 	await app.Services.GetRequiredService<IBlobStorage>().InitializeAsync();
 
