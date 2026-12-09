@@ -42,7 +42,6 @@
                 <Grid
                     x:Name="Hero"
                     Padding="0,24,0,0"
-                    ColumnSpacing="64"
                     RowSpacing="48">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition x:Name="HeroIntroColumn" Width="*" />
@@ -421,6 +420,7 @@
                     <VisualState.Setters>
                         <Setter Target="HeroIntroColumn.Width" Value="7*" />
                         <Setter Target="HeroPathsColumn.Width" Value="5*" />
+                        <Setter Target="Hero.ColumnSpacing" Value="64" />
                         <Setter Target="HeroPaths.(Grid.Row)" Value="0" />
                         <Setter Target="HeroPaths.(Grid.Column)" Value="1" />
                     </VisualState.Setters>
