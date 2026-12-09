@@ -1,0 +1,21 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+	<!--  The Facet MZ mark. Uno.Resizetizer renders the PNGs from Assets/Images/logo_*.svg.  -->
+	<ResourceDictionary.ThemeDictionaries>
+
+		<ResourceDictionary x:Key="Light">
+			<BitmapImage x:Key="MzLogoImage" UriSource="ms-appx:///Assets/Images/logo_light.png" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<BitmapImage x:Key="MzLogoImage" UriSource="ms-appx:///Assets/Images/logo_dark.png" />
+		</ResourceDictionary>
+
+		<!--  Most contrast themes are dark, and the light mark keeps its cyan Z on a white one.  -->
+		<ResourceDictionary x:Key="HighContrast">
+			<BitmapImage x:Key="MzLogoImage" UriSource="ms-appx:///Assets/Images/logo_dark.png" />
+		</ResourceDictionary>
+
+	</ResourceDictionary.ThemeDictionaries>
+
+</ResourceDictionary>

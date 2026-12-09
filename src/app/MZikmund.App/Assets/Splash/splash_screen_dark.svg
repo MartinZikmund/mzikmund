@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 96 96">
+<g transform="translate(19.20 27.60) scale(0.6)">
+  <defs>
+    <linearGradient id="mg" gradientUnits="userSpaceOnUse" x1="4" y1="2" x2="50" y2="62"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d3e9f8"/></linearGradient>
+    <linearGradient id="zg" gradientUnits="userSpaceOnUse" x1="42" y1="2" x2="92" y2="66"><stop offset="0" stop-color="#99ebff"/><stop offset=".5" stop-color="#60cdff"/><stop offset="1" stop-color="#0093f9"/></linearGradient>
+    <linearGradient id="fold" gradientUnits="userSpaceOnUse" x1="84" y1="8" x2="46" y2="60"><stop offset="0" stop-opacity=".26"/><stop offset=".45" stop-opacity=".08"/><stop offset="1" stop-opacity=".2"/></linearGradient>
+    <filter id="blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.4"/></filter>
+    <mask id="mm" maskUnits="userSpaceOnUse" x="0" y="0" width="96" height="68"><path d="M1 2H12L29.5 26.3 47 2H60.3L29.5 44.8 12 20.5V66H1Z" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></mask>
+    <mask id="zm" maskUnits="userSpaceOnUse" x="0" y="0" width="96" height="68"><path d="M44.5 2H95L56.8 55H95V66H34.5L72.7 13H36.6Z" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></mask>
+  </defs>
+  <g mask="url(#mm)">
+    <path d="M0 0H96V68H0Z" fill="url(#mg)"/>
+    <path d="M29.5 20V50H40L66 0H44Z" fill="#6aa6d6" opacity=".18"/>
+    <path d="M44.5 2H95L56.8 55H95V66H34.5L72.7 13H36.6Z" fill="#4a8fc9" opacity=".42" transform="translate(.8 2.2)" filter="url(#blur)"/>
+  </g>
+  <g mask="url(#zm)">
+    <path d="M0 0H96V68H0Z" fill="url(#zg)"/>
+    <path d="M95 2 56.8 55 34.5 66 72.7 13Z" fill="url(#fold)"/>
+  </g>
+</g>
+</svg>

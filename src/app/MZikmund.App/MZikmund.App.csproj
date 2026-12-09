@@ -20,6 +20,14 @@
 		<!-- Package Description -->
 		<Description>MZikmund.App powered by Uno Platform.</Description>
 		<GenerateTemporaryStoreCertificate>True</GenerateTemporaryStoreCertificate>
+
+		<!-- Rounded tile where the OS shows the icon as drawn, full bleed where it applies its own mask. -->
+		<UnoIconBackgroundFile Condition="!$(TargetFramework.Contains('android')) and !$(TargetFramework.Contains('ios'))">Assets\Icons\icon_rounded.svg</UnoIconBackgroundFile>
+		<!-- Keeps the background the current head does not use out of the UnoImage glob. -->
+		<DefaultItemExcludes>$(DefaultItemExcludes);Assets\Icons\*.svg</DefaultItemExcludes>
+		<UnoSplashScreenBackgroundColor>#F3F3F3</UnoSplashScreenBackgroundColor>
+		<UnoSplashScreenDarkBackgroundColor>#202020</UnoSplashScreenDarkBackgroundColor>
+		<UnoSplashScreenDarkFile>Assets\Splash\splash_screen_dark.svg</UnoSplashScreenDarkFile>
 		<!--
       UnoFeatures let's you quickly add and manage implicit package references based on the features you want to use.
       https://aka.platform.uno/singleproject-features

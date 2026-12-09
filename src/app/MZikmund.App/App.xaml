@@ -18,6 +18,7 @@
                 <ResourceDictionary Source="ms-appx:///Theme/Typography.xaml" />
                 <ResourceDictionary Source="ms-appx:///Theme/Acrylic.xaml" />
                 <ResourceDictionary Source="ms-appx:///Theme/Elevation.xaml" />
+                <ResourceDictionary Source="ms-appx:///Theme/Brand.xaml" />
 
                 <ResourceDictionary Source="ms-appx:///Resources/Converters.xaml" />
 
