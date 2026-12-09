@@ -16,7 +16,7 @@ else
     @* Cards are h3, so the list needs an h2 between them and the page title. *@
     <h2 class="visually-hidden">Posts</h2>
 
-    <div class="card-grid">
+    <div class="card-grid card-grid--list">
         @foreach (var item in Model)
         {
             <partial name="_PostListItem" model="item" />

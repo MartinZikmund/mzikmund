@@ -151,6 +151,34 @@ single-column grid, so no viewport breakpoint is involved.
 
 Grid wrapper: `.card-grid` (auto-fitting, no column classes).
 
+**Post cards** add `.card--row` and are list rows rather than tiles: the
+thumbnail sits beside the text and the categories move into the footer as one
+chip plus a `+N` count.
+
+```html
+<article class="card card--row">               <!-- + card--lead for the newest post on the home page -->
+  <div class="card__media">…</div>
+  <div class="card__body">
+    <h3 class="card__title"><a class="card__link" href="…">Title</a></h3>
+    <div class="card__excerpt">…</div>
+    <div class="card__footer">
+      <div class="meta"><span class="meta__item">…</span></div>
+      <ul class="card__categories">
+        <li><a class="badge badge--subtle">First category</a></li>
+        <li class="badge card__more">+2</li>
+      </ul>
+    </div>
+  </div>
+</article>
+```
+
+Still driven by the card's own width: below 30rem the image sits on top at 2:1
+(no placeholder when the post has no image), from 30rem it fills the left 44%
+of the card edge to edge, as tall as the text, and from 48rem `.card--lead`
+shows a 16:9 image over 58% with a Title-sized heading. Wrap them in
+`.card-grid.card-grid--list` — two columns once each row can be 30rem wide, and
+a lead card spans the full row.
+
 ### Link list
 Navigation targets are rows on one shared layer, not a card each:
 `ul.link-list` (+ `--columns`) > `li` > `a.link-row` with `.link-row__icon`,

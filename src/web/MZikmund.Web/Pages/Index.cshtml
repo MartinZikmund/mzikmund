@@ -82,9 +82,11 @@
             </div>
             <a asp-page="/Blog/Index" class="btn btn--standard">View all posts</a>
         </div>
-        <div class="card-grid card-grid--fill">
+        <div class="card-grid card-grid--list">
             @foreach (var post in Model.BlogPosts)
             {
+                @* The newest post leads; the other two share the row below. *@
+                ViewData["CardLead"] = ReferenceEquals(post, Model.BlogPosts[0]);
                 <partial name="_PostListItem" model="post" />
             }
         </div>
@@ -100,9 +102,11 @@
                 </div>
                 <a asp-page="/Videos" class="btn btn--standard">View all videos</a>
             </div>
-            <div class="card-grid card-grid--fill">
+            <div class="card-grid card-grid--list">
                 @foreach (var video in Model.FeaturedVideos)
                 {
+                    @* Same shape as the posts above: the newest leads. *@
+                    ViewData["CardLead"] = ReferenceEquals(video, Model.FeaturedVideos[0]);
                     <partial name="Shared/_VideoListItem" model="video" />
                 }
             </div>
