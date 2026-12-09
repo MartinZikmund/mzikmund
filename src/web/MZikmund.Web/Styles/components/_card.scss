@@ -120,6 +120,16 @@
     }
   }
 
+  // YouTube's hqdefault is 4:3 with the 16:9 frame letterboxed in the middle
+  // 75%. A box a third taller, centred, pushes the bars outside the media.
+  // Three classes, so the row card's `inset: 0` can't undo it.
+  .card .card__media .card__image--letterboxed {
+    position: absolute;
+    inset: -16.667% auto auto 0;
+    width: 100%;
+    height: 133.333%;
+  }
+
   // Play mark on a video thumbnail.
   .card__play {
     position: absolute;
@@ -253,14 +263,14 @@
   }
 
   // --- Post card -------------------------------------------------------------
-  // <article class="card card--post [card--lead]"> — the hero image runs edge
+  // <article class="card card--row [card--lead]"> — the hero image runs edge
   // to edge, one category chip sits in the footer. Laid out by the card's own
   // width (a container query can't restyle the card itself, so the card is a
   // wrapping row and the media's width decides the shape):
   //   < 30rem   image on top at 2:1; no placeholder when there is no image
   //   >= 30rem  image fills the left 44%, as tall as the text
   //   >= 48rem  .card--lead: a 16:9 image over 58% and a Title-sized heading
-  .card--post {
+  .card--row {
     flex-direction: row;
     flex-wrap: wrap;
 
@@ -308,7 +318,7 @@
 
   @container card (min-width: 30rem) {
     // In flow, unlike the generic wide card's absolutely placed media.
-    .card--post .card__media {
+    .card--row .card__media {
       position: relative;
       inset: auto;
       width: auto;
@@ -319,7 +329,7 @@
       border-inline-end: 1px solid var(--mz-stroke-card);
     }
 
-    .card--post .card__body {
+    .card--row .card__body {
       justify-content: flex-start;
       min-height: 0;
       margin-inline-start: 0;
@@ -327,26 +337,26 @@
 
     // Out of flow, so a tall upload can't stretch the row: the text sets the
     // height and the image covers it.
-    .card--post .card__image {
+    .card--row .card__image {
       position: absolute;
       inset: 0;
     }
 
-    .card--post .card__media--empty {
+    // Same box as a real image, so every row's media lines up.
+    .card--row .card__media--empty {
       display: grid;
-      flex-basis: 30%;
     }
   }
 
   @container card (min-width: 40rem) {
-    .card--post .card__more {
+    .card--row .card__more {
       display: inline-flex;
     }
   }
 
   // A full-width row has room for the Subtitle size.
   @container card (min-width: 44rem) {
-    .card--post .card__title {
+    .card--row .card__title {
       @include mz.type(subtitle);
     }
   }

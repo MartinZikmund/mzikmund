@@ -5,7 +5,7 @@
     var categories = Model.Categories ?? Array.Empty<Category>();
     var isLead = ViewData["CardLead"] is true;
 }
-<article class="card card--post@(isLead ? " card--lead" : "")">
+<article class="card card--row@(isLead ? " card--lead" : "")">
     @if (Model.HeroImageUrl is not null)
     {
         <div class="card__media">

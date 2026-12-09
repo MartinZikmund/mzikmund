@@ -30,7 +30,7 @@ else if (Model.Videos.Count > 0)
 	@* Cards are h3, so the grid needs an h2 between them and the page title. *@
 	<h2 class="visually-hidden">Latest videos</h2>
 
-	<div class="card-grid">
+	<div class="card-grid card-grid--list">
 		@foreach (var video in Model.Videos)
 		{
 			<partial name="Shared/_VideoListItem" model="video" />

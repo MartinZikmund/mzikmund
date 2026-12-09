@@ -1,8 +1,11 @@
 @model MZikmund.DataContracts.Videos.VideoDto
+@{
+	var isLead = ViewData["CardLead"] is true;
+}
 
-<article class="card">
+<article class="card card--row@(isLead ? " card--lead" : "")">
 	<div class="card__media">
-		<img class="card__image" src="@Model.ThumbnailUrl" alt="" loading="lazy" decoding="async">
+		<img class="card__image card__image--letterboxed" src="@Model.ThumbnailUrl" alt="" loading="lazy" decoding="async">
 		<span class="card__play" aria-hidden="true">
 			<svg class="icon"><use href="#i-play-fill"></use></svg>
 		</span>

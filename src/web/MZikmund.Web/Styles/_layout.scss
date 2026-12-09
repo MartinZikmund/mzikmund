@@ -92,7 +92,7 @@
     grid-template-columns: repeat(auto-fit, minmax(min(18.5rem, 100%), 1fr));
   }
 
-  // Post lists: horizontal rows (see .card--post), two abreast once each can
+  // Post lists: horizontal rows (see .card--row), two abreast once each can
   // be 30rem wide. The lead post takes a row of its own.
   .card-grid--list {
     gap: var(--mz-space-4);
@@ -100,6 +100,16 @@
 
     > .card--lead {
       grid-column: 1 / -1;
+    }
+
+    // Two abreast: every row the same height, so the edge-to-edge images
+    // are one stable size down the page. The lead takes two rows.
+    @include mz.up(lg) {
+      grid-auto-rows: 1fr;
+
+      > .card--lead {
+        grid-row: span 2;
+      }
     }
   }
 
