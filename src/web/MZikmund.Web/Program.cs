@@ -66,6 +66,7 @@ void ConfigureServices(IServiceCollection services, IConfiguration configuration
 	services.AddScoped<YouTubeRssFeedParser>();
 	services.AddHttpContextAccessor();
 	services.AddScoped<MetaTagsInfo>();
+	services.AddScoped<JsonLdContext>();
 	services.AddScoped<ICurrentUserAccessor, CurrentUserAccessor>();
 	services.AddCors(options =>
 	{

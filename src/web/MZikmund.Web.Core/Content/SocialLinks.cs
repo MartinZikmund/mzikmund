@@ -14,4 +14,6 @@ public static class SocialLinks
 		new("YouTube", "https://www.youtube.com/@mzikmund", "i-youtube", "@mzikmund", "Videos about .NET, C# and Uno Platform"),
 		new("Facebook", "https://facebook.com/mzikmunddev/", "i-facebook", "mzikmunddev", "New posts and videos as they come out"),
 	};
+
+	public static IReadOnlyList<string> Urls { get; } = All.Select(link => link.Url).ToArray();
 }

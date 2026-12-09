@@ -9,6 +9,7 @@
 	var app = Model.App;
 	MetaTags.Title = "Merry Countdown";
 	MetaTags.Description = "How many sleeps until Christmas? A cosy animated countdown, an advent calendar with a surprise behind every door and a wish list for every kid. Help and support included.";
+	JsonLd.AddApp(app, Request.GetBaseUrl(), MetaTags.Description, isFree: true);
 	ViewData[ViewDataProperties.FullBleed] = true;
 	const string Assets = "~/apps/merrycountdown";
 }

@@ -16,6 +16,12 @@
 	{
 		MetaTags.ImageAlt = alt;
 	}
+	if (Model.BlogPost is { PublishedDate: not null } blogPost && Request.GetBaseUrl() is { } baseUrl)
+	{
+		JsonLd.ArticlePublished = blogPost.PublishedDate;
+		JsonLd.ArticleModified = blogPost.LastModifiedDate;
+		JsonLd.Add(JsonLdBuilder.BlogPosting(baseUrl, blogPost, Model.SafeHeroImageUrl));
+	}
 }
 
 @* Source order is reading order: header, table of contents, article. From xl

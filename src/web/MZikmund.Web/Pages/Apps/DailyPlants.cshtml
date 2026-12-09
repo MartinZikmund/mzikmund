@@ -5,6 +5,7 @@
 	var app = Model.App;
 	MetaTags.Title = app.Name;
 	MetaTags.Description = "A calm, private checklist for Dr. Greger's Daily Dozen and Twenty-One Tweaks. One tap per serving, no account, no ads, no tracking.";
+	JsonLd.AddApp(app, Request.GetBaseUrl(), MetaTags.Description, isFree: true);
 	ViewData[ViewDataProperties.FullBleed] = true;
 
 	const string assets = "~/apps/dailyplants";

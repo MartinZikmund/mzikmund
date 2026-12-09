@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Options;
 using MZikmund.DataContracts.Videos;
 using MZikmund.Web.Configuration;
+using MZikmund.Web.Core.Content.Meta;
 using MZikmund.Web.Core.Features.Videos.Queries;
 
 namespace MZikmund.Web.Pages;
@@ -15,8 +16,11 @@ public class VideosModel : PageModel
 	public List<VideoDto>? Videos { get; set; }
 	public string YouTubeChannelUrl { get; set; } = "";
 
-	public VideosModel(IMediator mediator, IOptions<YouTubeOptions> options)
+	private readonly JsonLdContext _jsonLd;
+
+	public VideosModel(IMediator mediator, IOptions<YouTubeOptions> options, JsonLdContext jsonLd)
 	{
+		_jsonLd = jsonLd;
 		_mediator = mediator;
 		_options = options;
 	}
@@ -25,5 +29,9 @@ public class VideosModel : PageModel
 	{
 		YouTubeChannelUrl = _options.Value.ChannelUrl;
 		Videos = await _mediator.Send(new GetVideosQuery());
+		if (Videos is { Count: > 0 })
+		{
+			_jsonLd.Add(JsonLdBuilder.VideoList(Videos));
+		}
 	}
 }
