@@ -1,54 +1,79 @@
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<ResourceDictionary
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:not_win="http://uno.ui/not_win"
+	xmlns:win="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	mc:Ignorable="not_win">
 
-	<FontFamily x:Key="MzFontFamily">ms-appx:///Assets/Fonts/Inter-Regular.ttf#Inter</FontFamily>
-	<FontFamily x:Key="MzFontFamilyMedium">ms-appx:///Assets/Fonts/Inter-Medium.ttf#Inter Medium</FontFamily>
-	<FontFamily x:Key="MzFontFamilySemiBold">ms-appx:///Assets/Fonts/Inter-SemiBold.ttf#Inter SemiBold</FontFamily>
-	<FontFamily x:Key="MzMonoFontFamily">ms-appx:///Assets/Fonts/JetBrainsMono-Regular.ttf#JetBrains Mono</FontFamily>
+	<!--  The same stacks as the site: Segoe UI Variable where Windows ships it, bundled Inter on every Skia head.  -->
+	<win:FontFamily x:Key="MzFontFamily">Segoe UI Variable Text</win:FontFamily>
+	<win:FontFamily x:Key="MzFontFamilyMedium">Segoe UI Variable Text</win:FontFamily>
+	<win:FontFamily x:Key="MzFontFamilySemiBold">Segoe UI Variable Text</win:FontFamily>
+	<win:FontFamily x:Key="MzFontFamilyDisplay">Segoe UI Variable Display</win:FontFamily>
+	<win:FontFamily x:Key="MzMonoFontFamily">Cascadia Code, Cascadia Mono, Consolas</win:FontFamily>
+
+	<not_win:FontFamily x:Key="MzFontFamily">ms-appx:///Assets/Fonts/Inter-Regular.ttf#Inter</not_win:FontFamily>
+	<not_win:FontFamily x:Key="MzFontFamilyMedium">ms-appx:///Assets/Fonts/Inter-Medium.ttf#Inter Medium</not_win:FontFamily>
+	<not_win:FontFamily x:Key="MzFontFamilySemiBold">ms-appx:///Assets/Fonts/Inter-SemiBold.ttf#Inter SemiBold</not_win:FontFamily>
+	<not_win:FontFamily x:Key="MzFontFamilyDisplay">ms-appx:///Assets/Fonts/Inter-SemiBold.ttf#Inter SemiBold</not_win:FontFamily>
+	<not_win:FontFamily x:Key="MzMonoFontFamily">ms-appx:///Assets/Fonts/JetBrainsMono-Regular.ttf#JetBrains Mono</not_win:FontFamily>
 
 	<StaticResource x:Key="CodeFont" ResourceKey="MzMonoFontFamily" />
 
 	<!--  Every stock control style reads this key.  -->
 	<StaticResource x:Key="ContentControlThemeFontFamily" ResourceKey="MzFontFamily" />
 
+	<!--
+		The site's ramp (docs/design/fluent-redesign.md §3): Fluent's, scaled from app to reading
+		distance. Line heights sit on the 4px grid. Subtitle and up are fluid on the web; here they
+		carry the small value and a Wide twin that pages swap in at 768.
+	-->
+
+	<!--  Metadata, timestamps, badges.  -->
 	<Style x:Key="MzCaptionTextStyle" TargetType="TextBlock">
-		<Setter Property="FontFamily" Value="{StaticResource MzFontFamilyMedium}" />
+		<Setter Property="FontFamily" Value="{StaticResource MzFontFamily}" />
 		<Setter Property="FontSize" Value="13" />
-		<Setter Property="FontWeight" Value="Medium" />
-		<Setter Property="LineHeight" Value="17" />
-		<Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
-		<Setter Property="CharacterSpacing" Value="0" />
-		<Setter Property="Foreground" Value="{ThemeResource MzTextPrimaryBrush}" />
-		<Setter Property="TextWrapping" Value="Wrap" />
-	</Style>
-
-	<Style x:Key="MzBodyTextStyle" TargetType="TextBlock">
-		<Setter Property="FontFamily" Value="{StaticResource MzFontFamily}" />
-		<Setter Property="FontSize" Value="17" />
 		<Setter Property="FontWeight" Value="Normal" />
-		<Setter Property="LineHeight" Value="26" />
+		<Setter Property="LineHeight" Value="20" />
 		<Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
 		<Setter Property="CharacterSpacing" Value="0" />
 		<Setter Property="Foreground" Value="{ThemeResource MzTextPrimaryBrush}" />
 		<Setter Property="TextWrapping" Value="Wrap" />
 	</Style>
 
-	<Style x:Key="MzBodyLargeTextStyle" TargetType="TextBlock">
-		<Setter Property="FontFamily" Value="{StaticResource MzFontFamily}" />
-		<Setter Property="FontSize" Value="19" />
-		<Setter Property="FontWeight" Value="Normal" />
-		<Setter Property="LineHeight" Value="29" />
-		<Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
-		<Setter Property="CharacterSpacing" Value="0" />
-		<Setter Property="Foreground" Value="{ThemeResource MzTextPrimaryBrush}" />
-		<Setter Property="TextWrapping" Value="Wrap" />
+	<!--  Dense chrome: navigation, buttons, tags, form labels.  -->
+	<Style x:Key="MzBodySmallTextStyle" TargetType="TextBlock" BasedOn="{StaticResource MzCaptionTextStyle}">
+		<Setter Property="FontSize" Value="14" />
 	</Style>
 
-	<!--  Subtitle and above carry the compact value; the wide tier swaps in at 768.  -->
-	<Style x:Key="MzSubtitleTextStyle" TargetType="TextBlock">
+	<Style x:Key="MzBodyTextStyle" TargetType="TextBlock" BasedOn="{StaticResource MzCaptionTextStyle}">
+		<Setter Property="FontSize" Value="16" />
+		<Setter Property="LineHeight" Value="24" />
+	</Style>
+
+	<Style x:Key="MzBodyStrongTextStyle" TargetType="TextBlock" BasedOn="{StaticResource MzBodyTextStyle}">
 		<Setter Property="FontFamily" Value="{StaticResource MzFontFamilySemiBold}" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+	</Style>
+
+	<!--  Leads and the hero intro.  -->
+	<Style x:Key="MzBodyLargeTextStyle" TargetType="TextBlock" BasedOn="{StaticResource MzCaptionTextStyle}">
+		<Setter Property="FontSize" Value="18" />
+		<Setter Property="LineHeight" Value="28" />
+	</Style>
+
+	<Style x:Key="MzBodyLargeStrongTextStyle" TargetType="TextBlock" BasedOn="{StaticResource MzBodyLargeTextStyle}">
+		<Setter Property="FontFamily" Value="{StaticResource MzFontFamilySemiBold}" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+	</Style>
+
+	<!--  Card titles and section sub-heads.  -->
+	<Style x:Key="MzSubtitleTextStyle" TargetType="TextBlock">
+		<Setter Property="FontFamily" Value="{StaticResource MzFontFamilyDisplay}" />
 		<Setter Property="FontSize" Value="20" />
 		<Setter Property="FontWeight" Value="SemiBold" />
-		<Setter Property="LineHeight" Value="23" />
+		<Setter Property="LineHeight" Value="28" />
 		<Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
 		<Setter Property="CharacterSpacing" Value="0" />
 		<Setter Property="Foreground" Value="{ThemeResource MzTextPrimaryBrush}" />
@@ -57,66 +82,42 @@
 
 	<Style x:Key="MzSubtitleWideTextStyle" TargetType="TextBlock" BasedOn="{StaticResource MzSubtitleTextStyle}">
 		<Setter Property="FontSize" Value="22" />
-		<Setter Property="LineHeight" Value="25" />
 	</Style>
 
-	<!--  Card titles use the snug 1.3 leading and clamp to two lines so every grid cell measures alike.  -->
-	<Style x:Key="MzCardTitleTextStyle" TargetType="TextBlock" BasedOn="{StaticResource MzSubtitleTextStyle}">
-		<Setter Property="LineHeight" Value="26" />
-		<Setter Property="MaxLines" Value="2" />
-		<Setter Property="TextTrimming" Value="CharacterEllipsis" />
-	</Style>
-
-	<Style x:Key="MzCardTitleWideTextStyle" TargetType="TextBlock" BasedOn="{StaticResource MzSubtitleWideTextStyle}">
-		<Setter Property="LineHeight" Value="29" />
-	</Style>
-
-	<Style x:Key="MzTitleTextStyle" TargetType="TextBlock">
-		<Setter Property="FontFamily" Value="{StaticResource MzFontFamilySemiBold}" />
+	<!--  Section titles.  -->
+	<Style x:Key="MzTitleTextStyle" TargetType="TextBlock" BasedOn="{StaticResource MzSubtitleTextStyle}">
 		<Setter Property="FontSize" Value="24" />
-		<Setter Property="FontWeight" Value="SemiBold" />
-		<Setter Property="LineHeight" Value="28" />
-		<Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
-		<Setter Property="CharacterSpacing" Value="-22" />
-		<Setter Property="Foreground" Value="{ThemeResource MzTextPrimaryBrush}" />
-		<Setter Property="TextWrapping" Value="Wrap" />
+		<Setter Property="LineHeight" Value="32" />
+		<Setter Property="CharacterSpacing" Value="-10" />
 	</Style>
 
 	<Style x:Key="MzTitleWideTextStyle" TargetType="TextBlock" BasedOn="{StaticResource MzTitleTextStyle}">
-		<Setter Property="FontSize" Value="30" />
-		<Setter Property="LineHeight" Value="35" />
+		<Setter Property="FontSize" Value="28" />
+		<Setter Property="LineHeight" Value="36" />
 	</Style>
 
-	<Style x:Key="MzTitleLargeTextStyle" TargetType="TextBlock">
-		<Setter Property="FontFamily" Value="{StaticResource MzFontFamilySemiBold}" />
+	<!--  Page titles.  -->
+	<Style x:Key="MzTitleLargeTextStyle" TargetType="TextBlock" BasedOn="{StaticResource MzSubtitleTextStyle}">
 		<Setter Property="FontSize" Value="30" />
-		<Setter Property="FontWeight" Value="SemiBold" />
-		<Setter Property="LineHeight" Value="35" />
-		<Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
-		<Setter Property="CharacterSpacing" Value="-22" />
-		<Setter Property="Foreground" Value="{ThemeResource MzTextPrimaryBrush}" />
-		<Setter Property="TextWrapping" Value="Wrap" />
+		<Setter Property="LineHeight" Value="36" />
+		<Setter Property="CharacterSpacing" Value="-15" />
 	</Style>
 
 	<Style x:Key="MzTitleLargeWideTextStyle" TargetType="TextBlock" BasedOn="{StaticResource MzTitleLargeTextStyle}">
-		<Setter Property="FontSize" Value="44" />
-		<Setter Property="LineHeight" Value="51" />
+		<Setter Property="FontSize" Value="40" />
+		<Setter Property="LineHeight" Value="48" />
 	</Style>
 
-	<Style x:Key="MzDisplayTextStyle" TargetType="TextBlock">
-		<Setter Property="FontFamily" Value="{StaticResource MzFontFamilySemiBold}" />
+	<!--  The home hero only.  -->
+	<Style x:Key="MzDisplayTextStyle" TargetType="TextBlock" BasedOn="{StaticResource MzSubtitleTextStyle}">
 		<Setter Property="FontSize" Value="40" />
-		<Setter Property="FontWeight" Value="SemiBold" />
-		<Setter Property="LineHeight" Value="46" />
-		<Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
-		<Setter Property="CharacterSpacing" Value="-22" />
-		<Setter Property="Foreground" Value="{ThemeResource MzTextPrimaryBrush}" />
-		<Setter Property="TextWrapping" Value="Wrap" />
+		<Setter Property="LineHeight" Value="44" />
+		<Setter Property="CharacterSpacing" Value="-15" />
 	</Style>
 
 	<Style x:Key="MzDisplayWideTextStyle" TargetType="TextBlock" BasedOn="{StaticResource MzDisplayTextStyle}">
-		<Setter Property="FontSize" Value="72" />
-		<Setter Property="LineHeight" Value="83" />
+		<Setter Property="FontSize" Value="68" />
+		<Setter Property="LineHeight" Value="76" />
 	</Style>
 
 </ResourceDictionary>

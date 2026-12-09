@@ -58,16 +58,12 @@
 								Grid.Column="1"
 								VerticalAlignment="Center"
 								Spacing="2">
+								<TextBlock Style="{StaticResource MzBodyTextStyle}" Text="{TemplateBinding Header}" />
 								<TextBlock
-									FontSize="15"
-									Foreground="{ThemeResource MzTextPrimaryBrush}"
-									Text="{TemplateBinding Header}"
-									TextWrapping="Wrap" />
-								<TextBlock
-									FontSize="13"
+									x:Name="DescriptionText"
 									Foreground="{ThemeResource MzTextSecondaryBrush}"
-									Text="{TemplateBinding Description}"
-									TextWrapping="Wrap" />
+									Style="{StaticResource MzCaptionTextStyle}"
+									Text="{TemplateBinding Description}" />
 							</StackPanel>
 							<ContentPresenter
 								x:Name="ContentPresenter"

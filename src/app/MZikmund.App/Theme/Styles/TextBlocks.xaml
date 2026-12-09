@@ -1,8 +1,30 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
+	<!--  Card type steps up with the card's width: BodyLarge strong, Subtitle from 704, Title on the lead.  -->
+	<Style x:Key="MzCardTitleTextStyle" TargetType="TextBlock" BasedOn="{StaticResource MzBodyLargeStrongTextStyle}">
+		<Setter Property="MaxLines" Value="2" />
+		<Setter Property="TextTrimming" Value="CharacterEllipsis" />
+	</Style>
+
+	<Style x:Key="MzCardTitleWideTextStyle" TargetType="TextBlock" BasedOn="{StaticResource MzSubtitleTextStyle}">
+		<Setter Property="MaxLines" Value="2" />
+		<Setter Property="TextTrimming" Value="CharacterEllipsis" />
+	</Style>
+
+	<Style x:Key="MzCardLeadTitleTextStyle" TargetType="TextBlock" BasedOn="{StaticResource MzTitleWideTextStyle}">
+		<Setter Property="MaxLines" Value="3" />
+		<Setter Property="TextTrimming" Value="CharacterEllipsis" />
+	</Style>
+
 	<Style x:Key="MzCardExcerptTextStyle" TargetType="TextBlock" BasedOn="{StaticResource MzBodyTextStyle}">
 		<Setter Property="Foreground" Value="{ThemeResource MzTextSecondaryBrush}" />
-		<Setter Property="MaxLines" Value="3" />
+		<Setter Property="MaxLines" Value="2" />
+		<Setter Property="TextTrimming" Value="CharacterEllipsis" />
+	</Style>
+
+	<Style x:Key="MzCardLeadExcerptTextStyle" TargetType="TextBlock" BasedOn="{StaticResource MzBodyLargeTextStyle}">
+		<Setter Property="Foreground" Value="{ThemeResource MzTextSecondaryBrush}" />
+		<Setter Property="MaxLines" Value="4" />
 		<Setter Property="TextTrimming" Value="CharacterEllipsis" />
 	</Style>
 
@@ -12,17 +34,20 @@
 		<Setter Property="TextTrimming" Value="CharacterEllipsis" />
 	</Style>
 
-	<!--  The web's .lead: BodyLarge with the relaxed 1.7 leading.  -->
+	<!--  The web's lead: BodyLarge in secondary, capped at the narrow measure.  -->
 	<Style x:Key="MzLeadTextStyle" TargetType="TextBlock" BasedOn="{StaticResource MzBodyLargeTextStyle}">
-		<Setter Property="LineHeight" Value="32" />
 		<Setter Property="Foreground" Value="{ThemeResource MzTextSecondaryBrush}" />
-		<Setter Property="MaxWidth" Value="680" />
+		<Setter Property="MaxWidth" Value="{StaticResource MzMeasureNarrowWidth}" />
 		<Setter Property="HorizontalAlignment" Value="Left" />
 	</Style>
 
 	<Style x:Key="MzSectionHeadingTextStyle" TargetType="TextBlock" BasedOn="{StaticResource MzSubtitleTextStyle}">
-		<Setter Property="CharacterSpacing" Value="0" />
 		<Setter Property="Margin" Value="0,0,0,12" />
+	</Style>
+
+	<!--  Under a section title on the home page.  -->
+	<Style x:Key="MzSectionSubtitleTextStyle" TargetType="TextBlock" BasedOn="{StaticResource MzBodyTextStyle}">
+		<Setter Property="Foreground" Value="{ThemeResource MzTextSecondaryBrush}" />
 	</Style>
 
 </ResourceDictionary>

@@ -8,7 +8,7 @@
     xmlns:local="using:MZikmund.Views.Admin"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:xaml="using:MZikmund.Extensions.Xaml"
-    Background="{ThemeResource MzBgBaseBrush}"
+    Background="Transparent"
     mc:Ignorable="d">
 
     <ScrollViewer>
@@ -22,7 +22,7 @@
                     <StackPanel Spacing="4">
                         <TextBlock
                             x:Name="PageTitle"
-                            Style="{StaticResource MzTitleTextStyle}"
+                            Style="{StaticResource MzTitleLargeTextStyle}"
                             Text="{x:Bind ViewModel.Title}" />
                         <TextBlock Style="{StaticResource MzMetaTextStyle}" Text="{x:Bind ViewModel.CountText, Mode=OneWay}" />
                     </StackPanel>
@@ -102,7 +102,7 @@
                         <AdaptiveTrigger MinWindowWidth="768" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <Setter Target="PageTitle.Style" Value="{StaticResource MzTitleWideTextStyle}" />
+                        <Setter Target="PageTitle.Style" Value="{StaticResource MzTitleLargeWideTextStyle}" />
                         <Setter Target="PageRoot.Padding" Value="{StaticResource MzPagePaddingWide}" />
                     </VisualState.Setters>
                 </VisualState>

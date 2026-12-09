@@ -6,7 +6,7 @@
     xmlns:local="using:MZikmund.Views.Admin"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:xaml="using:MZikmund.Extensions.Xaml"
-    Background="{ThemeResource MzBgBaseBrush}"
+    Background="Transparent"
     mc:Ignorable="d">
 
     <Grid>

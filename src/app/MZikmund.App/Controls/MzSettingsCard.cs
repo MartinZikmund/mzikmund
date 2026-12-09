@@ -12,7 +12,7 @@ public partial class MzSettingsCard : ContentControl
 		DependencyProperty.Register(nameof(Header), typeof(string), typeof(MzSettingsCard), new PropertyMetadata(""));
 
 	public static readonly DependencyProperty DescriptionProperty =
-		DependencyProperty.Register(nameof(Description), typeof(string), typeof(MzSettingsCard), new PropertyMetadata(""));
+		DependencyProperty.Register(nameof(Description), typeof(string), typeof(MzSettingsCard), new PropertyMetadata("", (d, _) => ((MzSettingsCard)d).UpdateDescription()));
 
 	public static readonly DependencyProperty GlyphProperty =
 		DependencyProperty.Register(nameof(Glyph), typeof(string), typeof(MzSettingsCard), new PropertyMetadata(""));
@@ -27,6 +27,16 @@ public partial class MzSettingsCard : ContentControl
 	{
 		base.OnApplyTemplate();
 		UpdateLayoutState();
+		UpdateDescription();
+	}
+
+	// An empty description would still hold a line and push the header off centre.
+	private void UpdateDescription()
+	{
+		if (GetTemplateChild("DescriptionText") is TextBlock description)
+		{
+			description.Visibility = string.IsNullOrEmpty(Description) ? Visibility.Collapsed : Visibility.Visible;
+		}
 	}
 
 	private void UpdateLayoutState()
