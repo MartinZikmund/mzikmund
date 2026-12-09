@@ -2,168 +2,394 @@
     x:Class="MZikmund.Views.HomeView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:MZikmund.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:extensions="using:MZikmund.Extensions.Xaml"
     xmlns:local="using:MZikmund.Views"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:theme="using:MZikmund.Theme"
     xmlns:vmitems="using:MZikmund.ViewModels.Items"
-    Background="{ThemeResource MzBgBaseBrush}"
+    Background="Transparent"
     NavigationCacheMode="Enabled"
     mc:Ignorable="d">
 
+    <local:HomeViewBase.Resources>
+        <!--  One column stacks cards of any height; from two columns up the grid needs them uniform.  -->
+        <StackLayout x:Key="PostsStackLayout" Spacing="16" />
+        <UniformGridLayout
+            x:Key="PostsGridLayout"
+            ItemsStretch="Fill"
+            MinColumnSpacing="16"
+            MinItemWidth="480"
+            MinRowSpacing="16" />
+        <StackLayout x:Key="VideosStackLayout" Spacing="16" />
+        <UniformGridLayout
+            x:Key="VideosGridLayout"
+            ItemsStretch="Fill"
+            MinColumnSpacing="16"
+            MinItemWidth="480"
+            MinRowSpacing="16" />
+    </local:HomeViewBase.Resources>
+
     <ScrollViewer>
-        <StackPanel>
-            <!--  Hero on the page ground, with the accent glow kept off to the top right, away from the text.  -->
-            <Grid x:Name="Hero" Padding="{StaticResource MzPagePaddingCompact}" Background="{ThemeResource MzHeroGlowBrush}">
-                <StackPanel
-                    Padding="0,48,0,48"
-                    Spacing="16"
-                    Style="{StaticResource MzPageContainerStackStyle}">
-                    <TextBlock
-                        Foreground="{ThemeResource MzAccentTextBrush}"
-                        Style="{StaticResource MzCaptionTextStyle}"
-                        Text="{extensions:Localize Key=HeroEyebrow}" />
-                    <TextBlock
-                        x:Name="HeroTitle"
-                        Style="{StaticResource MzDisplayTextStyle}"
-                        Text="Martin Zikmund" />
-                    <Border
-                        Width="64"
-                        Height="3"
-                        HorizontalAlignment="Left"
-                        Background="{ThemeResource MzAccentFillBrush}"
-                        CornerRadius="2" />
-                    <TextBlock Style="{StaticResource MzLeadTextStyle}" Text="{extensions:Localize Key=HeroLead}" />
-                    <StackPanel
-                        Margin="0,8,0,0"
-                        Orientation="Horizontal"
-                        Spacing="12">
-                        <Button
-                            AutomationProperties.AutomationId="HomeReadBlog"
-                            Command="{x:Bind ViewModel.BrowseBlogCommand}"
-                            Content="{extensions:Localize Key=ReadTheBlog}"
-                            Style="{StaticResource MzAccentButtonLargeStyle}" />
-                        <Button
-                            AutomationProperties.AutomationId="HomeGitHub"
-                            Command="{x:Bind ViewModel.OpenGitHubCommand}"
-                            Style="{StaticResource MzStandardButtonLargeStyle}">
+        <Grid x:Name="PageRoot" Padding="16,0,16,32">
+            <StackPanel
+                x:Name="Sections"
+                Spacing="48"
+                Style="{StaticResource MzPageContainerStackStyle}">
+
+                <!--  Hero: the intro, and beside it (below it when narrow) the ways onward.  -->
+                <Grid
+                    x:Name="Hero"
+                    Padding="0,24,0,0"
+                    ColumnSpacing="64"
+                    RowSpacing="48">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition x:Name="HeroIntroColumn" Width="*" />
+                        <ColumnDefinition x:Name="HeroPathsColumn" Width="0" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock
+                            Margin="0,0,0,4"
+                            theme:MzMotion.Entrance="0"
+                            Foreground="{ThemeResource MzTextSecondaryBrush}"
+                            Style="{StaticResource MzBodyLargeTextStyle}"
+                            Text="{extensions:Localize Key=HeroGreeting}" />
+                        <TextBlock
+                            x:Name="HeroTitle"
+                            Margin="0,0,0,24"
+                            theme:MzMotion.Entrance="1"
+                            AutomationProperties.HeadingLevel="Level1"
+                            Style="{StaticResource MzDisplayTextStyle}"
+                            Text="Martin Zikmund" />
+                        <TextBlock
+                            theme:MzMotion.Entrance="2"
+                            Style="{StaticResource MzLeadTextStyle}"
+                            Text="{extensions:Localize Key=HeroLead}" />
+                        <controls:MzWrapPanel
+                            Margin="0,24,0,32"
+                            theme:MzMotion.Entrance="3"
+                            Spacing="16">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <PathIcon VerticalAlignment="Center" Data="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8" />
-                                <TextBlock Text="GitHub" />
+                                <Border Style="{StaticResource MzFactMarkerStyle}" />
+                                <TextBlock Style="{StaticResource MzBodySmallTextStyle}" Text="Microsoft MVP" />
                             </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Border Style="{StaticResource MzFactMarkerStyle}" />
+                                <TextBlock Style="{StaticResource MzBodySmallTextStyle}" Text="{extensions:Localize Key=HeroFactMaintainer}" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Border Style="{StaticResource MzFactMarkerStyle}" />
+                                <TextBlock Style="{StaticResource MzBodySmallTextStyle}" Text="{extensions:Localize Key=HeroFactSpeaker}" />
+                            </StackPanel>
+                        </controls:MzWrapPanel>
+                        <controls:MzWrapPanel theme:MzMotion.Entrance="4" Spacing="12">
+                            <Button
+                                AutomationProperties.AutomationId="HomeReadBlog"
+                                Command="{x:Bind ViewModel.BrowseBlogCommand}"
+                                Content="{extensions:Localize Key=ReadTheBlog}"
+                                Style="{StaticResource MzAccentButtonLargeStyle}" />
+                            <Button
+                                AutomationProperties.AutomationId="HomeGetInTouch"
+                                Command="{x:Bind ViewModel.BrowseContactCommand}"
+                                Content="{extensions:Localize Key=GetInTouch}"
+                                Style="{StaticResource MzStandardButtonLargeStyle}" />
+                        </controls:MzWrapPanel>
+                    </StackPanel>
+
+                    <StackPanel
+                        x:Name="HeroPaths"
+                        Grid.Row="1"
+                        VerticalAlignment="Center"
+                        Spacing="4">
+                        <Button
+                            theme:MzMotion.Entrance="3"
+                            AutomationProperties.AutomationId="HomePathApps"
+                            AutomationProperties.Name="{extensions:Localize Key=Apps}"
+                            Command="{x:Bind ViewModel.OpenLinkCommand}"
+                            CommandParameter="https://mzikmund.dev/apps"
+                            Style="{StaticResource MzPathCardButtonStyle}">
+                            <Grid ColumnSpacing="16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource MzIconTileStyle}">
+                                    <FontIcon
+                                        FontFamily="{StaticResource MzIconFontFamily}"
+                                        FontSize="20"
+                                        Foreground="{ThemeResource MzAccentTextBrush}"
+                                        Glyph="{StaticResource MzGlyphApps}" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource MzBodyStrongTextStyle}" Text="{extensions:Localize Key=Apps}" />
+                                    <TextBlock
+                                        Foreground="{ThemeResource MzTextSecondaryBrush}"
+                                        Style="{StaticResource MzBodySmallTextStyle}"
+                                        Text="{extensions:Localize Key=PathAppsText}" />
+                                </StackPanel>
+                                <FontIcon
+                                    Grid.Column="2"
+                                    FontFamily="{StaticResource MzIconFontFamily}"
+                                    FontSize="16"
+                                    Foreground="{ThemeResource MzTextTertiaryBrush}"
+                                    Glyph="{StaticResource MzGlyphOpen}" />
+                            </Grid>
+                        </Button>
+                        <Button
+                            theme:MzMotion.Entrance="4"
+                            AutomationProperties.AutomationId="HomePathYouTube"
+                            AutomationProperties.Name="YouTube"
+                            Command="{x:Bind ViewModel.OpenLinkCommand}"
+                            CommandParameter="https://www.youtube.com/@mzikmund"
+                            Style="{StaticResource MzPathCardButtonStyle}">
+                            <Grid ColumnSpacing="16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource MzIconTileStyle}">
+                                    <Viewbox Width="20" Height="20">
+                                        <PathIcon Data="M8.051 1.999h.089c.822.003 4.987.033 6.11.335a2.01 2.01 0 0 1 1.415 1.42c.101.38.172.883.22 1.402l.01.104.022.26.008.104c.065.914.073 1.77.074 1.957v.075c-.001.194-.01 1.108-.082 2.06l-.008.105-.009.104c-.05.572-.124 1.14-.235 1.558a2.01 2.01 0 0 1-1.415 1.42c-1.16.312-5.569.334-6.18.335h-.142c-.309 0-1.587-.006-2.927-.052l-.17-.006-.087-.004-.171-.007-.171-.007c-1.11-.049-2.167-.128-2.654-.26a2.01 2.01 0 0 1-1.415-1.419c-.111-.417-.185-.986-.235-1.558L.09 9.82l-.008-.104A31 31 0 0 1 0 7.68v-.123c.002-.215.01-.958.064-1.778l.007-.103.003-.052.008-.104.022-.26.01-.104c.048-.519.119-1.023.22-1.402a2.01 2.01 0 0 1 1.415-1.42c.487-.13 1.544-.21 2.654-.26l.17-.007.172-.006.086-.003.171-.007A100 100 0 0 1 7.858 2zM6.4 5.209v4.818l4.157-2.408z" Foreground="{ThemeResource MzAccentTextBrush}" />
+                                    </Viewbox>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource MzBodyStrongTextStyle}" Text="YouTube" />
+                                    <TextBlock
+                                        Foreground="{ThemeResource MzTextSecondaryBrush}"
+                                        Style="{StaticResource MzBodySmallTextStyle}"
+                                        Text="{extensions:Localize Key=PathYouTubeText}" />
+                                </StackPanel>
+                                <FontIcon
+                                    Grid.Column="2"
+                                    FontFamily="{StaticResource MzIconFontFamily}"
+                                    FontSize="16"
+                                    Foreground="{ThemeResource MzTextTertiaryBrush}"
+                                    Glyph="{StaticResource MzGlyphOpen}" />
+                            </Grid>
+                        </Button>
+                        <Button
+                            theme:MzMotion.Entrance="5"
+                            AutomationProperties.AutomationId="HomePathGitHub"
+                            AutomationProperties.Name="GitHub"
+                            Command="{x:Bind ViewModel.OpenLinkCommand}"
+                            CommandParameter="https://github.com/MartinZikmund"
+                            Style="{StaticResource MzPathCardButtonStyle}">
+                            <Grid ColumnSpacing="16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource MzIconTileStyle}">
+                                    <Viewbox Width="20" Height="20">
+                                        <PathIcon Data="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8" Foreground="{ThemeResource MzAccentTextBrush}" />
+                                    </Viewbox>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource MzBodyStrongTextStyle}" Text="GitHub" />
+                                    <TextBlock
+                                        Foreground="{ThemeResource MzTextSecondaryBrush}"
+                                        Style="{StaticResource MzBodySmallTextStyle}"
+                                        Text="{extensions:Localize Key=PathGitHubText}" />
+                                </StackPanel>
+                                <FontIcon
+                                    Grid.Column="2"
+                                    FontFamily="{StaticResource MzIconFontFamily}"
+                                    FontSize="16"
+                                    Foreground="{ThemeResource MzTextTertiaryBrush}"
+                                    Glyph="{StaticResource MzGlyphOpen}" />
+                            </Grid>
+                        </Button>
+                        <Button
+                            theme:MzMotion.Entrance="6"
+                            AutomationProperties.AutomationId="HomePathRss"
+                            AutomationProperties.Name="{extensions:Localize Key=RssFeed}"
+                            Command="{x:Bind ViewModel.OpenLinkCommand}"
+                            CommandParameter="https://mzikmund.dev/rss"
+                            Style="{StaticResource MzPathCardButtonStyle}">
+                            <Grid ColumnSpacing="16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource MzIconTileStyle}">
+                                    <FontIcon
+                                        FontFamily="{StaticResource MzIconFontFamily}"
+                                        FontSize="20"
+                                        Foreground="{ThemeResource MzAccentTextBrush}"
+                                        Glyph="{StaticResource MzGlyphRss}" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource MzBodyStrongTextStyle}" Text="{extensions:Localize Key=RssFeed}" />
+                                    <TextBlock
+                                        Foreground="{ThemeResource MzTextSecondaryBrush}"
+                                        Style="{StaticResource MzBodySmallTextStyle}"
+                                        Text="{extensions:Localize Key=PathRssText}" />
+                                </StackPanel>
+                                <FontIcon
+                                    Grid.Column="2"
+                                    FontFamily="{StaticResource MzIconFontFamily}"
+                                    FontSize="16"
+                                    Foreground="{ThemeResource MzTextTertiaryBrush}"
+                                    Glyph="{StaticResource MzGlyphOpen}" />
+                            </Grid>
                         </Button>
                     </StackPanel>
-                    <TextBlock
-                        Margin="0,8,0,0"
-                        Style="{StaticResource MzMetaTextStyle}"
-                        Text=".NET  ·  Uno Platform  ·  WinUI  ·  C#" />
-                </StackPanel>
-            </Grid>
+                </Grid>
 
-            <Grid x:Name="Sections" Padding="{StaticResource MzPagePaddingCompact}">
-                <StackPanel
-                    Padding="0,0,0,48"
-                    Spacing="48"
-                    Style="{StaticResource MzPageContainerStackStyle}">
-                    <StackPanel Spacing="24">
-                        <Grid ColumnSpacing="16">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Spacing="4">
-                                <TextBlock Style="{StaticResource MzSectionHeadingTextStyle}" Text="{extensions:Localize Key=LatestPosts}" />
-                                <TextBlock
-                                    Foreground="{ThemeResource MzTextSecondaryBrush}"
-                                    Style="{StaticResource MzBodyTextStyle}"
-                                    Text="{extensions:Localize Key=LatestPostsSubtitle}" />
-                            </StackPanel>
-                            <Button
-                                Grid.Column="1"
-                                VerticalAlignment="Bottom"
-                                Command="{x:Bind ViewModel.BrowseBlogCommand}"
-                                Content="{extensions:Localize Key=ViewAllPosts}"
-                                Style="{StaticResource MzStandardButtonStyle}" />
-                        </Grid>
+                <!--  Latest posts: the newest leads, the next two share the row below.  -->
+                <StackPanel Spacing="24">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="4">
+                            <TextBlock
+                                x:Name="PostsTitle"
+                                AutomationProperties.HeadingLevel="Level2"
+                                Style="{StaticResource MzTitleTextStyle}"
+                                Text="{extensions:Localize Key=LatestPosts}" />
+                            <TextBlock Style="{StaticResource MzSectionSubtitleTextStyle}" Text="{extensions:Localize Key=LatestPostsSubtitle}" />
+                        </StackPanel>
+                        <Button
+                            Grid.Column="1"
+                            VerticalAlignment="Bottom"
+                            AutomationProperties.AutomationId="HomeViewAllPosts"
+                            Command="{x:Bind ViewModel.BrowseBlogCommand}"
+                            Content="{extensions:Localize Key=ViewAllPosts}"
+                            Style="{StaticResource MzStandardButtonStyle}" />
+                    </Grid>
 
-                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.LatestPosts}">
-                            <ItemsRepeater.Layout>
-                                <UniformGridLayout
-                                    ItemsStretch="Fill"
-                                    MinColumnSpacing="24"
-                                    MinItemWidth="320"
-                                    MinRowSpacing="24" />
-                            </ItemsRepeater.Layout>
+                    <StackPanel Spacing="16" Visibility="{x:Bind ViewModel.HasPosts, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <controls:MzContentCard
+                            AutomationProperties.AutomationId="HomeLeadPost"
+                            AutomationProperties.Name="{Binding CardTitle}"
+                            Click="PostCard_Click"
+                            DataContext="{x:Bind ViewModel.LeadPost, Mode=OneWay}"
+                            IsLead="True" />
+                        <ItemsRepeater
+                            x:Name="MorePostsRepeater"
+                            ItemsSource="{x:Bind ViewModel.MorePosts}"
+                            Layout="{StaticResource PostsStackLayout}">
                             <ItemsRepeater.ItemTemplate>
                                 <DataTemplate x:DataType="vmitems:PostListItemViewModel">
-                                    <Button
-                                        AutomationProperties.Name="{Binding CardTitle}"
-                                        Click="PostCard_Click"
-                                        Style="{StaticResource MzContentCardStyle}"
-                                        Tag="{extensions:Localize Key=ReadMore}" />
+                                    <controls:MzContentCard AutomationProperties.Name="{Binding CardTitle}" Click="PostCard_Click" />
                                 </DataTemplate>
                             </ItemsRepeater.ItemTemplate>
                         </ItemsRepeater>
-
-                        <ProgressRing
-                            HorizontalAlignment="Center"
-                            IsActive="{x:Bind ViewModel.IsLoadingPosts, Mode=OneWay}"
-                            Visibility="{x:Bind ViewModel.IsLoadingPosts, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-
-                        <StackPanel Style="{StaticResource MzEmptyStatePanelStyle}" Visibility="{x:Bind ViewModel.HasPostsError, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                            <FontIcon Glyph="{StaticResource MzGlyphWarningLarge}" Style="{StaticResource MzEmptyStateIconStyle}" />
-                            <TextBlock Style="{StaticResource MzEmptyStateTitleTextStyle}" Text="{extensions:Localize Key=CouldNotLoadData}" />
-                            <Button
-                                HorizontalAlignment="Center"
-                                Command="{x:Bind ViewModel.LoadPostsCommand}"
-                                Content="{extensions:Localize Key=Retry}"
-                                Style="{StaticResource MzStandardButtonStyle}" />
-                        </StackPanel>
                     </StackPanel>
 
-                    <StackPanel Spacing="24" Visibility="{x:Bind ViewModel.HasVideos, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                        <Grid ColumnSpacing="16">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Spacing="4">
-                                <TextBlock Style="{StaticResource MzSectionHeadingTextStyle}" Text="{extensions:Localize Key=LatestVideos}" />
-                                <TextBlock
-                                    Foreground="{ThemeResource MzTextSecondaryBrush}"
-                                    Style="{StaticResource MzBodyTextStyle}"
-                                    Text="{extensions:Localize Key=LatestVideosSubtitle}" />
-                            </StackPanel>
-                            <Button
-                                Grid.Column="1"
-                                VerticalAlignment="Bottom"
-                                Command="{x:Bind ViewModel.BrowseVideosCommand}"
-                                Content="{extensions:Localize Key=ViewAllVideos}"
-                                Style="{StaticResource MzStandardButtonStyle}" />
-                        </Grid>
+                    <ProgressRing
+                        HorizontalAlignment="Center"
+                        IsActive="{x:Bind ViewModel.IsLoadingPosts, Mode=OneWay}"
+                        Visibility="{x:Bind ViewModel.IsLoadingPosts, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
-                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.LatestVideos}">
-                            <ItemsRepeater.Layout>
-                                <UniformGridLayout
-                                    ItemsStretch="Fill"
-                                    MinColumnSpacing="24"
-                                    MinItemWidth="320"
-                                    MinRowSpacing="24" />
-                            </ItemsRepeater.Layout>
+                    <StackPanel Style="{StaticResource MzEmptyStatePanelStyle}" Visibility="{x:Bind ViewModel.HasPostsError, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <FontIcon Glyph="{StaticResource MzGlyphWarningLarge}" Style="{StaticResource MzEmptyStateIconStyle}" />
+                        <TextBlock Style="{StaticResource MzEmptyStateTitleTextStyle}" Text="{extensions:Localize Key=CouldNotLoadData}" />
+                        <Button
+                            HorizontalAlignment="Center"
+                            Command="{x:Bind ViewModel.LoadPostsCommand}"
+                            Content="{extensions:Localize Key=Retry}"
+                            Style="{StaticResource MzStandardButtonStyle}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Spacing="24" Visibility="{x:Bind ViewModel.HasVideos, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="4">
+                            <TextBlock
+                                x:Name="VideosTitle"
+                                AutomationProperties.HeadingLevel="Level2"
+                                Style="{StaticResource MzTitleTextStyle}"
+                                Text="{extensions:Localize Key=LatestVideos}" />
+                            <TextBlock Style="{StaticResource MzSectionSubtitleTextStyle}" Text="{extensions:Localize Key=LatestVideosSubtitle}" />
+                        </StackPanel>
+                        <Button
+                            Grid.Column="1"
+                            VerticalAlignment="Bottom"
+                            AutomationProperties.AutomationId="HomeViewAllVideos"
+                            Command="{x:Bind ViewModel.BrowseVideosCommand}"
+                            Content="{extensions:Localize Key=ViewAllVideos}"
+                            Style="{StaticResource MzStandardButtonStyle}" />
+                    </Grid>
+
+                    <StackPanel Spacing="16">
+                        <controls:MzContentCard
+                            AutomationProperties.AutomationId="HomeLeadVideo"
+                            AutomationProperties.Name="{Binding CardTitle}"
+                            Click="VideoCard_Click"
+                            DataContext="{x:Bind ViewModel.LeadVideo, Mode=OneWay}"
+                            IsLead="True" />
+                        <ItemsRepeater
+                            x:Name="MoreVideosRepeater"
+                            ItemsSource="{x:Bind ViewModel.MoreVideos}"
+                            Layout="{StaticResource VideosStackLayout}">
                             <ItemsRepeater.ItemTemplate>
                                 <DataTemplate x:DataType="vmitems:VideoCardViewModel">
-                                    <Button
-                                        AutomationProperties.Name="{Binding CardTitle}"
-                                        Click="VideoCard_Click"
-                                        Style="{StaticResource MzContentCardStyle}"
-                                        Tag="{extensions:Localize Key=WatchOnYouTube}" />
+                                    <controls:MzContentCard AutomationProperties.Name="{Binding CardTitle}" Click="VideoCard_Click" />
                                 </DataTemplate>
                             </ItemsRepeater.ItemTemplate>
                         </ItemsRepeater>
                     </StackPanel>
                 </StackPanel>
-            </Grid>
-        </StackPanel>
+
+                <!--  The closing call to action, on a layer rather than a card: it is not a link.  -->
+                <Border
+                    x:Name="HomeCta"
+                    Padding="{StaticResource MzCardPadding}"
+                    Background="{ThemeResource MzLayerBrush}"
+                    BorderBrush="{ThemeResource MzStrokeCardBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource MzCardCornerRadius}">
+                    <Grid ColumnSpacing="24" RowSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <StackPanel x:Name="HomeCtaCopy" Grid.ColumnSpan="2" Spacing="4">
+                            <TextBlock
+                                AutomationProperties.HeadingLevel="Level2"
+                                Style="{StaticResource MzSubtitleTextStyle}"
+                                Text="{extensions:Localize Key=HomeCtaTitle}" />
+                            <TextBlock
+                                MaxWidth="{StaticResource MzMeasureNarrowWidth}"
+                                HorizontalAlignment="Left"
+                                Style="{StaticResource MzSectionSubtitleTextStyle}"
+                                Text="{extensions:Localize Key=HomeCtaText}" />
+                        </StackPanel>
+                        <Button
+                            x:Name="HomeCtaButton"
+                            Grid.Row="1"
+                            Grid.ColumnSpan="2"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Center"
+                            AutomationProperties.AutomationId="HomeCtaGetInTouch"
+                            Command="{x:Bind ViewModel.BrowseContactCommand}"
+                            Content="{extensions:Localize Key=GetInTouch}"
+                            Style="{StaticResource MzAccentButtonStyle}" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Grid>
 
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup x:Name="MzTypeScale">
@@ -173,11 +399,46 @@
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
                         <Setter Target="HeroTitle.Style" Value="{StaticResource MzDisplayWideTextStyle}" />
-                        <Setter Target="Hero.Padding" Value="{StaticResource MzPagePaddingWide}" />
-                        <Setter Target="Sections.Padding" Value="{StaticResource MzPagePaddingWide}" />
+                        <Setter Target="PostsTitle.Style" Value="{StaticResource MzTitleWideTextStyle}" />
+                        <Setter Target="VideosTitle.Style" Value="{StaticResource MzTitleWideTextStyle}" />
+                        <Setter Target="PageRoot.Padding" Value="48,0,48,48" />
+                        <Setter Target="Sections.Spacing" Value="64" />
+                        <Setter Target="Hero.Padding" Value="0,72,0,0" />
+                        <Setter Target="HomeCta.Padding" Value="32" />
+                        <Setter Target="HomeCtaCopy.(Grid.ColumnSpan)" Value="1" />
+                        <Setter Target="HomeCtaButton.(Grid.Row)" Value="0" />
+                        <Setter Target="HomeCtaButton.(Grid.Column)" Value="1" />
+                        <Setter Target="HomeCtaButton.(Grid.ColumnSpan)" Value="1" />
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="MzTypeScaleCompact" />
+            </VisualStateGroup>
+            <VisualStateGroup x:Name="HeroLayout">
+                <VisualState x:Name="HeroSideBySide">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="1024" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="HeroIntroColumn.Width" Value="7*" />
+                        <Setter Target="HeroPathsColumn.Width" Value="5*" />
+                        <Setter Target="HeroPaths.(Grid.Row)" Value="0" />
+                        <Setter Target="HeroPaths.(Grid.Column)" Value="1" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="HeroStacked" />
+            </VisualStateGroup>
+            <!--  Two 480px cards and their gap fit the container from a 1072px window.  -->
+            <VisualStateGroup x:Name="CardColumns">
+                <VisualState x:Name="CardGrid">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="1072" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="MorePostsRepeater.Layout" Value="{StaticResource PostsGridLayout}" />
+                        <Setter Target="MoreVideosRepeater.Layout" Value="{StaticResource VideosGridLayout}" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="CardStack" />
             </VisualStateGroup>
         </VisualStateManager.VisualStateGroups>
     </ScrollViewer>

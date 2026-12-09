@@ -1,9 +1,15 @@
 <ResourceDictionary
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:controls="using:MZikmund.Controls"
 	xmlns:theme="using:MZikmund.Theme">
 
-	<Style x:Key="MzContentCardStyle" TargetType="Button">
+	<!--
+		The site's .card.card-row (and .card-lead). Controls/MzContentCard.cs picks the CardLayout
+		state from the card's own width and sizes the media pane; the data comes from an ICardItem
+		in DataContext.
+	-->
+	<Style TargetType="controls:MzContentCard">
 		<Setter Property="Background" Value="{ThemeResource MzCardBrush}" />
 		<Setter Property="BorderBrush" Value="{ThemeResource MzStrokeCardBrush}" />
 		<Setter Property="BorderThickness" Value="1" />
@@ -17,7 +23,7 @@
 		<Setter Property="UseSystemFocusVisuals" Value="False" />
 		<Setter Property="Template">
 			<Setter.Value>
-				<ControlTemplate TargetType="Button">
+				<ControlTemplate TargetType="controls:MzContentCard">
 					<Grid x:Name="CardRoot">
 						<Grid.RenderTransform>
 							<CompositeTransform x:Name="CardTransform" />
@@ -28,145 +34,148 @@
 							BorderBrush="{TemplateBinding BorderBrush}"
 							BorderThickness="{TemplateBinding BorderThickness}"
 							CornerRadius="{TemplateBinding CornerRadius}"
-							theme:MzElevation.Level="Card">
+							theme:MzElevation.Level="Layer">
 							<Grid>
+								<Grid.ColumnDefinitions>
+									<ColumnDefinition x:Name="MediaColumn" Width="*" />
+									<ColumnDefinition x:Name="BodyColumn" Width="0" />
+								</Grid.ColumnDefinitions>
 								<Grid.RowDefinitions>
 									<RowDefinition Height="Auto" />
 									<RowDefinition Height="*" />
-									<RowDefinition Height="Auto" />
 								</Grid.RowDefinitions>
 
-								<!--  Media: 16:9 at the 320px minimum card width.  -->
-								<Border
-									Grid.Row="0"
-									Height="180"
-									Background="{ThemeResource MzBgSecondaryBrush}"
-									CornerRadius="{StaticResource MzCardTopCornerRadius}">
-									<Grid>
-										<Border Background="{ThemeResource MzCardMediaEmptyBrush}" Visibility="{Binding HasCardImage, Converter={StaticResource InverseBoolToVisibilityConverter}}">
-											<FontIcon
-												FontFamily="{StaticResource MzIconFontFamily}"
-												FontSize="32"
-												Foreground="{ThemeResource MzTextTertiaryBrush}"
-												Glyph="{StaticResource MzGlyphImageOffLarge}" />
-										</Border>
+								<!--  Flush to the card edges; the card's own corner radius rounds it.  -->
+								<controls:MzFillPanel x:Name="MediaHost" Background="{ThemeResource MzBgSecondaryBrush}">
+									<Border Background="{ThemeResource MzCardMediaEmptyBrush}" Visibility="{Binding HasCardImage, Converter={StaticResource InverseBoolToVisibilityConverter}}">
 										<Image
-											x:Name="CardImage"
-											RenderTransformOrigin="0.5,0.5"
-											Source="{Binding CardImage}"
-											Stretch="UniformToFill"
-											Visibility="{Binding HasCardImage, Converter={StaticResource BoolToVisibilityConverter}}">
-											<Image.RenderTransform>
-												<CompositeTransform x:Name="CardImageTransform" />
-											</Image.RenderTransform>
-										</Image>
+											Height="36"
+											HorizontalAlignment="Center"
+											VerticalAlignment="Center"
+											Opacity="0.55"
+											Source="{ThemeResource MzLogoImage}"
+											Stretch="Uniform" />
+									</Border>
+									<Image
+										x:Name="CardImage"
+										HorizontalAlignment="Center"
+										VerticalAlignment="Center"
+										Source="{Binding CardImage}"
+										Stretch="UniformToFill"
+										Visibility="{Binding HasCardImage, Converter={StaticResource BoolToVisibilityConverter}}" />
+									<Border
+										Width="32"
+										Height="32"
+										Margin="12"
+										HorizontalAlignment="Left"
+										VerticalAlignment="Bottom"
+										Background="{ThemeResource MzScrimBrush}"
+										CornerRadius="{StaticResource MzControlCornerRadius}"
+										IsHitTestVisible="False"
+										Visibility="{Binding IsVideo, Converter={StaticResource BoolToVisibilityConverter}}">
+										<FontIcon
+											FontFamily="{StaticResource MzIconFilledFontFamily}"
+											FontSize="16"
+											Foreground="{ThemeResource MzOnScrimTextBrush}"
+											Glyph="{StaticResource MzGlyphPlay}" />
+									</Border>
+									<Border
+										x:Name="MediaEdge"
+										BorderBrush="{ThemeResource MzStrokeCardBrush}"
+										BorderThickness="0,0,0,1"
+										IsHitTestVisible="False" />
+								</controls:MzFillPanel>
 
-										<Grid
-											Background="{ThemeResource MzVideoScrimBrush}"
-											IsHitTestVisible="False"
-											Visibility="{Binding IsVideo, Converter={StaticResource BoolToVisibilityConverter}}">
-											<FontIcon
-												FontFamily="{StaticResource MzIconFontFamily}"
-												FontSize="48"
-												Foreground="{ThemeResource MzOnScrimTextBrush}"
-												Glyph="{StaticResource MzGlyphPlayCircleLarge}" />
-										</Grid>
-
-										<!--  Over a photo the badge carries its own scrim; over the tinted placeholder it does not.  -->
-										<ItemsControl
-											Margin="12"
-											HorizontalAlignment="Left"
-											VerticalAlignment="Top"
-											IsHitTestVisible="False"
-											ItemsSource="{Binding CardBadges}"
-											Visibility="{Binding HasCardImage, Converter={StaticResource BoolToVisibilityConverter}}">
-											<ItemsControl.ItemsPanel>
-												<ItemsPanelTemplate>
-													<StackPanel Orientation="Horizontal" Spacing="4" />
-												</ItemsPanelTemplate>
-											</ItemsControl.ItemsPanel>
-											<ItemsControl.ItemTemplate>
-												<DataTemplate>
-													<ContentControl Content="{Binding}" Style="{StaticResource MzBadgeOnPhotoStyle}" />
-												</DataTemplate>
-											</ItemsControl.ItemTemplate>
-										</ItemsControl>
-										<ItemsControl
-											Margin="12"
-											HorizontalAlignment="Left"
-											VerticalAlignment="Top"
-											IsHitTestVisible="False"
-											ItemsSource="{Binding CardBadges}"
-											Visibility="{Binding HasCardImage, Converter={StaticResource InverseBoolToVisibilityConverter}}">
-											<ItemsControl.ItemsPanel>
-												<ItemsPanelTemplate>
-													<StackPanel Orientation="Horizontal" Spacing="4" />
-												</ItemsPanelTemplate>
-											</ItemsControl.ItemsPanel>
-											<ItemsControl.ItemTemplate>
-												<DataTemplate>
-													<ContentControl Content="{Binding}" Style="{StaticResource MzBadgeSubtleStrongStyle}" />
-												</DataTemplate>
-											</ItemsControl.ItemTemplate>
-										</ItemsControl>
-									</Grid>
-								</Border>
-
-								<!--  Title and excerpt reserve their clamped height so every card measures alike; UniformGridLayout sizes rows from the first realized item.  -->
-								<StackPanel
+								<Grid
+									x:Name="BodyHost"
 									Grid.Row="1"
 									Padding="{StaticResource MzCardPadding}"
-									Spacing="8">
-									<StackPanel Orientation="Horizontal" Spacing="4">
-										<FontIcon
-											VerticalAlignment="Center"
-											FontFamily="{StaticResource MzIconFontFamily}"
-											FontSize="13"
-											Foreground="{ThemeResource MzTextTertiaryBrush}"
-											Glyph="{StaticResource MzGlyphCalendar}" />
-										<TextBlock Style="{StaticResource MzMetaTextStyle}" Text="{Binding CardMeta}" />
-									</StackPanel>
+									RowSpacing="8">
+									<Grid.RowDefinitions>
+										<RowDefinition Height="Auto" />
+										<RowDefinition Height="Auto" />
+										<RowDefinition x:Name="FooterRow" Height="*" />
+									</Grid.RowDefinitions>
 									<TextBlock
 										x:Name="CardTitle"
-										MinHeight="52"
-										Foreground="{ThemeResource MzTextPrimaryBrush}"
 										Style="{StaticResource MzCardTitleTextStyle}"
 										Text="{Binding CardTitle}" />
 									<TextBlock
-										MinHeight="78"
+										x:Name="CardExcerpt"
+										Grid.Row="1"
 										Style="{StaticResource MzCardExcerptTextStyle}"
 										Text="{Binding CardSummary}" />
-								</StackPanel>
-
-								<!--  Decorative: the whole card is the button, so this must not be a nested Button.  -->
-								<Border
-									Grid.Row="2"
-									Margin="16,0,16,16"
-									Padding="{StaticResource MzButtonSmallPadding}"
-									HorizontalAlignment="Left"
-									Background="{ThemeResource MzAccentSubtleBrush}"
-									CornerRadius="{StaticResource MzControlCornerRadius}">
-									<StackPanel Orientation="Horizontal" Spacing="4">
-										<TextBlock
-											VerticalAlignment="Center"
-											FontFamily="{StaticResource MzFontFamilySemiBold}"
-											FontSize="13"
-											FontWeight="SemiBold"
-											Foreground="{ThemeResource MzAccentTextBrush}"
-											Text="{TemplateBinding Tag}" />
-										<FontIcon
-											x:Name="ReadMoreArrow"
-											VerticalAlignment="Center"
-											FontFamily="{StaticResource MzIconFontFamily}"
-											FontSize="13"
-											Foreground="{ThemeResource MzAccentTextBrush}"
-											Glyph="{StaticResource MzGlyphChevronRight}">
-											<FontIcon.RenderTransform>
-												<CompositeTransform x:Name="ReadMoreArrowTransform" />
-											</FontIcon.RenderTransform>
-										</FontIcon>
-									</StackPanel>
-								</Border>
+									<Grid
+										x:Name="CardFooter"
+										Grid.Row="2"
+										Margin="0,4,0,0"
+										VerticalAlignment="Bottom"
+										ColumnSpacing="12">
+										<Grid.ColumnDefinitions>
+											<ColumnDefinition Width="*" />
+											<ColumnDefinition Width="Auto" />
+										</Grid.ColumnDefinitions>
+										<Grid.RowDefinitions>
+											<RowDefinition Height="Auto" />
+											<RowDefinition Height="Auto" />
+										</Grid.RowDefinitions>
+										<StackPanel Orientation="Horizontal" Spacing="12">
+											<StackPanel Orientation="Horizontal" Spacing="4">
+												<FontIcon
+													VerticalAlignment="Center"
+													FontFamily="{StaticResource MzIconFontFamily}"
+													FontSize="14"
+													Foreground="{ThemeResource MzTextTertiaryBrush}"
+													Glyph="{StaticResource MzGlyphCalendar}" />
+												<TextBlock
+													VerticalAlignment="Center"
+													Style="{StaticResource MzMetaTextStyle}"
+													Text="{Binding CardMeta}" />
+											</StackPanel>
+											<StackPanel
+												Orientation="Horizontal"
+												Spacing="4"
+												Visibility="{Binding HasCardSecondaryMeta, Converter={StaticResource BoolToVisibilityConverter}}">
+												<FontIcon
+													VerticalAlignment="Center"
+													FontFamily="{StaticResource MzIconFontFamily}"
+													FontSize="14"
+													Foreground="{ThemeResource MzTextTertiaryBrush}"
+													Glyph="{StaticResource MzGlyphClock}"
+													Visibility="{Binding IsVideo, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
+												<FontIcon
+													VerticalAlignment="Center"
+													FontFamily="{StaticResource MzIconFontFamily}"
+													FontSize="14"
+													Foreground="{ThemeResource MzTextTertiaryBrush}"
+													Glyph="{StaticResource MzGlyphVideoClip}"
+													Visibility="{Binding IsVideo, Converter={StaticResource BoolToVisibilityConverter}}" />
+												<TextBlock
+													VerticalAlignment="Center"
+													Style="{StaticResource MzMetaTextStyle}"
+													Text="{Binding CardSecondaryMeta}" />
+											</StackPanel>
+										</StackPanel>
+										<!--  Wraps under the dates until the card is wide enough to hold both on one line.  -->
+										<StackPanel
+											x:Name="BadgeHost"
+											Grid.Row="1"
+											Margin="0,8,0,0"
+											HorizontalAlignment="Left"
+											Orientation="Horizontal"
+											Spacing="8"
+											Visibility="{Binding HasCardBadge, Converter={StaticResource BoolToVisibilityConverter}}">
+											<ContentControl Content="{Binding CardBadge}" Style="{StaticResource MzBadgeSubtleStyle}" />
+											<!--  The "+2" only where the footer has the room, as on the site.  -->
+											<Border x:Name="MoreBadgeHost" Visibility="Collapsed">
+												<ContentControl
+													Content="{Binding CardMoreBadges}"
+													Style="{StaticResource MzBadgeNeutralStyle}"
+													Visibility="{Binding HasCardMoreBadges, Converter={StaticResource BoolToVisibilityConverter}}" />
+											</Border>
+										</StackPanel>
+									</Grid>
+								</Grid>
 							</Grid>
 						</Border>
 
@@ -178,79 +187,100 @@
 							CornerRadius="11"
 							IsHitTestVisible="False"
 							Visibility="Collapsed">
-							<Border BorderBrush="{ThemeResource MzStrokeFocusInnerBrush}" BorderThickness="1" CornerRadius="9" />
+							<Border
+								BorderBrush="{ThemeResource MzStrokeFocusInnerBrush}"
+								BorderThickness="1"
+								CornerRadius="9" />
 						</Border>
 
 						<VisualStateManager.VisualStateGroups>
+							<VisualStateGroup x:Name="CardLayout">
+								<VisualState x:Name="Stacked" />
+								<VisualState x:Name="Row">
+									<VisualState.Setters>
+										<Setter Target="MediaColumn.Width" Value="44*" />
+										<Setter Target="BodyColumn.Width" Value="56*" />
+										<Setter Target="MediaHost.(Grid.RowSpan)" Value="2" />
+										<Setter Target="MediaEdge.BorderThickness" Value="0,0,1,0" />
+										<Setter Target="BodyHost.(Grid.Row)" Value="0" />
+										<Setter Target="BodyHost.(Grid.Column)" Value="1" />
+										<Setter Target="BodyHost.(Grid.RowSpan)" Value="2" />
+										<Setter Target="BodyHost.MinHeight" Value="208" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="RowWide">
+									<VisualState.Setters>
+										<Setter Target="MediaColumn.Width" Value="44*" />
+										<Setter Target="BodyColumn.Width" Value="56*" />
+										<Setter Target="MediaHost.(Grid.RowSpan)" Value="2" />
+										<Setter Target="MediaEdge.BorderThickness" Value="0,0,1,0" />
+										<Setter Target="BodyHost.(Grid.Row)" Value="0" />
+										<Setter Target="BodyHost.(Grid.Column)" Value="1" />
+										<Setter Target="BodyHost.(Grid.RowSpan)" Value="2" />
+										<Setter Target="BodyHost.MinHeight" Value="176" />
+										<Setter Target="CardTitle.Style" Value="{StaticResource MzCardTitleWideTextStyle}" />
+										<Setter Target="BadgeHost.(Grid.Row)" Value="0" />
+										<Setter Target="BadgeHost.(Grid.Column)" Value="1" />
+										<Setter Target="BadgeHost.Margin" Value="0" />
+										<Setter Target="MoreBadgeHost.Visibility" Value="Visible" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="Lead">
+									<VisualState.Setters>
+										<Setter Target="MediaColumn.Width" Value="58*" />
+										<Setter Target="BodyColumn.Width" Value="42*" />
+										<Setter Target="MediaHost.(Grid.RowSpan)" Value="2" />
+										<Setter Target="MediaEdge.BorderThickness" Value="0,0,1,0" />
+										<Setter Target="BodyHost.(Grid.Row)" Value="0" />
+										<Setter Target="BodyHost.(Grid.Column)" Value="1" />
+										<Setter Target="BodyHost.(Grid.RowSpan)" Value="2" />
+										<Setter Target="BodyHost.Padding" Value="{StaticResource MzCardLeadPadding}" />
+										<Setter Target="BodyHost.RowSpacing" Value="12" />
+										<Setter Target="BodyHost.VerticalAlignment" Value="Center" />
+										<Setter Target="FooterRow.Height" Value="Auto" />
+										<Setter Target="CardFooter.Margin" Value="0,8,0,0" />
+										<Setter Target="CardTitle.Style" Value="{StaticResource MzCardLeadTitleTextStyle}" />
+										<Setter Target="CardExcerpt.Style" Value="{StaticResource MzCardLeadExcerptTextStyle}" />
+										<Setter Target="BadgeHost.(Grid.Row)" Value="0" />
+										<Setter Target="BadgeHost.(Grid.Column)" Value="1" />
+										<Setter Target="BadgeHost.Margin" Value="0" />
+										<Setter Target="MoreBadgeHost.Visibility" Value="Visible" />
+									</VisualState.Setters>
+								</VisualState>
+							</VisualStateGroup>
 							<VisualStateGroup x:Name="CommonStates">
 								<VisualState x:Name="Normal" />
+								<!--  The site lifts the shadow one level and tints the title; nothing moves.  -->
 								<VisualState x:Name="PointerOver">
 									<VisualState.Setters>
-										<Setter Target="CardBorder.(theme:MzElevation.Level)" Value="Tooltip" />
+										<Setter Target="CardBorder.(theme:MzElevation.Level)" Value="Card" />
+										<Setter Target="CardTitle.Foreground" Value="{ThemeResource MzAccentTextBrush}" />
 									</VisualState.Setters>
-									<Storyboard>
-										<DoubleAnimationUsingKeyFrames Storyboard.TargetName="CardTransform" Storyboard.TargetProperty="TranslateY">
-											<SplineDoubleKeyFrame
-												KeySpline="{StaticResource MzEaseStandard}"
-												KeyTime="{StaticResource MzDurationNormal}"
-												Value="-2" />
-										</DoubleAnimationUsingKeyFrames>
-										<ObjectAnimationUsingKeyFrames Storyboard.TargetName="CardBorder" Storyboard.TargetProperty="BorderBrush">
-											<DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource MzStrokeControlStrongBrush}" />
-										</ObjectAnimationUsingKeyFrames>
-										<ObjectAnimationUsingKeyFrames Storyboard.TargetName="CardTitle" Storyboard.TargetProperty="Foreground">
-											<DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource MzAccentTextBrush}" />
-										</ObjectAnimationUsingKeyFrames>
-										<DoubleAnimationUsingKeyFrames Storyboard.TargetName="CardImageTransform" Storyboard.TargetProperty="ScaleX">
-											<SplineDoubleKeyFrame
-												KeySpline="{StaticResource MzEaseStandard}"
-												KeyTime="{StaticResource MzDurationSlow}"
-												Value="1.03" />
-										</DoubleAnimationUsingKeyFrames>
-										<DoubleAnimationUsingKeyFrames Storyboard.TargetName="CardImageTransform" Storyboard.TargetProperty="ScaleY">
-											<SplineDoubleKeyFrame
-												KeySpline="{StaticResource MzEaseStandard}"
-												KeyTime="{StaticResource MzDurationSlow}"
-												Value="1.03" />
-										</DoubleAnimationUsingKeyFrames>
-										<DoubleAnimationUsingKeyFrames Storyboard.TargetName="ReadMoreArrowTransform" Storyboard.TargetProperty="TranslateX">
-											<SplineDoubleKeyFrame
-												KeySpline="{StaticResource MzEaseEntrance}"
-												KeyTime="{StaticResource MzDurationNormal}"
-												Value="3" />
-										</DoubleAnimationUsingKeyFrames>
-									</Storyboard>
 								</VisualState>
 								<VisualState x:Name="Pressed">
+									<VisualState.Setters>
+										<Setter Target="CardBorder.(theme:MzElevation.Level)" Value="None" />
+										<Setter Target="CardTitle.Foreground" Value="{ThemeResource MzAccentTextBrush}" />
+									</VisualState.Setters>
 									<Storyboard>
 										<DoubleAnimation
 											Storyboard.TargetName="CardTransform"
 											Storyboard.TargetProperty="TranslateY"
 											To="1"
 											Duration="{StaticResource MzDurationInstant}" />
-										<ObjectAnimationUsingKeyFrames Storyboard.TargetName="CardBorder" Storyboard.TargetProperty="BorderBrush">
-											<DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource MzStrokeControlStrongBrush}" />
-										</ObjectAnimationUsingKeyFrames>
-										<ObjectAnimationUsingKeyFrames Storyboard.TargetName="CardTitle" Storyboard.TargetProperty="Foreground">
-											<DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource MzAccentTextBrush}" />
-										</ObjectAnimationUsingKeyFrames>
 									</Storyboard>
 								</VisualState>
 								<VisualState x:Name="Disabled">
-									<Storyboard>
-										<ObjectAnimationUsingKeyFrames Storyboard.TargetName="CardRoot" Storyboard.TargetProperty="Opacity">
-											<DiscreteObjectKeyFrame KeyTime="0" Value="0.55" />
-										</ObjectAnimationUsingKeyFrames>
-									</Storyboard>
+									<VisualState.Setters>
+										<Setter Target="CardRoot.Opacity" Value="0.55" />
+									</VisualState.Setters>
 								</VisualState>
 							</VisualStateGroup>
 							<VisualStateGroup x:Name="FocusStates">
 								<VisualState x:Name="Focused">
-									<Storyboard>
-										<ObjectAnimationUsingKeyFrames Storyboard.TargetName="FocusRing" Storyboard.TargetProperty="Visibility">
-											<DiscreteObjectKeyFrame KeyTime="0" Value="Visible" />
-										</ObjectAnimationUsingKeyFrames>
-									</Storyboard>
+									<VisualState.Setters>
+										<Setter Target="FocusRing.Visibility" Value="Visible" />
+									</VisualState.Setters>
 								</VisualState>
 								<VisualState x:Name="PointerFocused" />
 								<VisualState x:Name="Unfocused" />
@@ -260,6 +290,94 @@
 				</ControlTemplate>
 			</Setter.Value>
 		</Setter>
+	</Style>
+
+	<!--  The site's .hero__path: a card-surfaced link row with a leading icon tile.  -->
+	<Style x:Key="MzPathCardButtonStyle" TargetType="Button">
+		<Setter Property="Background" Value="{ThemeResource MzCardBrush}" />
+		<Setter Property="BorderBrush" Value="{ThemeResource MzStrokeCardBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="CornerRadius" Value="{StaticResource MzCardCornerRadius}" />
+		<Setter Property="Foreground" Value="{ThemeResource MzTextPrimaryBrush}" />
+		<Setter Property="Padding" Value="16,12" />
+		<Setter Property="MinHeight" Value="44" />
+		<Setter Property="HorizontalAlignment" Value="Stretch" />
+		<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+		<Setter Property="VerticalContentAlignment" Value="Center" />
+		<Setter Property="UseSystemFocusVisuals" Value="False" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="Button">
+					<Grid>
+						<Border
+							Background="{TemplateBinding Background}"
+							BorderBrush="{TemplateBinding BorderBrush}"
+							BorderThickness="{TemplateBinding BorderThickness}"
+							CornerRadius="{TemplateBinding CornerRadius}"
+							theme:MzElevation.Level="Layer" />
+						<Border
+							x:Name="StateFill"
+							Margin="1"
+							CornerRadius="7" />
+						<ContentPresenter
+							Padding="{TemplateBinding Padding}"
+							HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+							VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+							Content="{TemplateBinding Content}"
+							ContentTemplate="{TemplateBinding ContentTemplate}"
+							Foreground="{TemplateBinding Foreground}" />
+						<Border
+							x:Name="FocusRing"
+							Margin="-3"
+							BorderBrush="{ThemeResource MzStrokeFocusBrush}"
+							BorderThickness="2"
+							CornerRadius="11"
+							IsHitTestVisible="False"
+							Visibility="Collapsed">
+							<Border
+								BorderBrush="{ThemeResource MzStrokeFocusInnerBrush}"
+								BorderThickness="1"
+								CornerRadius="9" />
+						</Border>
+
+						<VisualStateManager.VisualStateGroups>
+							<VisualStateGroup x:Name="CommonStates">
+								<VisualState x:Name="Normal" />
+								<VisualState x:Name="PointerOver">
+									<VisualState.Setters>
+										<Setter Target="StateFill.Background" Value="{ThemeResource MzShimmerBrush}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="Pressed">
+									<VisualState.Setters>
+										<Setter Target="StateFill.Background" Value="{ThemeResource MzSubtlePressedBrush}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="Disabled" />
+							</VisualStateGroup>
+							<VisualStateGroup x:Name="FocusStates">
+								<VisualState x:Name="Focused">
+									<VisualState.Setters>
+										<Setter Target="FocusRing.Visibility" Value="Visible" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="PointerFocused" />
+								<VisualState x:Name="Unfocused" />
+							</VisualStateGroup>
+						</VisualStateManager.VisualStateGroups>
+					</Grid>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!--  The icon tile that leads a path row.  -->
+	<Style x:Key="MzIconTileStyle" TargetType="Border">
+		<Setter Property="Width" Value="40" />
+		<Setter Property="Height" Value="40" />
+		<Setter Property="Background" Value="{ThemeResource MzAccentSubtleBrush}" />
+		<Setter Property="CornerRadius" Value="{StaticResource MzControlCornerRadius}" />
+		<Setter Property="VerticalAlignment" Value="Center" />
 	</Style>
 
 </ResourceDictionary>
