@@ -53,8 +53,11 @@ public sealed partial class WindowShell : Page, IWindowShell
 		// The first navigation happens before NavigationView is loaded and can show its indicator.
 		AppNavigation.Loaded += (_, _) =>
 		{
+#if !WINDOWS
 			UseAppSettingsIcon();
+#endif
 			SyncSelection(InnerFrame.CurrentSourcePageType);
+			UpdateNavigationIcons();
 		};
 	}
 
@@ -80,6 +83,8 @@ public sealed partial class WindowShell : Page, IWindowShell
 		_associatedWindow.SystemBackdrop = new MicaBackdrop();
 		// Let Mica show through the caption and navigation band; pages keep their own opaque ground.
 		ShellRoot.Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+		BackdropAccent.Visibility = Visibility.Collapsed;
+		BackdropViolet.Visibility = Visibility.Collapsed;
 #endif
 	}
 
@@ -172,10 +177,13 @@ public sealed partial class WindowShell : Page, IWindowShell
 		AppNavigation.SelectedItem = FindItem(AppNavigation.MenuItems, tag);
 	}
 
-	// The stock gear comes from the platform symbol font, which is a different icon family.
+#if !WINDOWS
+	// Windows keeps the stock AnimatedIcon gear. Elsewhere it falls back to a static glyph from
+	// the platform symbol font, a different icon family, so the app's own gear replaces it.
 	private void UseAppSettingsIcon()
 	{
-		if (AppNavigation.SettingsItem is MUXC.NavigationViewItem settingsItem)
+		// NavigationView puts its own icon back when it rebuilds the item, hence the check on every pass.
+		if (AppNavigation.SettingsItem is MUXC.NavigationViewItem { Icon: not FontIcon } settingsItem)
 		{
 			settingsItem.Icon = new FontIcon
 			{
@@ -184,9 +192,13 @@ public sealed partial class WindowShell : Page, IWindowShell
 			};
 		}
 	}
+#endif
 
 	private void UpdateNavigationIcons()
 	{
+#if !WINDOWS
+		UseAppSettingsIcon();
+#endif
 		UpdateNavigationIcons(AppNavigation.MenuItems);
 		UpdateNavigationIcons(AppNavigation.FooterMenuItems);
 		if (AppNavigation.SettingsItem is { } settingsItem)
