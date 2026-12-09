@@ -140,4 +140,12 @@
       display: none;
     }
   }
+
+  // --- Theme-specific images -------------------------------------------------
+  // A light/dark pair of <img>s; data-theme follows the theme toggle, which a
+  // prefers-color-scheme query inside the SVG could not.
+  :root[data-theme="dark"] .theme-img--light,
+  :root:not([data-theme="dark"]) .theme-img--dark {
+    display: none;
+  }
 }
