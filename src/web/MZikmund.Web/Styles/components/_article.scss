@@ -217,15 +217,14 @@
   .post-hero__banner {
     width: var(--hero-breakout);
     margin-inline: calc((100% - var(--hero-breakout)) / 2);
+    // 16:9 like most hero art, so little of it is cropped; the cap keeps it
+    // from filling a short laptop screen.
     aspect-ratio: 16 / 9;
+    max-height: 70svh;
     overflow: hidden;
     background-color: var(--mz-bg-secondary);
     border: 1px solid var(--mz-stroke-card);
     border-radius: var(--mz-radius-large);
-
-    @include mz.up(md) {
-      aspect-ratio: 21 / 9;
-    }
   }
 
   .post-hero__image {
