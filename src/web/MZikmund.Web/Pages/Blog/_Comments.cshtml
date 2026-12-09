@@ -30,7 +30,7 @@
 					<span class="comment__author">@comment.AuthorDisplayName</span>
 					if (comment.AuthorIsAdmin)
 					{
-						<span class="comment__badge">@Localizer["Author"]</span>
+						<span class="badge badge--subtle comment__badge">@Localizer["Author"]</span>
 					}
 				}
 				<time class="comment__time" datetime="@comment.CreatedOn.ToString("o")">
@@ -70,19 +70,19 @@
 
 				@* Reply and Report need JavaScript (they may have to sign the reader in), so comments.js reveals them. *@
 				<div class="comment__actions">
-					<button type="button" class="comment__action" data-comment-upvote
+					<button type="button" class="btn btn--subtle btn--sm comment__action" data-comment-upvote
 							aria-pressed="false"
 							aria-label="@Localizer["Upvote this comment"]">
 						<svg class="icon" aria-hidden="true"><use href="#i-hand-thumbs-up"></use></svg>
 						<span data-upvote-count>@comment.UpvoteCount</span>
 					</button>
 
-					<button type="button" class="comment__action" data-comment-reply hidden>
+					<button type="button" class="btn btn--subtle btn--sm comment__action" data-comment-reply hidden>
 						<svg class="icon" aria-hidden="true"><use href="#i-reply"></use></svg>
 						@Localizer["Reply"]
 					</button>
 
-					<button type="button" class="comment__action" data-comment-report hidden>
+					<button type="button" class="btn btn--subtle btn--sm comment__action" data-comment-report hidden>
 						<svg class="icon" aria-hidden="true"><use href="#i-flag"></use></svg>
 						@Localizer["Report"]
 					</button>
@@ -125,15 +125,17 @@
 		<h2 class="comments__title" id="comments-heading">
 			<svg class="icon" aria-hidden="true"><use href="#i-chat-left-text"></use></svg>
 			@Localizer["Comments"]
-			<span class="comments__count" data-comments-total>@Model.TotalCount</span>
+			<span class="badge badge--count comments__count" data-comments-total>@Model.TotalCount</span>
 		</h2>
 
 		@* Real links, resolved server-side: both orders stay readable without JavaScript. *@
 		<nav class="comments__sort" aria-label="@Localizer["Comment sort order"]">
 			<a class="comments__sort-link @(Model.SortValue == "top" ? "is-active" : "")"
-			   href="?sort=top#comments">@Localizer["Top"]</a>
+			   aria-current="@(Model.SortValue == "top" ? "true" : null)"
+			   href="?sort=top#comments" data-comment-sort="top">@Localizer["Top"]</a>
 			<a class="comments__sort-link @(Model.SortValue == "new" ? "is-active" : "")"
-			   href="?sort=new#comments">@Localizer["Newest"]</a>
+			   aria-current="@(Model.SortValue == "new" ? "true" : null)"
+			   href="?sort=new#comments" data-comment-sort="new">@Localizer["Newest"]</a>
 		</nav>
 	</header>
 
@@ -156,10 +158,12 @@
 			</button>
 		</div>
 
-		<label class="visually-hidden" for="comment-content">@Localizer["Your comment"]</label>
-		<textarea class="comment-composer__input" id="comment-content" data-comment-content
-				  rows="4" maxlength="@CommentLimits.MaxCommentLength" required
-				  placeholder="@Localizer["Share your thoughts… (Markdown works)"]"></textarea>
+		<div class="field">
+			<label class="field__label" for="comment-content">@Localizer["Your comment"]</label>
+			<textarea class="input comment-composer__input" id="comment-content" data-comment-content
+					  rows="4" maxlength="@CommentLimits.MaxCommentLength" required
+					  placeholder="@Localizer["Share your thoughts… (Markdown works)"]"></textarea>
+		</div>
 
 		<div class="comment-composer__footer">
 			<p class="comment-composer__counter"><span data-comment-counter>0</span>/@CommentLimits.MaxCommentLength</p>
@@ -204,7 +208,7 @@
 	   ::backdrop we can paint with Smoke. *@
 	<dialog class="signin-dialog" data-signin-dialog aria-labelledby="signin-title">
 		<form method="dialog" class="signin-dialog__close-form">
-			<button class="signin-dialog__close" value="cancel" data-signin-close
+			<button class="btn btn--subtle btn--icon signin-dialog__close" value="cancel" data-signin-close
 					aria-label="@Localizer["Close"]" title="@Localizer["Close"]">
 				<svg class="icon" aria-hidden="true"><use href="#i-x-lg"></use></svg>
 			</button>
@@ -215,11 +219,11 @@
 
 		@* Google and Apple are not configured in Supabase yet (#564). *@
 		<div class="signin-dialog__providers" hidden>
-			<button type="button" class="btn btn--standard btn--lg" data-signin-provider="google">
+			<button type="button" class="btn btn--standard btn--block" data-signin-provider="google">
 				<svg class="icon" aria-hidden="true"><use href="#i-google"></use></svg>
 				@Localizer["Continue with Google"]
 			</button>
-			<button type="button" class="btn btn--standard btn--lg" data-signin-provider="apple">
+			<button type="button" class="btn btn--standard btn--block" data-signin-provider="apple">
 				<svg class="icon" aria-hidden="true"><use href="#i-apple"></use></svg>
 				@Localizer["Continue with Apple"]
 			</button>
@@ -228,32 +232,38 @@
 		<p class="signin-dialog__divider" hidden><span>@Localizer["or"]</span></p>
 
 		<div class="signin-dialog__step" data-signin-email-step>
-			<label class="signin-dialog__label" for="signin-email">@Localizer["Email address"]</label>
-			<input class="signin-dialog__input" id="signin-email" type="email"
-				   autocomplete="email" inputmode="email" data-signin-email />
-			<button type="button" class="btn btn--accent btn--lg" data-signin-send>
+			<div class="field">
+				<label class="field__label" for="signin-email">@Localizer["Email address"]</label>
+				<input class="input" id="signin-email" type="email"
+					   autocomplete="email" inputmode="email" data-signin-email />
+			</div>
+			<button type="button" class="btn btn--accent btn--block" data-signin-send>
 				<svg class="icon" aria-hidden="true"><use href="#i-envelope"></use></svg>
 				@Localizer["Email me a code"]
 			</button>
 		</div>
 
 		<div class="signin-dialog__step" data-signin-code-step hidden>
-			<label class="signin-dialog__label" for="signin-code">@Localizer["6-digit code"]</label>
-			<input class="signin-dialog__input signin-dialog__input--code" id="signin-code" type="text"
-				   inputmode="numeric" autocomplete="one-time-code" maxlength="6" data-signin-code />
-			<button type="button" class="btn btn--accent btn--lg" data-signin-verify>@Localizer["Verify and continue"]</button>
-			<button type="button" class="btn btn--standard" data-signin-resend>@Localizer["Resend code"]</button>
-			<button type="button" class="btn btn--subtle" data-signin-change-email>@Localizer["Use a different email"]</button>
+			<div class="field">
+				<label class="field__label" for="signin-code">@Localizer["6-digit code"]</label>
+				<input class="input signin-dialog__input--code" id="signin-code" type="text"
+					   inputmode="numeric" autocomplete="one-time-code" maxlength="6" data-signin-code />
+			</div>
+			<button type="button" class="btn btn--accent btn--block" data-signin-verify>@Localizer["Verify and continue"]</button>
+			<button type="button" class="btn btn--standard btn--block" data-signin-resend>@Localizer["Resend code"]</button>
+			<button type="button" class="btn btn--subtle btn--block" data-signin-change-email>@Localizer["Use a different email"]</button>
 		</div>
 
 		<div class="signin-dialog__step" data-signin-name-step hidden>
 			<h2 class="signin-dialog__title" id="signin-name-title">@Localizer["What name should we show with your comments?"]</h2>
-			<label class="visually-hidden" for="signin-name">@Localizer["Display name"]</label>
-			<input class="signin-dialog__input" id="signin-name" type="text" maxlength="40"
-				   autocomplete="nickname" aria-describedby="signin-name-hint" data-signin-name />
-			<p class="signin-dialog__hint" id="signin-name-hint">@Localizer["Shown publicly next to your comments. You can change it later."]</p>
-			<button type="button" class="btn btn--accent btn--lg" data-signin-name-save>@Localizer["Save"]</button>
-			<button type="button" class="btn btn--standard" data-signin-name-skip>@Localizer["Skip for now"]</button>
+			<div class="field">
+				<label class="field__label" for="signin-name">@Localizer["Display name"]</label>
+				<input class="input" id="signin-name" type="text" maxlength="40"
+					   autocomplete="nickname" aria-describedby="signin-name-hint" data-signin-name />
+				<p class="field__hint" id="signin-name-hint">@Localizer["Shown publicly next to your comments. You can change it later."]</p>
+			</div>
+			<button type="button" class="btn btn--accent btn--block" data-signin-name-save>@Localizer["Save"]</button>
+			<button type="button" class="btn btn--standard btn--block" data-signin-name-skip>@Localizer["Skip for now"]</button>
 		</div>
 
 		<p class="visually-hidden" role="status" data-signin-status></p>
@@ -262,7 +272,7 @@
 
 	<dialog class="signin-dialog" data-report-dialog aria-labelledby="report-title">
 		<form method="dialog" class="signin-dialog__close-form">
-			<button class="signin-dialog__close" value="cancel" data-report-close
+			<button class="btn btn--subtle btn--icon signin-dialog__close" value="cancel" data-report-close
 					aria-label="@Localizer["Close"]" title="@Localizer["Close"]">
 				<svg class="icon" aria-hidden="true"><use href="#i-x-lg"></use></svg>
 			</button>
@@ -271,18 +281,24 @@
 		<h2 class="signin-dialog__title" id="report-title">@Localizer["Report this comment"]</h2>
 
 		<div class="signin-dialog__step">
-			<label class="signin-dialog__label" for="report-reason">@Localizer["Reason"]</label>
-			<select class="signin-dialog__input" id="report-reason" data-report-reason>
-				<option value="@nameof(CommentReportReason.Spam)">@Localizer["Spam"]</option>
-				<option value="@nameof(CommentReportReason.Abuse)">@Localizer["Abuse"]</option>
-				<option value="@nameof(CommentReportReason.OffTopic)">@Localizer["Off topic"]</option>
-				<option value="@nameof(CommentReportReason.Other)">@Localizer["Other"]</option>
-			</select>
+			<div class="field">
+				<label class="field__label" for="report-reason">@Localizer["Reason"]</label>
+				<span class="select">
+					<select class="input" id="report-reason" data-report-reason>
+						<option value="@nameof(CommentReportReason.Spam)">@Localizer["Spam"]</option>
+						<option value="@nameof(CommentReportReason.Abuse)">@Localizer["Abuse"]</option>
+						<option value="@nameof(CommentReportReason.OffTopic)">@Localizer["Off topic"]</option>
+						<option value="@nameof(CommentReportReason.Other)">@Localizer["Other"]</option>
+					</select>
+				</span>
+			</div>
 
-			<label class="signin-dialog__label" for="report-note">@Localizer["Note (optional)"]</label>
-			<textarea class="signin-dialog__input" id="report-note" rows="3" maxlength="@CommentLimits.MaxReportNoteLength" data-report-note></textarea>
+			<div class="field">
+				<label class="field__label" for="report-note">@Localizer["Note (optional)"]</label>
+				<textarea class="input" id="report-note" rows="3" maxlength="@CommentLimits.MaxReportNoteLength" data-report-note></textarea>
+			</div>
 
-			<button type="button" class="btn btn--accent btn--lg" data-report-send>@Localizer["Send report"]</button>
+			<button type="button" class="btn btn--accent btn--block" data-report-send>@Localizer["Send report"]</button>
 		</div>
 		<p class="signin-dialog__error" role="alert" data-report-error></p>
 	</dialog>

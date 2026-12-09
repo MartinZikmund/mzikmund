@@ -11,19 +11,27 @@
 }
 
 <div class="app-fallback" style="--app-accent: @app.AccentColor">
-	<partial name="_AppIcon" model="app" />
-	<h1 class="app-fallback__title">@app.Name</h1>
+	<div>
+		<a href="/Apps" class="btn btn--subtle btn--sm">
+			<svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>All apps
+		</a>
+	</div>
+	<header class="app-fallback__header">
+		<partial name="_AppIcon" model="app" />
+		<div class="app-fallback__heading">
+			<h1 class="page-header__title">@app.Name</h1>
+			@if (app.Platforms.Count > 0)
+			{
+				<p class="app-card__platforms">@string.Join(" · ", app.Platforms)</p>
+			}
+		</div>
+	</header>
 	<p class="page-header__lead">@app.Tagline</p>
-	@if (app.Platforms.Count > 0)
-	{
-		<p class="app-card__platforms">@string.Join(" Â· ", app.Platforms)</p>
-	}
 	<partial name="_StoreButtons" model="app.StoreLinks" />
-	<p class="app-fallback__links">
-		<a href="/Apps">All apps</a>
-		@if (app.PrivacyPolicyPath is not null)
-		{
+	@if (app.PrivacyPolicyPath is not null)
+	{
+		<p class="app-fallback__links">
 			<a href="@app.PrivacyPolicyPath">Privacy policy</a>
-		}
-	</p>
+		</p>
+	}
 </div>

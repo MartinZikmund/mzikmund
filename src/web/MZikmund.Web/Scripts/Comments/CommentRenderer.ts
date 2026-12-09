@@ -58,7 +58,7 @@ function identityMarkup(comment: CommentDto): string {
 	const avatar = comment.authorAvatarUrl
 		? `<img class="comment__avatar" src="${escapeHtml(comment.authorAvatarUrl)}" alt="" width="32" height="32" loading="lazy" referrerpolicy="no-referrer" />`
 		: FallbackAvatar;
-	const badge = comment.authorIsAdmin ? '<span class="comment__badge">Author</span>' : "";
+	const badge = comment.authorIsAdmin ? '<span class="badge badge--subtle comment__badge">Author</span>' : "";
 	const edited = comment.editedOn ? '<span class="comment__edited">edited</span>' : "";
 
 	return `${avatar}<span class="comment__author">${escapeHtml(comment.authorDisplayName)}</span>${badge}${time}${edited}`;
@@ -87,14 +87,14 @@ export function actionsMarkup(comment: CommentDto): string {
 	const pressed = comment.hasUpvoted ? "true" : "false";
 	const icon = comment.hasUpvoted ? "#i-hand-thumbs-up-fill" : "#i-hand-thumbs-up";
 	const button = (attribute: string, symbol: string, label: string): string =>
-		`<button type="button" class="comment__action" ${attribute}><svg class="icon" aria-hidden="true"><use href="#i-${symbol}"></use></svg>${label}</button>`;
+		`<button type="button" class="btn btn--subtle btn--sm comment__action" ${attribute}><svg class="icon" aria-hidden="true"><use href="#i-${symbol}"></use></svg>${label}</button>`;
 
 	const own = comment.isOwn
 		? (canEdit(comment) ? button("data-comment-edit", "pencil", "Edit") : "") + button("data-comment-delete", "trash3", "Delete")
 		: button("data-comment-report", "flag", "Report");
 
 	return `<div class="comment__actions">
-		<button type="button" class="comment__action" data-comment-upvote aria-pressed="${pressed}" aria-label="Upvote this comment">
+		<button type="button" class="btn btn--subtle btn--sm comment__action" data-comment-upvote aria-pressed="${pressed}" aria-label="Upvote this comment">
 			<svg class="icon" aria-hidden="true"><use href="${icon}"></use></svg>
 			<span data-upvote-count>${comment.upvoteCount}</span>
 		</button>

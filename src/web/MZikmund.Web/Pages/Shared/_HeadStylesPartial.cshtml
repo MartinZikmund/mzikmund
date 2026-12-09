@@ -1,10 +1,9 @@
 @*
-	Fonts are self-hosted (see Styles/_fonts.scss). Preload only the Inter latin
-	subset — it is needed for the first paint of every page. Source Serif is
-	article-only and JetBrains Mono is code-only, so both load on demand, and the
-	latin-ext subsets are fetched only when a page actually contains those glyphs.
+	Fonts are self-hosted (see Styles/_fonts.scss) and deliberately NOT preloaded.
+	Segoe UI Variable leads the stack, so on Windows the Inter fallback is never
+	fetched at all - a preload would download it for nothing. Elsewhere it loads
+	on demand with font-display: swap.
 *@
-<link rel="preload" href="~/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
 
 <environment names="Development">
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />

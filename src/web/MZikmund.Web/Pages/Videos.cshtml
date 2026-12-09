@@ -18,36 +18,35 @@
 {
 	<div class="empty-state" role="alert">
 		<svg class="icon" aria-hidden="true"><use href="#i-youtube"></use></svg>
-		<h2 class="text-body-large">Videos temporarily unavailable</h2>
-		<p>We're having trouble loading videos right now. Please try again later, or visit the channel directly:</p>
+		<h2 class="empty-state__title">Videos could not be loaded</h2>
+		<p>YouTube did not answer in time. Reload the page to try again, or watch on the channel directly.</p>
 		<a href="@Model.YouTubeChannelUrl" target="_blank" rel="noopener" class="btn btn--standard">
-			Visit my YouTube channel
+			Open the YouTube channel
 		</a>
 	</div>
 }
 else if (Model.Videos.Count > 0)
 {
+	@* Cards are h3, so the grid needs an h2 between them and the page title. *@
+	<h2 class="visually-hidden">Latest videos</h2>
+
 	<div class="card-grid">
 		@foreach (var video in Model.Videos)
 		{
 			<partial name="Shared/_VideoListItem" model="video" />
 		}
 	</div>
+
+	<p class="page-note">Thumbnails and playback come from <a href="https://www.youtube.com" target="_blank" rel="noopener">YouTube</a>.</p>
 }
 else
 {
 	<div class="empty-state">
 		<svg class="icon" aria-hidden="true"><use href="#i-inbox"></use></svg>
-		<h2 class="text-body-large">No videos available yet</h2>
-		<p>Check back soon for new content! In the meantime, you can:</p>
+		<h2 class="empty-state__title">No videos yet</h2>
+		<p>New videos show up here as soon as they are published.</p>
 		<a href="@Model.YouTubeChannelUrl" target="_blank" rel="noopener" class="btn btn--standard">
-			Visit my YouTube channel
+			Open the YouTube channel
 		</a>
 	</div>
 }
-
-<hr />
-
-<footer class="text-center text-secondary text-caption">
-	<p>Videos powered by <a href="https://www.youtube.com" target="_blank" rel="noopener">YouTube</a></p>
-</footer>

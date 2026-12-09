@@ -1,52 +1,65 @@
 @model MZikmund.Web.Pages.Blog.IPostPageModel
 
 @*
-    The title used to be overlaid on the hero image behind a dark gradient with
-    fixed light text, so legibility depended on the uploaded image and broke in
-    dark mode. The image is now a real <img> banner and the title sits below it
-    on a solid layered surface.
+    Rendered inside .article-layout, so the title shares the article's axis.
+    Title first, then the hero image as a framed picture: the title never sits
+    on the image, so its legibility does not depend on what was uploaded.
 *@
-<div class="post-hero">
+@{
+    var published = Model.BlogPost.PublishedDate;
+    // Same rule as the post cards: relative while it is recent, a real date after that.
+    var showAbsoluteDate = published.HasValue && (DateTimeOffset.UtcNow - published.Value).TotalDays > 30;
+}
+<header class="post-hero article-layout__header">
+    <div class="post-hero__inner">
+        @if (Model.BlogPost.Categories.Length > 0)
+        {
+            <div class="post-hero__categories">
+                @foreach (var category in Model.BlogPost.Categories)
+                {
+                    <a class="badge badge--subtle" asp-page="/Blog/CategoryPostList" asp-route-categoryName="@category.RouteName">@category.DisplayName</a>
+                }
+            </div>
+        }
+        <h1 class="post-hero__title">@Model.BlogPost.Title</h1>
+        <div class="post-hero__meta">
+            <span class="post-hero__author">
+                <img src="~/img/martin-zikmund.jpg" alt="" width="28" height="28" asp-append-version="true" />
+                Martin Zikmund
+            </span>
+            @if (published.HasValue)
+            {
+                <span class="meta__item">
+                    <svg class="icon" aria-hidden="true"><use href="#i-calendar3"></use></svg>
+                    <time datetime="@published.Value.ToString("o")" title="@published.Value.ToString("D")">
+                        @if (showAbsoluteDate)
+                        {
+                            @published.Value.ToString("MMMM d, yyyy")
+                        }
+                        else
+                        {
+                            @published.Value.Humanize()
+                        }
+                    </time>
+                </span>
+            }
+            else
+            {
+                <span class="badge">Draft</span>
+            }
+            @if (Model.ReadingTimeMinutes > 0)
+            {
+                <span class="meta__item">
+                    <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+                    @Model.ReadingTimeMinutes min read
+                </span>
+            }
+        </div>
+    </div>
     @if (Model.SafeHeroImageUrl != null)
     {
         <div class="post-hero__banner">
-            <img class="post-hero__image" src="@Model.SafeHeroImageUrl" alt="@(Model.BlogPost.HeroImageAlt ?? "")" loading="eager" />
+            <img class="post-hero__image" src="@Model.SafeHeroImageUrl" alt="@(Model.BlogPost.HeroImageAlt ?? "")" loading="eager" fetchpriority="high" />
         </div>
     }
-    <div class="post-hero__body">
-        <div class="container">
-            <div class="post-hero__inner">
-                @if (Model.BlogPost.Categories.Length > 0)
-                {
-                    <div class="post-hero__categories">
-                        @foreach (var category in Model.BlogPost.Categories)
-                        {
-                            <a class="badge badge--subtle" asp-page="/Blog/CategoryPostList" asp-route-categoryName="@category.RouteName">@category.DisplayName</a>
-                        }
-                    </div>
-                }
-                <h1 class="post-hero__title">@Model.BlogPost.Title</h1>
-                <div class="post-hero__meta">
-                    @if (Model.BlogPost.PublishedDate.HasValue)
-                    {
-                        <span class="meta__item">
-                            <svg class="icon" aria-hidden="true"><use href="#i-calendar3"></use></svg>
-                            <time datetime="@Model.BlogPost.PublishedDate.Value.ToString("o")">@Model.BlogPost.PublishedDate.Value.Humanize()</time>
-                        </span>
-                    }
-                    else
-                    {
-                        <span class="meta__item">Draft</span>
-                    }
-                    @if (Model.ReadingTimeMinutes > 0)
-                    {
-                        <span class="meta__item">
-                            <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
-                            @Model.ReadingTimeMinutes min read
-                        </span>
-                    }
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+</header>

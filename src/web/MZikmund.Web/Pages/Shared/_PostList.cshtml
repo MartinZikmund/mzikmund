@@ -6,11 +6,16 @@
        changes after load, so announcing it as a status is noise. *@
     <div class="empty-state">
         <svg class="icon" aria-hidden="true"><use href="#i-inbox"></use></svg>
-        <p>@Localizer["No posts found"]</p>
+        <h2 class="empty-state__title">@Localizer["No posts found"]</h2>
+        <p>Nothing has been published here yet.</p>
+        <a class="btn btn--standard" asp-page="/Blog/Index">Browse all posts</a>
     </div>
 }
 else
 {
+    @* Cards are h3, so the list needs an h2 between them and the page title. *@
+    <h2 class="visually-hidden">Posts</h2>
+
     <div class="card-grid">
         @foreach (var item in Model)
         {
@@ -18,14 +23,72 @@ else
         }
     </div>
 
-    <nav aria-label="Blog pagination">
-        @Html.PagedListPager(Model, page => ViewData["sortBy"] == null ? $"?pageNumber={page}" : $"?pageNumber={page}&sortBy={ViewData["sortBy"]}", new()
+    @if (Model.PageCount > 1)
+    {
+        var sortBy = ViewData["sortBy"];
+        Func<int, string> pageUrl = page => sortBy == null ? $"?pageNumber={page}" : $"?pageNumber={page}&sortBy={sortBy}";
+
+        // First, last and the neighbours of the current page; 0 marks a gap.
+        var pages = new List<int>();
+        for (var i = 1; i <= Model.PageCount; i++)
         {
-            LiElementClasses = new[] { "pagination__item" },
-            PageClasses = new[] { "pagination__link" },
-            UlElementClasses = new[] { "pagination" },
-            MaximumPageNumbersToDisplay = 5,
-            DisplayEllipsesWhenNotShowingAllPageNumbers = false
-        })
-    </nav>
+            if (i == 1 || i == Model.PageCount || Math.Abs(i - Model.PageNumber) <= 1)
+            {
+                pages.Add(i);
+            }
+            else if (pages[^1] != 0)
+            {
+                pages.Add(0);
+            }
+        }
+
+        <nav class="pagination" aria-label="Pagination">
+            @if (Model.HasPreviousPage)
+            {
+                <a class="pagination__link pagination__link--prev" href="@pageUrl(Model.PageNumber - 1)" rel="prev">
+                    <svg class="icon icon--flip" aria-hidden="true"><use href="#i-chevron-right"></use></svg>Previous
+                </a>
+            }
+            else
+            {
+                <span class="pagination__link pagination__link--prev is-disabled">
+                    <svg class="icon icon--flip" aria-hidden="true"><use href="#i-chevron-right"></use></svg>Previous
+                </span>
+            }
+
+            <ol class="pagination__pages">
+                @foreach (var pageNumber in pages)
+                {
+                    if (pageNumber == 0)
+                    {
+                        <li class="pagination__ellipsis" aria-hidden="true">&hellip;</li>
+                    }
+                    else
+                    {
+                        <li>
+                            <a class="pagination__link" href="@pageUrl(pageNumber)" aria-current="@(pageNumber == Model.PageNumber ? "page" : null)">
+                                <span class="visually-hidden">Page </span>@pageNumber
+                            </a>
+                        </li>
+                    }
+                }
+            </ol>
+
+            @* Stands in for the page numbers on phones; screen readers always get it. *@
+            <p class="pagination__status">Page @Model.PageNumber of @Model.PageCount</p>
+
+            @if (Model.HasNextPage)
+            {
+                <a class="pagination__link pagination__link--next" href="@pageUrl(Model.PageNumber + 1)" rel="next">
+                    Next<svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                </a>
+            }
+            else
+            {
+                <span class="pagination__link pagination__link--next is-disabled">
+                    Next<svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                </span>
+            }
+        </nav>
+    }
 }

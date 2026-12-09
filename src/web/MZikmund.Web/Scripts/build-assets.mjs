@@ -14,7 +14,7 @@ const NM = join(ROOT, 'node_modules');
 // --- Fonts -------------------------------------------------------------------
 // Only latin + latin-ext are shipped. latin-ext carries the Czech diacritics
 // (ě š č ř ž ů ď ť ň, U+0100-02BA) and is fetched only when a page needs them.
-const FONTS = ['inter', 'source-serif-4', 'jetbrains-mono'];
+const FONTS = ['inter', 'jetbrains-mono'];
 const SUBSETS = ['latin', 'latin-ext'];
 
 const fontDir = join(ROOT, 'wwwroot', 'fonts');
@@ -43,8 +43,10 @@ const ICONS = [
 	'calendar3', 'arrow-left', 'arrow-up', 'inbox',
 	'circle-half', 'sun', 'moon-stars',
 	'play-circle', 'play-fill', 'file-earmark-pdf',
-	'list', 'link-45deg', 'check-lg', 'image', 'rss', 'tag', 'folder2-open',
-	'chevron-right',
+	'list', 'link-45deg', 'check-lg', 'copy', 'image', 'rss', 'tag', 'folder2-open',
+	'chevron-right', 'clock',
+	// Site shell and home page.
+	'house', 'journal-text', 'camera-video', 'box-arrow-up-right',
 	// Comments UI.
 	'chat-left-text', 'hand-thumbs-up', 'hand-thumbs-up-fill', 'reply', 'flag',
 	'trash3', 'person-circle', 'google', 'apple', 'envelope', 'x-lg', 'pencil',

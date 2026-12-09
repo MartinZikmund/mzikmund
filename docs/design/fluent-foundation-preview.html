@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fluent foundation — token specimen</title>
+  <!-- Run `npm run build:css` in src/web/MZikmund.Web first; the CSS is a build output. -->
+  <link rel="stylesheet" href="../../src/web/MZikmund.Web/wwwroot/css/site.css" />
+  <style>
+    /* Specimen-only scaffolding. Not part of the design system. */
+    @layer components {
+      .spec-bar { position: sticky; top: 0; z-index: 10; display: flex; gap: var(--mz-space-2); align-items: center; padding: var(--mz-space-2) var(--mz-gutter); background: var(--mz-acrylic); backdrop-filter: var(--mz-acrylic-blur); border-bottom: 1px solid var(--mz-stroke-divider); }
+      .spec-bar strong { margin-inline-end: auto; }
+      .spec-grid { display: grid; gap: var(--mz-grid-gap); grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); }
+      .spec-swatch { border: 1px solid var(--mz-stroke-card); border-radius: var(--mz-radius-card); overflow: hidden; background: var(--mz-card); }
+      .spec-swatch__chip { height: 4rem; border-bottom: 1px solid var(--mz-stroke-divider); }
+      .spec-swatch__name { padding: var(--mz-space-2) var(--mz-space-3); font: var(--mz-text-caption)/1.4 var(--mz-font-mono); }
+      .spec-surface { padding: var(--mz-card-padding); border-radius: var(--mz-radius-card); border: 1px solid var(--mz-stroke-card); }
+      .spec-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--mz-space-4); padding-block: var(--mz-space-3); border-bottom: 1px solid var(--mz-stroke-divider); }
+      .spec-row code { flex: 0 0 11rem; color: var(--mz-text-tertiary); }
+      .spec-space { height: 1rem; background: var(--mz-accent-fill); border-radius: 2px; }
+      .spec-input { min-height: var(--mz-control-height); padding-inline: var(--mz-space-3); background: var(--mz-control); border: 1px solid var(--mz-stroke-control); border-bottom-color: var(--mz-stroke-control-strong); border-radius: var(--mz-radius-control); }
+      .spec-input:focus { background: var(--mz-control-input-active); border-bottom: 2px solid var(--mz-accent-fill); outline: none; box-shadow: none; }
+      .spec-info { display: flex; gap: var(--mz-space-3); padding: var(--mz-space-3) var(--mz-space-4); border: 1px solid var(--mz-stroke-card); border-radius: var(--mz-radius-control); }
+    }
+  </style>
+</head>
+<body>
+  <div class="spec-bar">
+    <strong>Fluent foundation specimen</strong>
+    <button class="btn btn--standard" onclick="document.documentElement.removeAttribute('data-theme')">Auto</button>
+    <button class="btn btn--standard" onclick="document.documentElement.dataset.theme='light'">Light</button>
+    <button class="btn btn--standard" onclick="document.documentElement.dataset.theme='dark'">Dark</button>
+  </div>
+
+  <main class="site-main">
+    <div class="container">
+      <section class="section">
+        <p class="text-caption text-tertiary">TYPE RAMP</p>
+        <div class="spec-row"><code>display</code><span class="text-display">Display 40→68</span></div>
+        <div class="spec-row"><code>title-large</code><span class="text-title-large">Title Large 30→40</span></div>
+        <div class="spec-row"><code>title</code><span class="text-title">Title 24→28</span></div>
+        <div class="spec-row"><code>subtitle</code><span class="text-subtitle">Subtitle 20→22</span></div>
+        <div class="spec-row"><code>body-large</code><span class="text-body-large">Body Large 18 — leads and intros</span></div>
+        <div class="spec-row"><code>body-strong</code><span class="text-body-strong">Body Strong 16 SemiBold</span></div>
+        <div class="spec-row"><code>body</code><span class="text-body">Body 16 — UI copy, card excerpts</span></div>
+        <div class="spec-row"><code>caption</code><span class="text-caption text-secondary">Caption 13 — metadata, timestamps</span></div>
+      </section>
+
+      <section class="section--tight">
+        <p class="text-caption text-tertiary">READING (article body, --mz-measure)</p>
+        <div class="prose" style="max-width: var(--mz-measure)">
+          <h2>Building a NavigationView that feels native</h2>
+          <p>Uno Platform lets you write a single <code>NavigationView</code> in XAML and ship it to Windows, WebAssembly, iOS, Android, macOS and Linux. The reading column is capped at <strong>42rem</strong>, roughly 68 characters at this size, with a 1.7 line-height so long paragraphs stay comfortable. Links look <a href="#">like this one</a> and příliš žluťoučký kůň proves the Latin Extended subset.</p>
+          <p>Secondary paragraph to judge rhythm. Fluent uses SemiBold, never Bold, so <strong>emphasis</strong> stays calm next to <em>italic</em> text and inline <code>x:Bind</code> snippets.</p>
+        </div>
+      </section>
+
+      <section class="section--tight">
+        <p class="text-caption text-tertiary">SURFACES</p>
+        <div class="spec-grid">
+          <div class="spec-surface" style="background: var(--mz-bg-base)"><b>bg-base</b><br /><span class="text-secondary">Mica stand-in (page)</span></div>
+          <div class="spec-surface" style="background: var(--mz-layer)"><b>layer</b><br /><span class="text-secondary">Grouping region</span></div>
+          <div class="spec-surface" style="background: var(--mz-card); box-shadow: var(--mz-elev-layer)"><b>card + elev-layer</b><br /><span class="text-secondary">Card at rest</span></div>
+          <div class="spec-surface" style="background: var(--mz-card); box-shadow: var(--mz-elev-card)"><b>card + elev-card</b><br /><span class="text-secondary">Card hover</span></div>
+          <div class="spec-surface" style="background: var(--mz-acrylic); backdrop-filter: var(--mz-acrylic-blur); border-color: var(--mz-stroke-flyout); box-shadow: var(--mz-elev-flyout)"><b>acrylic + elev-flyout</b><br /><span class="text-tertiary">Flyout / drawer (tertiary text)</span></div>
+          <div class="spec-surface" style="background: var(--mz-bg-elevated); box-shadow: var(--mz-elev-dialog)"><b>bg-elevated + elev-dialog</b><br /><span class="text-secondary">Dialog</span></div>
+        </div>
+      </section>
+
+      <section class="section--tight">
+        <p class="text-caption text-tertiary">CONTROLS</p>
+        <div class="cluster">
+          <button class="btn btn--accent">Accent</button>
+          <button class="btn btn--standard">Standard</button>
+          <button class="btn btn--subtle">Subtle</button>
+          <button class="btn btn--accent btn--lg">Accent large</button>
+          <input class="spec-input" placeholder="Text input placeholder" />
+          <a href="#">Hyperlink</a>
+        </div>
+        <div class="stack mt-5" style="max-width: var(--mz-measure)">
+          <div class="spec-info" style="background: var(--mz-success-bg)"><b style="color: var(--mz-success)">Success</b> Comment posted.</div>
+          <div class="spec-info" style="background: var(--mz-caution-bg)"><b style="color: var(--mz-caution)">Caution</b> Your session is about to expire.</div>
+          <div class="spec-info" style="background: var(--mz-critical-bg)"><b style="color: var(--mz-critical)">Critical</b> Something went wrong.</div>
+        </div>
+      </section>
+
+      <section class="section--tight">
+        <p class="text-caption text-tertiary">ACCENT RAMP</p>
+        <div class="spec-grid">
+          <div class="spec-swatch"><div class="spec-swatch__chip" style="background: var(--mz-accent-light-3)"></div><div class="spec-swatch__name">accent-light-3</div></div>
+          <div class="spec-swatch"><div class="spec-swatch__chip" style="background: var(--mz-accent-light-2)"></div><div class="spec-swatch__name">accent-light-2</div></div>
+          <div class="spec-swatch"><div class="spec-swatch__chip" style="background: var(--mz-accent-light-1)"></div><div class="spec-swatch__name">accent-light-1</div></div>
+          <div class="spec-swatch"><div class="spec-swatch__chip" style="background: var(--mz-accent)"></div><div class="spec-swatch__name">accent</div></div>
+          <div class="spec-swatch"><div class="spec-swatch__chip" style="background: var(--mz-accent-dark-1)"></div><div class="spec-swatch__name">accent-dark-1</div></div>
+          <div class="spec-swatch"><div class="spec-swatch__chip" style="background: var(--mz-accent-dark-2)"></div><div class="spec-swatch__name">accent-dark-2</div></div>
+          <div class="spec-swatch"><div class="spec-swatch__chip" style="background: var(--mz-accent-fill)"></div><div class="spec-swatch__name">accent-fill (themed)</div></div>
+          <div class="spec-swatch"><div class="spec-swatch__chip" style="background: var(--mz-accent-subtle-strong)"></div><div class="spec-swatch__name">accent-subtle-strong</div></div>
+        </div>
+      </section>
+
+      <section class="section--tight">
+        <p class="text-caption text-tertiary">SPACING (4px grid)</p>
+        <div class="stack">
+          <div class="cluster"><code>space-1 · 4</code><div class="spec-space" style="width: var(--mz-space-1)"></div></div>
+          <div class="cluster"><code>space-2 · 8</code><div class="spec-space" style="width: var(--mz-space-2)"></div></div>
+          <div class="cluster"><code>space-3 · 12</code><div class="spec-space" style="width: var(--mz-space-3)"></div></div>
+          <div class="cluster"><code>space-4 · 16</code><div class="spec-space" style="width: var(--mz-space-4)"></div></div>
+          <div class="cluster"><code>space-5 · 24</code><div class="spec-space" style="width: var(--mz-space-5)"></div></div>
+          <div class="cluster"><code>space-6 · 32</code><div class="spec-space" style="width: var(--mz-space-6)"></div></div>
+          <div class="cluster"><code>space-8 · 48</code><div class="spec-space" style="width: var(--mz-space-8)"></div></div>
+          <div class="cluster"><code>space-9 · 64</code><div class="spec-space" style="width: var(--mz-space-9)"></div></div>
+          <div class="cluster"><code>space-10 · 96</code><div class="spec-space" style="width: var(--mz-space-10)"></div></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

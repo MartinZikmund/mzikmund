@@ -3,45 +3,47 @@
     var postDate = Model.PublishedDate ?? Model.LastModifiedDate;
     var showAbsoluteDate = postDate.HasValue && (DateTimeOffset.UtcNow - postDate.Value).TotalDays > 30;
     var categories = Model.Categories ?? Array.Empty<Category>();
-    var hasHeroImage = Model.HeroImageUrl is not null;
-    var mediaClass = hasHeroImage ? "card__media" : "card__media card__media--empty";
 }
 <article class="card">
-    @* aria-hidden deliberately NOT on this container: it also holds the category
-       badges, so hiding it removed every category name from the accessibility
-       tree on posts with no hero image. The placeholder svg carries its own. *@
-    <div class="@mediaClass">
-        @if (Model.HeroImageUrl is not null)
-        {
-            <img class="card__image" src="@Model.HeroImageUrl" alt="@Model.HeroImageAlt" loading="lazy">
-        }
-        else
-        {
-            <svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg>
-        }
+    @if (Model.HeroImageUrl is not null)
+    {
+        <div class="card__media">
+            <img class="card__image" src="@Model.HeroImageUrl" alt="@Model.HeroImageAlt" loading="lazy" decoding="async">
+        </div>
+    }
+    else
+    {
+        <div class="card__media card__media--empty" aria-hidden="true">
+            <img class="card__placeholder" src="~/img/logo.png" width="48" height="48" alt="" loading="lazy">
+        </div>
+    }
+    <div class="card__body">
+        @* Real links, so they sit above .card__link::after (see _card.scss). *@
         @if (categories.Length > 0)
         {
-            <div class="card__badges">
+            <ul class="card__categories" aria-label="@Localizer["Categories"]">
                 @foreach (var category in categories)
                 {
-                    <span class="badge">@category.DisplayName</span>
+                    <li><a class="badge badge--subtle" asp-page="/Blog/CategoryPostList" asp-route-categoryName="@category.RouteName">@category.DisplayName</a></li>
                 }
-            </div>
+            </ul>
         }
-    </div>
-    <div class="card__body">
-        <div class="meta">
-            <span class="meta__item">
-                <svg class="icon" aria-hidden="true"><use href="#i-calendar3"></use></svg>
-                @if (showAbsoluteDate && postDate.HasValue)
-                {
-                    @postDate.Value.ToString("MMM d, yyyy")
-                }
-                else
-                {
-                    @postDate.Humanize()
-                }
-            </span>
+        <h3 class="card__title">
+            <a class="card__link" asp-page="/Blog/Post" asp-route-routename="@Model.RouteName">@Model.Title</a>
+        </h3>
+        <div class="card__excerpt">
+            @Html.Raw(Model.Abstract)
+        </div>
+        <div class="card__footer meta">
+            @if (postDate.HasValue)
+            {
+                <span class="meta__item">
+                    <svg class="icon" aria-hidden="true"><use href="#i-calendar3"></use></svg>
+                    <time datetime="@postDate.Value.ToString("yyyy-MM-dd")">
+                        @(showAbsoluteDate ? postDate.Value.ToString("MMM d, yyyy") : postDate.Humanize())
+                    </time>
+                </span>
+            }
             @if (Model.ReadingTimeMinutes > 0)
             {
                 <span class="meta__item">
@@ -49,18 +51,6 @@
                     @Model.ReadingTimeMinutes min read
                 </span>
             }
-        </div>
-        <h3 class="card__title">
-            <a class="card__link" asp-page="/Blog/Post" asp-route-routename="@Model.RouteName" aria-label="Read blog post: @Model.Title">@Model.Title</a>
-        </h3>
-        <div class="card__excerpt">
-            @Html.Raw(Model.Abstract)
-        </div>
-        <div class="card__footer">
-            <span class="btn btn--sm btn--accent-subtle">
-                @Localizer["Read more"]
-                <span class="btn__arrow">→</span>
-            </span>
         </div>
     </div>
 </article>

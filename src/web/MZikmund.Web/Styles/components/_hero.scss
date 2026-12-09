@@ -1,217 +1,252 @@
 // =============================================================================
-// Heroes — home and blog post.
+// Heroes — home, page headers and blog post.
 // =============================================================================
+
+@use "../mixins" as mz;
 
 @layer components {
 
-	// --- Home hero -----------------------------------------------------------
-	// Mica-inspired: a tinted accent wash bled through a fine noise texture, so
-	// the surface has depth without an image.
-	.hero {
-		position: relative;
-		overflow: hidden;
-		background-color: var(--mz-bg-tertiary);
-		border-block-end: 1px solid var(--mz-stroke-divider);
-		padding-block: var(--mz-space-9) var(--mz-space-8);
+  // --- Home hero -------------------------------------------------------------
+  // No band and no wash of its own: it sits straight on the Mica backdrop.
+  // Introduction on the left, a Settings-style list of ways in on the right.
+  .hero {
+    --hero-tile-size: 2.5rem;
+    --hero-icon-size: 1.25rem;
+    --hero-stagger: var(--mz-duration-faster);
 
-		@media (min-width: 48rem) {
-			padding-block: var(--mz-space-10) var(--mz-space-9);
-		}
-	}
+    padding-block: var(--mz-section-gap) var(--mz-space-6);
+  }
 
-	// Accent glow, offset to the top-right so it doesn't sit behind the text.
-	.hero::before {
-		content: "";
-		position: absolute;
-		inset-block-start: -30%;
-		inset-inline-end: -10%;
-		width: min(48rem, 90%);
-		aspect-ratio: 1;
-		background: radial-gradient(circle at center, var(--mz-accent-subtle-strong), transparent 62%);
-		pointer-events: none;
-	}
+  .hero__inner {
+    display: grid;
+    align-items: center;
+    gap: var(--mz-space-8);
 
-	// Mica-like grain. An inline SVG turbulence keeps it dependency-free and
-	// costs nothing to download.
-	.hero::after {
-		content: "";
-		position: absolute;
-		inset: 0;
-		opacity: 0.4;
-		mix-blend-mode: overlay;
-		pointer-events: none;
-		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
-	}
+    @include mz.up(lg) {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--mz-space-9);
+    }
+  }
 
-	.hero__inner {
-		position: relative;
-		z-index: 1;
-		max-width: 46rem;
-	}
+  .hero__intro {
+    min-width: 0;
+  }
 
-	.hero__eyebrow {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--mz-space-2);
-		margin-block-end: var(--mz-space-4);
-		padding: var(--mz-space-1) var(--mz-space-3);
-		border-radius: var(--mz-radius-pill);
-		background-color: var(--mz-accent-subtle);
-		color: var(--mz-accent-text);
-		font-size: var(--mz-text-caption);
-		font-weight: var(--mz-weight-semibold);
-		letter-spacing: var(--mz-tracking-wide);
-	}
+  .hero__greeting {
+    @include mz.type(body-large);
+    color: var(--mz-text-secondary);
+    margin-block-end: var(--mz-space-1);
+  }
 
-	.hero__title {
-		font-size: var(--mz-text-display);
-		font-weight: var(--mz-weight-semibold);
-		line-height: var(--mz-leading-tight);
-		letter-spacing: var(--mz-tracking-tight);
-		margin-block-end: var(--mz-space-4);
-	}
+  .hero__title {
+    @include mz.type(display);
+    margin-block-end: var(--mz-space-5);
+  }
 
-	// Accent rule beneath the name.
-	.hero__rule {
-		width: 3.5rem;
-		height: 4px;
-		border-radius: var(--mz-radius-pill);
-		background-color: var(--mz-accent-text);
-		margin-block-end: var(--mz-space-5);
-	}
+  .hero__lead {
+    @include mz.type(body-large);
+    color: var(--mz-text-secondary);
+    max-width: var(--mz-measure-narrow);
+  }
 
-	.hero__lead {
-		font-size: var(--mz-text-body-large);
-		line-height: var(--mz-leading-relaxed);
-		color: var(--mz-text-secondary);
-		max-width: 46ch;
-		margin-block-end: var(--mz-space-6);
-	}
+  // Credentials, each marked with the same accent pill as the selected nav item.
+  .hero__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mz-space-2) var(--mz-space-5);
+    list-style: none;
+    padding: 0;
+    margin-block: var(--mz-space-5) var(--mz-space-6);
+    @include mz.type(body-small);
+  }
 
-	.hero__actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--mz-space-3);
-		margin-block-end: var(--mz-space-7);
-	}
+  .hero__fact {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mz-space-2);
 
-	// Structured metadata rather than marketing copy.
-	.hero__topics {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--mz-space-2) var(--mz-space-3);
-		color: var(--mz-text-tertiary);
-		font-size: var(--mz-text-caption);
-		font-weight: var(--mz-weight-medium);
-		letter-spacing: var(--mz-tracking-wide);
-	}
+    &::before {
+      content: "";
+      flex-shrink: 0;
+      width: 3px;
+      height: var(--mz-space-3);
+      border-radius: var(--mz-radius-pill);
+      background-color: var(--mz-accent-fill);
+    }
+  }
 
-	.hero__topic-sep {
-		color: var(--mz-text-disabled);
-	}
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mz-space-3);
+  }
 
-	// --- Page header (blog index, categories, tags, videos) ------------------
-	//
-	// No bottom rule: the content below sits on its own layered surface, so a
-	// divider here is a second boundary doing the first one's job.
-	.page-header {
-		padding-block: var(--mz-space-7) var(--mz-space-5);
-	}
+  // Ways in — a stack of SettingsCard-like rows, each one a single link.
+  .hero__paths ul {
+    display: grid;
+    gap: var(--mz-space-1);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
 
-	// Page titles use the Title step (28px), not TitleLarge — the Fluent ramp
-	// reserves TitleLarge for hero and feature headings. Only the home hero
-	// goes bigger, via Display.
-	.page-header__title {
-		font-size: var(--mz-text-title);
-		margin-block-end: var(--mz-space-2);
-	}
+  .hero__path {
+    @include mz.surface-card;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--mz-space-4);
+    padding: var(--mz-space-3) var(--mz-space-4);
+    color: var(--mz-text-primary);
+    text-decoration: none;
 
-	.page-header__lead {
-		color: var(--mz-text-secondary);
-		font-size: var(--mz-text-body-large);
-		max-width: 56ch;
-	}
+    // The subtle fill is translucent, so it is layered over the opaque card.
+    @include mz.hover {
+      background-image: linear-gradient(var(--mz-subtle-hover), var(--mz-subtle-hover));
+    }
 
-	// Forward actions only ("Browse by category", "Subscribe") — things the
-	// visitor might go on to do, not the way back.
-	.page-header__actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--mz-space-2);
-		margin-block-start: var(--mz-space-4);
-	}
+    &:active {
+      background-image: linear-gradient(var(--mz-subtle-pressed), var(--mz-subtle-pressed));
+    }
 
-	// --- Blog post hero ------------------------------------------------------
-	// Restructured: the image is a banner, and the title sits on a solid layered
-	// surface below it. Previously the title was overlaid on the image behind a
-	// gradient, so legibility depended entirely on which image had been uploaded.
-	.post-hero {
-		border-block-end: 1px solid var(--mz-stroke-divider);
-		background-color: var(--mz-bg-tertiary);
-	}
+    &:focus-visible {
+      @include mz.focus-ring($shadow: var(--mz-elev-layer));
+      border-radius: var(--mz-radius-card);
+    }
+  }
 
-	.post-hero__banner {
-		position: relative;
-		width: 100%;
-		aspect-ratio: 21 / 9;
-		max-height: 26rem;
-		overflow: hidden;
-		background-color: var(--mz-bg-secondary);
+  .hero__path-icon {
+    display: grid;
+    place-items: center;
+    width: var(--hero-tile-size);
+    height: var(--hero-tile-size);
+    border-radius: var(--mz-radius-control);
+    background-color: var(--mz-accent-subtle);
+    color: var(--mz-accent-text);
 
-		@media (max-width: 47.99rem) {
-			aspect-ratio: 16 / 9;
-		}
-	}
+    .icon {
+      width: var(--hero-icon-size);
+      height: var(--hero-icon-size);
+    }
+  }
 
-	.post-hero__image {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-	}
+  .hero__path-title {
+    display: block;
+    @include mz.type(body-strong);
+  }
 
-	// Soft fade into the title surface so the join doesn't read as a hard seam.
-	.post-hero__banner::after {
-		content: "";
-		position: absolute;
-		inset-inline: 0;
-		inset-block-end: 0;
-		height: 30%;
-		background: linear-gradient(to top, var(--mz-bg-tertiary), transparent);
-		pointer-events: none;
-	}
+  .hero__path-text {
+    display: block;
+    color: var(--mz-text-secondary);
+    @include mz.type(body-small);
+  }
 
-	.post-hero__body {
-		padding-block: var(--mz-space-6) var(--mz-space-7);
-	}
+  .hero__path-chevron {
+    color: var(--mz-text-tertiary);
+    transition: translate var(--mz-duration-fast) var(--mz-ease-standard);
+  }
 
-	.post-hero__inner {
-		max-width: var(--mz-measure);
-		margin-inline: auto;
-	}
+  @media (hover: hover) {
+    .hero__path:hover .hero__path-chevron {
+      translate: var(--mz-space-half) 0;
+    }
+  }
 
-	.post-hero__categories {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--mz-space-2);
-		margin-block-end: var(--mz-space-4);
-	}
+  // --- Home page body --------------------------------------------------------
+  // Consecutive sections would otherwise stack two full section gaps.
+  .home .section + .section {
+    padding-block-start: 0;
+  }
 
-	.post-hero__title {
-		font-size: var(--mz-text-title-large);
-		line-height: var(--mz-leading-tight);
-		letter-spacing: var(--mz-tracking-tight);
-		margin-block-end: var(--mz-space-4);
-		text-wrap: balance;
-	}
+  // .site-main already pads the end of the page.
+  .home .section:last-child {
+    padding-block-end: 0;
+  }
 
-	.post-hero__meta {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--mz-space-2) var(--mz-space-4);
-		color: var(--mz-text-tertiary);
-		font-size: var(--mz-text-caption);
-		font-weight: var(--mz-weight-medium);
-	}
+  // Closing invitation: a quiet layer, not a second hero.
+  .home-cta {
+    @include mz.surface-layer;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mz-space-5);
+    padding: var(--mz-card-padding);
+
+    @include mz.up(md) {
+      padding: var(--mz-space-6);
+    }
+  }
+
+  .home-cta__title {
+    @include mz.type(subtitle);
+    margin-block-end: var(--mz-space-1);
+  }
+
+  .home-cta__text {
+    color: var(--mz-text-secondary);
+    max-width: var(--mz-measure-narrow);
+  }
+
+  .home-cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mz-space-3);
+  }
+
+  // --- Page header (blog index, categories, tags, videos, contact) -----------
+  // No bottom rule: the content below sits on its own surfaces, so a divider
+  // here would be a second boundary doing the first one's job.
+  .page-header {
+    padding-block: var(--mz-space-7) var(--mz-space-5);
+
+    @include mz.up(md) {
+      padding-block: var(--mz-space-8) var(--mz-space-6);
+    }
+  }
+
+  .page-header__title {
+    @include mz.type(title-large);
+    margin-block-end: var(--mz-space-3);
+  }
+
+  .page-header__lead {
+    @include mz.type(body-large);
+    color: var(--mz-text-secondary);
+    max-width: var(--mz-measure-narrow);
+  }
+
+  // Forward actions only ("Browse by category", "Subscribe") — things the
+  // visitor might go on to do, not the way back.
+  .page-header__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mz-space-2);
+    margin-block-start: var(--mz-space-5);
+  }
+}
+
+// --- Motion ------------------------------------------------------------------
+@layer components {
+
+  // Home hero entrance — the one orchestrated moment on the site. Plays once
+  // on load: the introduction first, then the rows of the list, one by one.
+  @include mz.motion-safe {
+    .hero__intro > *,
+    .hero__paths li {
+      animation: mz-fade-up var(--mz-duration-slow) var(--mz-ease-entrance) both;
+    }
+
+    @for $i from 2 through 5 {
+      .hero__intro > :nth-child(#{$i}) {
+        animation-delay: calc(var(--hero-stagger) * #{$i - 1});
+      }
+    }
+
+    @for $i from 1 through 4 {
+      .hero__paths li:nth-child(#{$i}) {
+        animation-delay: calc(var(--hero-stagger) * #{$i + 2});
+      }
+    }
+  }
 }

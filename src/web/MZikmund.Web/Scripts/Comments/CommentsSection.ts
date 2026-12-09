@@ -189,6 +189,13 @@ export class CommentsSection {
 			void this.submit();
 		});
 
+		for (const link of this.root.querySelectorAll<HTMLAnchorElement>("[data-comment-sort]")) {
+			link.addEventListener("click", (e) => {
+				e.preventDefault();
+				void this.switchSort(link);
+			});
+		}
+
 		this.root.querySelector<HTMLButtonElement>("[data-comment-cancel-reply]")
 			?.addEventListener("click", () => this.setReplyTarget(null, null));
 
@@ -793,6 +800,55 @@ export class CommentsSection {
 		}
 	}
 
+	/** Swaps the list in place; following the link would reload the page and jump it to the top and back. */
+	private async switchSort(link: HTMLAnchorElement): Promise<void> {
+		const sort: CommentSort = link.dataset.commentSort === "new" ? "new" : "top";
+		if (sort === this.sort) {
+			return;
+		}
+
+		this.list.setAttribute("aria-busy", "true");
+		try {
+			const response = await getComments(this.postId, sort, 1);
+
+			// Hold the old height until the new list has laid out, so the page below doesn't jump.
+			// The same comments in another order: with none, the empty state stays as it is.
+			if (response.data.length > 0) {
+				this.list.style.minHeight = `${this.list.offsetHeight}px`;
+				this.list.replaceChildren(...response.data.map((comment) => this.render(comment, false)));
+				requestAnimationFrame(() => this.list.style.removeProperty("min-height"));
+			}
+
+			this.sort = sort;
+			this.page = 1;
+			this.firstPage = 1;
+			this.earlierWrap?.remove();
+			this.earlierWrap = null;
+			this.total = response.totalCount;
+			this.syncTotal();
+			this.syncLoadMore();
+
+			for (const other of this.root.querySelectorAll<HTMLAnchorElement>("[data-comment-sort]")) {
+				const active = other === link;
+				other.classList.toggle("is-active", active);
+				if (active) {
+					other.setAttribute("aria-current", "true");
+				} else {
+					other.removeAttribute("aria-current");
+				}
+			}
+
+			const url = new URL(window.location.href);
+			url.searchParams.set("sort", sort);
+			url.searchParams.delete("comment");
+			window.history.replaceState(window.history.state, "", url);
+		} catch {
+			window.location.href = link.href;
+		} finally {
+			this.list.removeAttribute("aria-busy");
+		}
+	}
+
 	private syncTotal(): void {
 		if (this.totalEl) {
 			this.totalEl.textContent = String(this.total);
@@ -852,7 +908,7 @@ export class CommentsSection {
 		editor.className = "comment__editor";
 
 		const input = document.createElement("textarea");
-		input.className = "comment__editor-input";
+		input.className = "input comment__editor-input";
 		input.rows = 4;
 		input.maxLength = MaxLength;
 		input.value = known.content;

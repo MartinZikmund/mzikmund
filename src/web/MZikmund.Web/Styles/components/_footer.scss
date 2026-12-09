@@ -1,96 +1,163 @@
 // =============================================================================
-// Site footer.
+// Site footer — a recessed band below the content.
 // =============================================================================
+
+@use "../mixins" as mz;
 
 @layer components {
 
-	.site-footer {
-		flex-shrink: 0;
-		margin-block-start: auto;
-		background-color: var(--mz-bg-tertiary);
-		border-block-start: 1px solid var(--mz-stroke-divider);
-		padding-block: var(--mz-space-7) var(--mz-space-5);
-	}
+  .site-footer {
+    flex-shrink: 0;
+    margin-block-start: auto;
+    background-color: var(--mz-bg-secondary);
+    border-block-start: 1px solid var(--mz-stroke-divider);
+    padding-block: var(--mz-space-7) max(var(--mz-space-5), env(safe-area-inset-bottom));
+    color: var(--mz-text-secondary);
+    @include mz.type(body-small);
 
-	.site-footer__main {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--mz-space-5);
-	}
+    --footer-icon-size: 1.125rem;
+  }
 
-	.site-footer__brand {
-		display: flex;
-		align-items: center;
-		gap: var(--mz-space-3);
-		color: var(--mz-text-secondary);
-		font-size: var(--mz-text-caption);
-		text-decoration: none;
+  // Stacked on phones; brand left, links and social right from md.
+  .site-footer__main {
+    display: grid;
+    gap: var(--mz-space-5);
 
-		img {
-			width: 1.75rem;
-			height: auto;
-			opacity: 0.85;
-		}
+    @include mz.up(md) {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
+      column-gap: var(--mz-space-8);
+    }
+  }
 
-		&:hover {
-			color: var(--mz-text-primary);
-		}
-	}
+  .site-footer__about {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mz-space-2);
 
-	.site-footer__social {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--mz-space-1);
-		list-style: none;
-		padding: 0;
-		margin: 0;
-	}
+    @include mz.up(md) {
+      grid-row: span 2;
+    }
+  }
 
-	.site-footer__social-link {
-		display: grid;
-		place-items: center;
-		width: 2.25rem;
-		height: 2.25rem;
-		border-radius: var(--mz-radius-control);
-		color: var(--mz-text-secondary);
-		transition:
-			background-color var(--mz-duration-fast) var(--mz-ease-standard),
-			color var(--mz-duration-fast) var(--mz-ease-standard);
+  .site-footer__brand {
+    display: inline-flex;
+    align-items: center;
+    align-self: start;
+    gap: var(--mz-space-3);
+    min-height: var(--mz-touch-target);
+    color: var(--mz-text-primary);
+    @include mz.type(body-strong);
+    text-decoration: none;
 
-		.icon {
-			width: 1.125rem;
-			height: 1.125rem;
-		}
+    img {
+      width: var(--mz-space-6);
+      height: auto;
+    }
+  }
 
-		&:hover {
-			background-color: var(--mz-shimmer);
-			color: var(--mz-accent-text);
-		}
-	}
+  .site-footer__tagline {
+    max-width: var(--mz-measure-narrow);
+  }
 
-	.site-footer__meta {
-		margin-block-start: var(--mz-space-5);
-		padding-block-start: var(--mz-space-4);
-		border-block-start: 1px solid var(--mz-stroke-divider);
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--mz-space-3);
-		color: var(--mz-text-tertiary);
-		font-size: 0.75rem;
+  .site-footer__nav,
+  .site-footer__social {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    list-style: none;
+    padding: 0;
+    margin: 0;
 
-		a {
-			color: inherit;
-			text-decoration: none;
+    @include mz.up(md) {
+      justify-content: end;
+    }
+  }
 
-			&:hover {
-				color: var(--mz-accent-text);
-				text-decoration: underline;
-			}
-		}
-	}
+  // Quiet text links: no fill, so the first label lines up with the text above.
+  .site-footer__nav {
+    gap: 0 var(--mz-space-5);
+  }
+
+  .site-footer__nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--mz-control-height);
+    border-radius: var(--mz-radius-control);
+    color: var(--mz-text-secondary);
+    text-decoration: none;
+
+    @include mz.hover {
+      color: var(--mz-text-primary);
+      text-decoration: underline;
+    }
+  }
+
+  .site-footer__social {
+    gap: var(--mz-space-1);
+  }
+
+  .site-footer__social-link {
+    display: grid;
+    place-items: center;
+    width: var(--mz-touch-target);
+    height: var(--mz-touch-target);
+    border-radius: var(--mz-radius-control);
+    color: var(--mz-text-secondary);
+    transition:
+      background-color var(--mz-duration-fast) var(--mz-ease-standard),
+      color var(--mz-duration-fast) var(--mz-ease-standard);
+
+    .icon {
+      width: var(--footer-icon-size);
+      height: var(--footer-icon-size);
+    }
+
+    @include mz.hover {
+      background-color: var(--mz-subtle-hover);
+      color: var(--mz-text-primary);
+    }
+
+    &:active {
+      background-color: var(--mz-subtle-pressed);
+    }
+  }
+
+  .site-footer__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mz-space-1) var(--mz-space-5);
+    margin-block-start: var(--mz-space-5);
+    padding-block-start: var(--mz-space-4);
+    border-block-start: 1px solid var(--mz-stroke-divider);
+    color: var(--mz-text-tertiary);
+    @include mz.type(caption);
+
+    // Version stamp sits at the far end when there is room.
+    > :last-child:not(:first-child) {
+      @include mz.up(md) {
+        margin-inline-start: auto;
+      }
+    }
+
+    a {
+      color: inherit;
+      text-decoration: underline;
+      @include mz.touch-hit-area;
+
+      @include mz.hover {
+        color: var(--mz-text-primary);
+      }
+    }
+  }
+}
+
+// --- Motion ------------------------------------------------------------------
+@layer components {
+
+  // Named so the page transition holds the footer still (see _motion.scss).
+  .site-footer {
+    view-transition-name: site-footer;
+  }
 }

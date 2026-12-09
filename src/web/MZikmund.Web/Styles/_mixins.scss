@@ -1,0 +1,199 @@
+// =============================================================================
+// Sass-only helpers: breakpoints, type ramp, focus ring, surfaces.
+// Emits no CSS on its own. In a component: @use "../mixins" as mz;
+// =============================================================================
+
+// Keep in sync with docs/design/fluent-redesign.md and the two JS constants:
+// SiteNav.ts (md) and TableOfContents.ts StackedBreakpoint (xl).
+@use "sass:map";
+
+$breakpoints: (
+  sm: 40rem, //   640 — large phones, landscape
+  md: 48rem, //   768 — tablets; nav bar replaces the drawer
+  lg: 64rem, //  1024 — small laptops
+  xl: 80rem, //  1280 — desktop; article gains the TOC rail
+  xxl: 100rem // 1600 — large / ultrawide
+);
+
+@function bp($name) {
+  @if not map.has-key($breakpoints, $name) {
+    @error "Unknown breakpoint `#{$name}`.";
+  }
+
+  @return map.get($breakpoints, $name);
+}
+
+// Mobile-first: styles apply from the breakpoint up.
+@mixin up($name) {
+  @media (min-width: #{bp($name)}) {
+    @content;
+  }
+}
+
+@mixin down($name) {
+  @media (max-width: #{bp($name) - 0.01rem}) {
+    @content;
+  }
+}
+
+@mixin between($from, $to) {
+  @media (min-width: #{bp($from)}) and (max-width: #{bp($to) - 0.01rem}) {
+    @content;
+  }
+}
+
+// Hover styles only where hover exists, so touch devices get no sticky hover.
+@mixin hover {
+  @media (hover: hover) {
+    &:hover {
+      @content;
+    }
+  }
+}
+
+@mixin motion-safe {
+  @media (prefers-reduced-motion: no-preference) {
+    @content;
+  }
+}
+
+@mixin forced-colors {
+  @media (forced-colors: active) {
+    @content;
+  }
+}
+
+// --- Type ramp ---------------------------------------------------------------
+// One entry per Fluent text style, so size, line-height, weight and tracking
+// always travel together.
+$type-ramp: (
+  caption: (size: var(--mz-text-caption), leading: 1.4, weight: var(--mz-weight-regular), tracking: 0),
+  body-small: (size: var(--mz-text-body-small), leading: 1.45, weight: var(--mz-weight-regular), tracking: 0),
+  body: (size: var(--mz-text-body), leading: var(--mz-leading-normal), weight: var(--mz-weight-regular), tracking: 0),
+  body-strong: (size: var(--mz-text-body), leading: var(--mz-leading-normal), weight: var(--mz-weight-semibold), tracking: 0),
+  body-large: (size: var(--mz-text-body-large), leading: var(--mz-leading-normal), weight: var(--mz-weight-regular), tracking: 0),
+  reading: (size: var(--mz-text-reading), leading: var(--mz-leading-relaxed), weight: var(--mz-weight-regular), tracking: 0),
+  subtitle: (size: var(--mz-text-subtitle), leading: 1.35, weight: var(--mz-weight-semibold), tracking: 0, display: true),
+  title: (size: var(--mz-text-title), leading: 1.25, weight: var(--mz-weight-semibold), tracking: var(--mz-tracking-snug), display: true),
+  title-large: (size: var(--mz-text-title-large), leading: var(--mz-leading-tight), weight: var(--mz-weight-semibold), tracking: var(--mz-tracking-tight), display: true),
+  display: (size: var(--mz-text-display), leading: 1.1, weight: var(--mz-weight-semibold), tracking: var(--mz-tracking-tight), display: true)
+);
+
+@mixin type($style) {
+  @if not map.has-key($type-ramp, $style) {
+    @error "Unknown type style `#{$style}`.";
+  }
+
+  $s: map.get($type-ramp, $style);
+
+  font-size: map.get($s, size);
+  line-height: map.get($s, leading);
+  font-weight: map.get($s, weight);
+  letter-spacing: map.get($s, tracking);
+
+  @if map.get($s, display) {
+    font-family: var(--mz-font-display);
+  }
+}
+
+// --- Focus -------------------------------------------------------------------
+// Fluent's double ring: 2px outer stroke plus a 1px inner stroke of the
+// opposite tone, so it reads on any surface. Applied globally in _base.scss;
+// use this only where a component must restate it (e.g. :focus-within), or
+// pass the component's own shadow as $shadow so the ring does not replace it.
+@mixin focus-ring($offset: 1px, $shadow: null) {
+  outline: 2px solid var(--mz-focus-outer);
+  outline-offset: $offset;
+
+  @if $shadow {
+    box-shadow: 0 0 0 1px var(--mz-focus-inner), #{$shadow};
+  }
+  @else {
+    box-shadow: 0 0 0 1px var(--mz-focus-inner);
+  }
+}
+
+// --- Surfaces ----------------------------------------------------------------
+// Card: content resting on the page.
+@mixin surface-card {
+  background-color: var(--mz-card);
+  border: 1px solid var(--mz-stroke-card);
+  border-radius: var(--mz-radius-card);
+  box-shadow: var(--mz-elev-layer);
+}
+
+// Layer: a grouping region one step above the Mica base (rails, panels).
+@mixin surface-layer {
+  background-color: var(--mz-layer);
+  border: 1px solid var(--mz-stroke-card);
+  border-radius: var(--mz-radius-card);
+}
+
+// Acrylic: transient, light-dismiss surfaces only (flyouts, drawer, menus).
+// Must be in the top layer (popover/dialog) or the blur samples its ancestor.
+@mixin surface-acrylic {
+  background-color: var(--mz-acrylic);
+  backdrop-filter: var(--mz-acrylic-blur);
+  border: 1px solid var(--mz-stroke-flyout);
+  border-radius: var(--mz-radius-overlay);
+  box-shadow: var(--mz-elev-flyout);
+}
+
+// Standard control (button, input chrome): fill, stroke and the weighted edge
+// that makes a WinUI control look raised.
+@mixin surface-control {
+  background-color: var(--mz-control);
+  border: 1px solid var(--mz-stroke-control);
+  border-radius: var(--mz-radius-control);
+  box-shadow: var(--mz-control-edge);
+}
+
+// --- Misc --------------------------------------------------------------------
+@mixin touch-target($size: var(--mz-touch-target)) {
+  min-width: $size;
+  min-height: $size;
+}
+
+// Grows the tappable area to 44px on touch without changing the visual size.
+// Takes ::after, so only for elements that don't already use it.
+@mixin touch-hit-area {
+  @media (pointer: coarse) {
+    position: relative;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 50% auto auto 50%;
+      min-width: 100%;
+      width: var(--mz-touch-target);
+      height: var(--mz-touch-target);
+      translate: -50% -50%;
+    }
+  }
+}
+
+@mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin line-clamp($lines) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: $lines;
+  line-clamp: $lines;
+  overflow: hidden;
+}
+
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

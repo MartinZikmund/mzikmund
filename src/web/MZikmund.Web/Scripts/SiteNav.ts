@@ -1,14 +1,15 @@
 /**
- * Mobile navigation toggle. Replaces Bootstrap's Collapse plugin.
+ * Navigation pane for small screens — NavigationView in LeftMinimal mode.
  *
- * The old markup had one toggler driving TWO separate .navbar-collapse
- * panels via a class selector, and an aria-controls pointing at an id that
- * did not exist. The panel is now a single element with a real id.
+ * The pane is a modal <dialog>, so the platform supplies the focus trap, the
+ * inert page behind it, Escape and the top layer. What is left for us: the
+ * toggle's aria-expanded, closing on a scrim click, returning focus, and
+ * getting out of the way when the viewport grows into the top-nav layout.
+ * Scroll lock is CSS (`html:has(.site-drawer[open])`).
  */
 export class SiteNav {
 	private toggle: HTMLElement | null = null;
-	private panel: HTMLElement | null = null;
-	private desktop: MediaQueryList | null = null;
+	private drawer: HTMLDialogElement | null = null;
 
 	public init(): void {
 		if (document.readyState === "loading") {
@@ -19,142 +20,74 @@ export class SiteNav {
 	}
 
 	private initialize(): void {
-		this.toggle = document.querySelector("[data-nav-toggle]");
-		this.panel = document.getElementById("site-nav");
-		if (!this.toggle || !this.panel) {
+		this.toggle = document.querySelector<HTMLElement>("[data-nav-toggle]");
+		this.drawer = document.getElementById("site-drawer") as HTMLDialogElement | null;
+		const { toggle, drawer } = this;
+		if (!toggle || !drawer) {
 			return;
 		}
 
-		this.toggle.addEventListener("click", e => {
-			e.preventDefault();
-			this.setOpen(!this.isOpen);
-		});
+		toggle.addEventListener("click", () => drawer.open ? this.close() : this.open());
 
-		if (this.supportsPopover) {
-			// Light-dismiss and Escape close the popover without going through
-			// setOpen(), so mirror the state back onto the toggle.
-			this.panel.addEventListener("toggle", e => {
-				const open = (e as ToggleEvent).newState === "open";
-				this.toggle?.setAttribute("aria-expanded", String(open));
-				if (!open && this.panel?.contains(document.activeElement)) {
-					this.toggle?.focus();
-				}
-			});
-		} else {
-			document.addEventListener("keydown", e => {
-				if (e.key === "Escape" && this.isOpen && this.isMobile()) {
-					this.setOpen(false);
-					this.toggle!.focus();
-				}
-			});
+		drawer.querySelector("[data-nav-close]")?.addEventListener("click", () => this.close());
 
-			document.addEventListener("click", e => {
-				if (!this.isMobile() || !this.isOpen) {
-					return;
-				}
-				const target = e.target as Node;
-				if (!this.panel!.contains(target) && !this.toggle!.contains(target)) {
-					this.setOpen(false);
-				}
-			});
-		}
-
-		this.desktop = window.matchMedia("(min-width: 48rem)");
-		this.desktop.addEventListener("change", () => this.applyMode());
-		window.addEventListener("resize", () => {
-			if (this.isMobile() && this.isOpen) {
-				this.position();
+		// The pane fills the dialog box, so the dialog itself is only ever the
+		// click target when the click landed on the scrim.
+		drawer.addEventListener("click", e => {
+			if (e.target === drawer) {
+				this.close();
 			}
 		});
-		this.applyMode();
+
+		// Fires for every way out: Escape, the close button, the scrim.
+		drawer.addEventListener("close", () => {
+			toggle.setAttribute("aria-expanded", "false");
+			toggle.focus();
+		});
+
+		// Must match the md breakpoint in _mixins.scss.
+		window.matchMedia("(min-width: 48rem)").addEventListener("change", e => {
+			if (e.matches) {
+				this.close();
+			}
+		});
+
+		// A page restored from the back/forward cache would come back with
+		// the pane still open over it.
+		window.addEventListener("pageshow", e => {
+			if (e.persisted) {
+				this.close();
+			}
+		});
 	}
 
-	private get supportsPopover(): boolean {
-		return typeof (this.panel as any)?.showPopover === "function";
-	}
-
-	private isMobile(): boolean {
-		return !this.desktop || !this.desktop.matches;
-	}
-
-	private get isOpen(): boolean {
-		if (!this.panel) {
-			return false;
-		}
-		if (this.isMobile() && this.supportsPopover && this.panel.hasAttribute("popover")) {
-			return this.panel.matches(":popover-open");
-		}
-		return !this.panel.hidden;
-	}
-
-	/**
-	 * The same <ul> is the desktop nav row and the mobile panel, so the
-	 * popover attribute is applied only below the breakpoint — a popover is
-	 * display:none until opened, which would erase the desktop nav.
-	 *
-	 * The server renders the panel `hidden` so it cannot flash open before
-	 * this runs; once popover owns visibility, that attribute is cleared.
-	 */
-	private applyMode(): void {
-		const panel = this.panel;
-		if (!panel) {
+	private open(): void {
+		const { toggle, drawer } = this;
+		if (!toggle || !drawer || drawer.open) {
 			return;
 		}
-
-		if (this.isMobile()) {
-			if (this.supportsPopover) {
-				if (!panel.hasAttribute("popover")) {
-					panel.setAttribute("popover", "auto");
-				}
-				// popover now controls visibility; `hidden` would fight it.
-				panel.hidden = false;
-			} else {
-				panel.hidden = true;
-			}
-			this.toggle?.setAttribute("aria-expanded", "false");
+		if (typeof drawer.showModal === "function") {
+			drawer.showModal();
 		} else {
-			if (panel.hasAttribute("popover")) {
-				// Must close before removing the attribute, or it is stranded
-				// in the top layer.
-				if (panel.matches(":popover-open")) {
-					(panel as any).hidePopover();
-				}
-				panel.removeAttribute("popover");
-			}
-			panel.hidden = false;
-			this.toggle?.setAttribute("aria-expanded", "false");
+			drawer.setAttribute("open", "");
 		}
+		toggle.setAttribute("aria-expanded", "true");
+		// Land on the current page's row rather than the close button.
+		drawer.querySelector<HTMLElement>('[aria-current="page"]')?.focus();
 	}
 
-	/** Full-width panel anchored directly beneath the header. */
-	private position(): void {
-		const header = document.querySelector(".site-header");
-		if (!this.panel || !header) {
+	private close(): void {
+		const { toggle, drawer } = this;
+		if (!toggle || !drawer || !drawer.open) {
 			return;
 		}
-		this.panel.style.top = `${Math.round(header.getBoundingClientRect().bottom)}px`;
-		this.panel.style.left = "0px";
-	}
-
-	private setOpen(open: boolean): void {
-		const panel = this.panel;
-		if (!panel || !this.toggle || !this.isMobile()) {
-			return;
+		if (typeof drawer.close === "function") {
+			drawer.close();
+		} else {
+			drawer.removeAttribute("open");
+			toggle.setAttribute("aria-expanded", "false");
+			toggle.focus();
 		}
-
-		if (this.supportsPopover && panel.hasAttribute("popover")) {
-			if (open) {
-				(panel as any).showPopover();
-				this.position();
-			} else if (panel.matches(":popover-open")) {
-				(panel as any).hidePopover();
-			}
-			// aria-expanded is synced by the toggle event handler.
-			return;
-		}
-
-		panel.hidden = !open;
-		this.toggle.setAttribute("aria-expanded", String(open));
 	}
 }
 

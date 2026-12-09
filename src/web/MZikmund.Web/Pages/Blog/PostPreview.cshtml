@@ -15,17 +15,19 @@
     }
 }
 
-@section AboveMain
-{
-    @await Html.PartialAsync("_PostHero", Model)
-}
-
-<div class="flex items-center flex-wrap gap-3 mt-5 mb-5" role="alert">
-    <span class="badge badge--accent">Preview Mode</span>
-    <span class="text-secondary text-caption">You are viewing a preview of this blog post. This preview URL is for sharing purposes only.</span>
-</div>
-
+@* No comments and no table of contents on a preview; the notice sits above the
+   header so nobody mistakes the page for the published post. *@
 <div class="article-layout">
+    <div class="article-layout__notice infobar infobar--caution" role="status">
+        <svg class="icon infobar__icon" aria-hidden="true"><use href="#i-pencil"></use></svg>
+        <div class="infobar__body">
+            <strong class="infobar__title">Preview</strong>
+            You are viewing a preview of this blog post. This preview URL is for sharing purposes only.
+        </div>
+    </div>
+
+    @await Html.PartialAsync("_PostHero", Model)
+
     <div class="article-layout__main">
         @await Html.PartialAsync("_PostContent", Model)
     </div>

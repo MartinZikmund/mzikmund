@@ -2,31 +2,24 @@
 
 <article class="card">
 	<div class="card__media">
-		<img class="card__image"
-			 src="@Model.ThumbnailUrl"
-			 alt=""
-			 loading="lazy">
-		<div class="card__play">
-			<svg class="icon" aria-hidden="true"><use href="#i-play-circle"></use></svg>
-		</div>
+		<img class="card__image" src="@Model.ThumbnailUrl" alt="" loading="lazy" decoding="async">
+		<span class="card__play" aria-hidden="true">
+			<svg class="icon"><use href="#i-play-fill"></use></svg>
+		</span>
 	</div>
 	<div class="card__body">
-		<div class="meta">
+		<h3 class="card__title">
+			<a class="card__link" href="@Model.YouTubeUrl" target="_blank" rel="noopener">@Model.Title<span class="visually-hidden"> (opens YouTube in a new tab)</span></a>
+		</h3>
+		<p class="card__excerpt card__excerpt--short">@Model.Description</p>
+		<div class="card__footer meta">
 			<span class="meta__item">
 				<svg class="icon" aria-hidden="true"><use href="#i-calendar3"></use></svg>
-				@Model.PublishedDate.ToString("MMM d, yyyy")
+				<time datetime="@Model.PublishedDate.ToString("yyyy-MM-dd")">@Model.PublishedDate.ToString("MMM d, yyyy")</time>
 			</span>
-		</div>
-		<h3 class="card__title">
-			<a class="card__link" href="@Model.YouTubeUrl" target="_blank" rel="noopener"
-			   aria-label="Watch video on YouTube: @Model.Title">@Model.Title</a>
-		</h3>
-		<p class="card__excerpt">@Model.Description</p>
-		<div class="card__footer">
-			<span class="btn btn--sm btn--accent-subtle">
-				<svg class="icon" aria-hidden="true"><use href="#i-play-fill"></use></svg>
-				Watch on YouTube
-				<span class="btn__arrow">→</span>
+			<span class="meta__item">
+				<svg class="icon" aria-hidden="true"><use href="#i-youtube"></use></svg>
+				YouTube
 			</span>
 		</div>
 	</div>

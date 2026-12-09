@@ -1,286 +1,917 @@
 // =============================================================================
-// Buttons, badges, icons.
+// Controls — icons, buttons, form fields, badges and tags, InfoBar, pagination.
 //
-// Reproduces Fluent's ControlElevationBorderBrush — a border whose bottom edge
-// is darker than its sides, which is what gives WinUI buttons their subtly
-// raised look. That single detail does most of the work of "feeling Fluent".
+// WinUI control anatomy: a 4px-radius fill, a 1px stroke, and a weighted edge
+// (ControlElevationBorder) that makes it look raised. State changes are fill
+// changes, never scale. Spec: docs/design/fluent-redesign.md §5.
 // =============================================================================
+
+@use "../mixins" as mz;
 
 @layer components {
 
-	// --- Icons ---------------------------------------------------------------
-	// The sprite is inlined at the top of <body>; it must never take up space.
-	.icon-sprite {
-		position: absolute;
-		width: 0;
-		height: 0;
-		overflow: hidden;
-	}
+  // --- Icons -----------------------------------------------------------------
+  // The sprite is inlined at the top of <body>; it must never take up space.
+  .icon-sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
 
-	.icon {
-		display: inline-block;
-		width: 1em;
-		height: 1em;
-		flex-shrink: 0;
-		vertical-align: -0.125em;
-		fill: currentColor;
-	}
+  .icon {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+    vertical-align: -0.125em;
+    fill: currentColor;
+  }
 
-	.icon--lg {
-		width: 1.25em;
-		height: 1.25em;
-	}
+  .icon--lg {
+    width: 1.25em;
+    height: 1.25em;
+  }
 
-	// --- Buttons -------------------------------------------------------------
-	.btn {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: var(--mz-space-2);
-		padding: var(--mz-space-2) var(--mz-space-4);
-		min-height: 2rem;
-		border-radius: var(--mz-radius-control);
-		font-size: var(--mz-text-body);
-		font-weight: var(--mz-weight-semibold);
-		line-height: var(--mz-leading-snug);
-		text-decoration: none;
-		white-space: nowrap;
-		cursor: pointer;
-		transition:
-			background-color var(--mz-duration-fast) var(--mz-ease-standard),
-			border-color var(--mz-duration-fast) var(--mz-ease-standard),
-			color var(--mz-duration-fast) var(--mz-ease-standard);
+  // The sprite only ships a right chevron; mirror it for "previous".
+  .icon--flip {
+    scale: -1 1;
+  }
 
-		// Fluent presses controls down by a hair rather than scaling them.
-		&:active {
-			transition-duration: 0s;
-		}
-	}
+  // --- Buttons ---------------------------------------------------------------
+  // .btn + exactly one variant. Works on <a>, <button> and <span>.
+  .btn {
+    // The edge is a variable so the focus ring can restate it (both are
+    // box-shadows, and the ring must not replace the edge).
+    --btn-edge: 0 0 0 0 transparent;
 
-	.btn--lg {
-		padding: var(--mz-space-3) var(--mz-space-5);
-		min-height: 2.75rem;
-		font-size: var(--mz-text-body-large);
-	}
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--mz-space-2);
+    max-width: 100%;
+    min-height: var(--mz-control-height);
+    padding: var(--mz-space-1) var(--mz-space-3);
+    border: 1px solid transparent;
+    border-radius: var(--mz-radius-control);
+    box-shadow: var(--btn-edge);
+    color: var(--mz-text-primary);
+    font-family: var(--mz-font-sans);
+    @include mz.type(body-small);
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--mz-duration-fast) var(--mz-ease-standard),
+      border-color var(--mz-duration-fast) var(--mz-ease-standard),
+      color var(--mz-duration-fast) var(--mz-ease-standard);
 
-	.btn--sm {
-		padding: var(--mz-space-1) var(--mz-space-3);
-		min-height: 1.75rem;
-		font-size: var(--mz-text-caption);
-	}
+    &:focus-visible {
+      @include mz.focus-ring($shadow: var(--btn-edge));
+    }
 
-	// Accent — primary action.
-	.btn--accent {
-		background-color: var(--mz-accent-fill);
-		color: var(--mz-text-on-accent);
-		border: 1px solid transparent;
-		// Bottom-weighted highlight: the Fluent accent-control border.
-		box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.14), inset 0 1px 0 rgb(255 255 255 / 0.08);
+    // Pressing is instant; only the release eases back.
+    &:active {
+      transition-duration: 0s;
+    }
 
-		&:hover {
-			background-color: var(--mz-accent-fill-hover);
-			color: var(--mz-text-on-accent);
-		}
+    .icon {
+      width: 1rem;
+      height: 1rem;
+    }
+  }
 
-		&:active {
-			background-color: var(--mz-accent-fill-active);
-			box-shadow: none;
-		}
-	}
+  .btn--sm {
+    min-height: var(--mz-control-height-sm);
+    padding-inline: var(--mz-space-2);
+    gap: var(--mz-space-1);
+    @include mz.type(caption);
+    @include mz.touch-hit-area;
+  }
 
-	// Standard — secondary action on a layered surface.
-	.btn--standard {
-		background-color: var(--mz-card);
-		color: var(--mz-text-primary);
-		border: 1px solid var(--mz-stroke-control);
-		box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.05);
+  .btn--lg {
+    min-height: var(--mz-control-height-lg);
+    padding-inline: var(--mz-space-5);
+    @include mz.type(body);
+  }
 
-		&:hover {
-			background-color: var(--mz-bg-secondary);
-			color: var(--mz-text-primary);
-		}
+  // Full width, for stacked actions on narrow screens and inside dialogs.
+  .btn--block {
+    display: flex;
+    width: 100%;
+  }
 
-		&:active {
-			background-color: var(--mz-bg-secondary);
-			color: var(--mz-text-secondary);
-			box-shadow: none;
-		}
-	}
+  // Square, icon-only. Needs an aria-label.
+  .btn--icon {
+    width: var(--mz-control-height);
+    padding: 0;
 
-	// Subtle — tertiary / inline action, no chrome until hovered.
-	.btn--subtle {
-		background-color: transparent;
-		color: var(--mz-text-primary);
-		border: 1px solid transparent;
+    &.btn--sm {
+      width: var(--mz-control-height-sm);
+    }
 
-		&:hover {
-			background-color: var(--mz-shimmer);
-			color: var(--mz-text-primary);
-		}
+    &.btn--lg {
+      width: var(--mz-control-height-lg);
+    }
+  }
 
-		&:active {
-			color: var(--mz-text-secondary);
-		}
-	}
+  // Accent — the one primary action of a view region.
+  .btn--accent {
+    --btn-edge: var(--mz-accent-edge);
 
-	// Accent-tinted subtle — used for "read more" style affordances.
-	.btn--accent-subtle {
-		background-color: var(--mz-accent-subtle);
-		color: var(--mz-accent-text);
-		border: 1px solid transparent;
+    background-color: var(--mz-accent-fill);
+    color: var(--mz-text-on-accent);
+    font-weight: var(--mz-weight-semibold);
 
-		&:hover {
-			background-color: var(--mz-accent-subtle-strong);
-			color: var(--mz-accent-text);
-		}
-	}
+    @include mz.hover {
+      background-color: var(--mz-accent-fill-hover);
+      color: var(--mz-text-on-accent);
+    }
 
-	// Arrow nudge on hover — the one flourish, kept small.
-	.btn__arrow {
-		transition: translate var(--mz-duration-normal) var(--mz-ease-entrance);
-	}
+    &:active {
+      --btn-edge: 0 0 0 0 transparent;
 
-	.btn:hover .btn__arrow {
-		translate: 0.2em 0;
-	}
+      background-color: var(--mz-accent-fill-active);
+      color: var(--mz-text-on-accent);
+    }
+  }
 
-	// --- Badges --------------------------------------------------------------
-	.badge {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--mz-space-1);
-		padding: 0.1875rem var(--mz-space-2);
-		border-radius: var(--mz-radius-control);
-		font-size: var(--mz-text-caption);
-		font-weight: var(--mz-weight-semibold);
-		line-height: var(--mz-leading-snug);
-		letter-spacing: var(--mz-tracking-wide);
-		text-decoration: none;
-		white-space: nowrap;
-	}
+  // Standard — secondary action.
+  .btn--standard {
+    --btn-edge: var(--mz-control-edge);
 
-	.badge--accent {
-		background-color: var(--mz-accent-fill);
-		color: var(--mz-text-on-accent);
-	}
+    background-color: var(--mz-control);
+    border-color: var(--mz-stroke-control);
 
-	.badge--subtle {
-		background-color: var(--mz-accent-subtle);
-		color: var(--mz-accent-text);
+    @include mz.hover {
+      background-color: var(--mz-control-hover);
+      color: var(--mz-text-primary);
+    }
 
-		&:hover {
-			background-color: var(--mz-accent-subtle-strong);
-			color: var(--mz-accent-text);
-		}
-	}
+    &:active {
+      --btn-edge: 0 0 0 0 transparent;
 
-	.badge--neutral {
-		background-color: var(--mz-shimmer);
-		color: var(--mz-text-secondary);
-	}
+      background-color: var(--mz-control-pressed);
+      color: var(--mz-text-secondary);
+    }
+  }
 
-	// Tag pill — outlined, fills on hover.
-	.tag {
-		display: inline-flex;
-		align-items: center;
-		padding: var(--mz-space-1) var(--mz-space-3);
-		border-radius: var(--mz-radius-pill);
-		border: 1px solid var(--mz-stroke-control-strong);
-		color: var(--mz-text-secondary);
-		font-size: var(--mz-text-caption);
-		font-weight: var(--mz-weight-medium);
-		text-decoration: none;
-		transition:
-			background-color var(--mz-duration-fast) var(--mz-ease-standard),
-			border-color var(--mz-duration-fast) var(--mz-ease-standard),
-			color var(--mz-duration-fast) var(--mz-ease-standard);
+  // Subtle — tertiary action, no chrome until hovered.
+  .btn--subtle {
+    background-color: transparent;
 
-		&:hover {
-			background-color: var(--mz-accent-subtle);
-			border-color: var(--mz-accent-text);
-			color: var(--mz-accent-text);
-		}
-	}
+    @include mz.hover {
+      background-color: var(--mz-subtle-hover);
+      color: var(--mz-text-primary);
+    }
 
-	// --- Metadata line -------------------------------------------------------
-	.meta {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--mz-space-1) var(--mz-space-3);
-		color: var(--mz-text-tertiary);
-		font-size: var(--mz-text-caption);
-		font-weight: var(--mz-weight-medium);
-	}
+    &:active {
+      background-color: var(--mz-subtle-pressed);
+      color: var(--mz-text-secondary);
+    }
+  }
 
-	.meta__item {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--mz-space-1);
-	}
+  // Accent subtle — the HyperlinkButton: accent text, tint on hover.
+  .btn--accent-subtle {
+    background-color: transparent;
+    color: var(--mz-accent-text);
 
-	// --- Empty state ---------------------------------------------------------
-	.empty-state {
-		display: grid;
-		justify-items: center;
-		gap: var(--mz-space-3);
-		padding: var(--mz-space-9) var(--mz-space-4);
-		text-align: center;
-		color: var(--mz-text-secondary);
+    @include mz.hover {
+      background-color: var(--mz-accent-subtle);
+      color: var(--mz-accent-text);
+    }
 
-		.icon {
-			width: 2.5rem;
-			height: 2.5rem;
-			color: var(--mz-text-tertiary);
-		}
-	}
+    &:active {
+      background-color: var(--mz-accent-subtle-strong);
+      color: var(--mz-accent-text);
+    }
+  }
 
-	// --- Pagination ----------------------------------------------------------
-	.pagination {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-		gap: var(--mz-space-1);
-		list-style: none;
-		padding: 0;
-		margin-block-start: var(--mz-space-8);
-	}
+  // Disabled wins over every variant, so it comes after them.
+  .btn:disabled,
+  .btn[aria-disabled="true"],
+  .btn.is-disabled {
+    --btn-edge: 0 0 0 0 transparent;
 
-	.pagination__item {
-		display: flex;
-	}
+    color: var(--mz-text-disabled);
+    cursor: not-allowed;
+    pointer-events: none;
+  }
 
-	.pagination__link {
-		display: grid;
-		place-items: center;
-		min-width: 2.25rem;
-		min-height: 2.25rem;
-		padding-inline: var(--mz-space-2);
-		border-radius: var(--mz-radius-control);
-		color: var(--mz-text-primary);
-		font-size: var(--mz-text-body);
-		font-weight: var(--mz-weight-medium);
-		text-decoration: none;
-		transition: background-color var(--mz-duration-fast) var(--mz-ease-standard);
+  .btn--accent,
+  .btn--standard {
 
-		&:hover {
-			background-color: var(--mz-shimmer);
-			color: var(--mz-text-primary);
-		}
-	}
+    &:disabled,
+    &[aria-disabled="true"],
+    &.is-disabled {
+      background-color: var(--mz-control-disabled);
+      border-color: var(--mz-stroke-control);
+    }
+  }
 
-	// X.PagedList puts .active / .disabled on the <li>, not on the link, and it
-	// renders the current page as a bare <span>. Style both element shapes.
-	.pagination__item.active .pagination__link,
-	.pagination__link[aria-current="page"] {
-		background-color: var(--mz-accent-fill);
-		color: var(--mz-text-on-accent);
-		font-weight: var(--mz-weight-semibold);
-	}
+  // Optional trailing arrow that nudges on hover (see the motion block).
+  .btn__arrow {
+    display: inline-block;
+  }
 
-	.pagination__item.disabled .pagination__link,
-	.pagination__link[aria-disabled="true"] {
-		color: var(--mz-text-disabled);
-		pointer-events: none;
-	}
+  // Fills vanish in forced colours; the border carries the button shape.
+  @include mz.forced-colors {
+    .btn {
+      border-color: ButtonText;
+    }
+
+    // The UA would repaint the fill as Canvas but keep HighlightText, which
+    // leaves the label invisible. Opt out and use the system pair explicitly.
+    .btn--accent {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background-color: Highlight;
+      color: HighlightText;
+
+      .icon {
+        fill: HighlightText;
+      }
+    }
+
+    .btn--accent:disabled,
+    .btn--accent[aria-disabled="true"],
+    .btn--accent.is-disabled {
+      border-color: GrayText;
+      background-color: Canvas;
+      color: GrayText;
+    }
+
+    .btn--accent-subtle {
+      text-decoration: underline;
+    }
+
+    .btn:disabled,
+    .btn[aria-disabled="true"],
+    .btn.is-disabled {
+      border-color: GrayText;
+    }
+  }
+
+  // --- Form fields -----------------------------------------------------------
+  // <div class="field">
+  //   <label class="field__label" for="x">Name</label>
+  //   <input class="input" id="x" aria-describedby="x-hint">
+  //   <p class="field__hint" id="x-hint">…</p>     or .field__error
+  // </div>
+  .field {
+    display: grid;
+    gap: var(--mz-space-1);
+    min-width: 0;
+  }
+
+  .field__label {
+    @include mz.type(body-small);
+    color: var(--mz-text-primary);
+  }
+
+  .field__hint {
+    @include mz.type(caption);
+    color: var(--mz-text-tertiary);
+  }
+
+  .field__error {
+    display: flex;
+    align-items: baseline;
+    gap: var(--mz-space-1);
+    @include mz.type(caption);
+    color: var(--mz-critical);
+  }
+
+  // TextBox: the bottom edge is the strong stroke at rest and becomes a 2px
+  // accent line on focus. The second pixel is an inset shadow, so nothing
+  // moves when it appears.
+  .input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: var(--mz-control-height);
+    padding: var(--mz-space-1) var(--mz-space-3);
+    background-color: var(--mz-control);
+    border: 1px solid var(--mz-stroke-control);
+    border-block-end-color: var(--mz-stroke-control-strong);
+    border-radius: var(--mz-radius-control);
+    color: var(--mz-text-primary);
+    font-family: var(--mz-font-sans);
+    @include mz.type(body); // 16px, so iOS does not zoom on focus
+    transition:
+      background-color var(--mz-duration-fast) var(--mz-ease-standard),
+      border-color var(--mz-duration-fast) var(--mz-ease-standard);
+
+    @include mz.hover {
+      background-color: var(--mz-control-hover);
+    }
+
+    // Replaces the global double ring. The transparent outline is what forced
+    // colours repaint, so focus stays obvious there.
+    &:focus,
+    &:focus-visible {
+      background-color: var(--mz-control-input-active);
+      border-block-end-color: var(--mz-accent-fill);
+      box-shadow: inset 0 -1px 0 var(--mz-accent-fill);
+      outline: 2px solid transparent;
+      outline-offset: 1px;
+    }
+
+    &:disabled,
+    &[readonly] {
+      background-color: var(--mz-control-disabled);
+      border-color: var(--mz-stroke-control);
+      color: var(--mz-text-disabled);
+    }
+
+    &[readonly] {
+      color: var(--mz-text-secondary);
+    }
+
+    &[aria-invalid="true"] {
+      border-block-end-color: var(--mz-critical);
+
+      &:focus,
+      &:focus-visible {
+        box-shadow: inset 0 -1px 0 var(--mz-critical);
+      }
+    }
+  }
+
+  textarea.input {
+    min-height: calc(var(--mz-control-height) * 3);
+    padding-block: var(--mz-space-2);
+    line-height: var(--mz-leading-normal);
+    resize: vertical;
+  }
+
+  // ComboBox: a standard button surface with a chevron. The chevron is a
+  // mask so it follows the text colour in every theme.
+  .select {
+    position: relative;
+    display: block;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: var(--mz-space-3);
+      width: 0.75rem;
+      margin-block: auto;
+      height: 0.75rem;
+      background-color: var(--mz-text-secondary);
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708'/%3E%3C/svg%3E") center / contain no-repeat;
+      pointer-events: none;
+    }
+  }
+
+  select.input {
+    appearance: none;
+    padding-inline-end: var(--mz-space-7);
+    border-block-end-color: var(--mz-stroke-control);
+    box-shadow: var(--mz-control-edge);
+    cursor: pointer;
+
+    &:focus,
+    &:focus-visible {
+      background-color: var(--mz-control);
+      border-block-end-color: var(--mz-stroke-control);
+      @include mz.focus-ring($shadow: var(--mz-control-edge));
+    }
+  }
+
+  // A select without the .select wrapper keeps the native arrow.
+  :not(.select) > select.input {
+    appearance: auto;
+    padding-inline-end: var(--mz-space-3);
+  }
+
+  // Search box: leading icon inside the field.
+  .input-group {
+    position: relative;
+    display: block;
+
+    > .icon {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: var(--mz-space-3);
+      margin-block: auto;
+      color: var(--mz-text-tertiary);
+      pointer-events: none;
+    }
+
+    > .icon ~ .input,
+    > .input:has(~ .icon) {
+      padding-inline-start: var(--mz-space-7);
+    }
+  }
+
+  // CheckBox / RadioButton: native controls (accent-color is global), laid
+  // out with their label as one 44px-friendly target.
+  .check {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mz-space-2);
+    min-height: var(--mz-control-height);
+    @include mz.type(body-small);
+    cursor: pointer;
+
+    input {
+      width: 1.25rem;
+      height: 1.25rem;
+      margin: 0;
+      flex-shrink: 0;
+      cursor: inherit;
+    }
+
+    &:has(:disabled) {
+      color: var(--mz-text-disabled);
+      cursor: not-allowed;
+    }
+  }
+
+  // ToggleSwitch: <label class="toggle"><input type="checkbox" role="switch">
+  // <span class="toggle__track"></span>Label</label>
+  .toggle {
+    --toggle-width: 2.5rem;
+    --toggle-height: 1.25rem;
+    --toggle-knob: 0.75rem;
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mz-space-3);
+    min-height: var(--mz-control-height);
+    @include mz.type(body-small);
+    cursor: pointer;
+
+    input {
+      position: absolute;
+      inset-inline-start: 0;
+      width: var(--toggle-width);
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: inherit;
+    }
+
+    &:has(:disabled) {
+      color: var(--mz-text-disabled);
+      cursor: not-allowed;
+    }
+  }
+
+  .toggle__track {
+    position: relative;
+    flex-shrink: 0;
+    width: var(--toggle-width);
+    height: var(--toggle-height);
+    border: 1px solid var(--mz-stroke-control-strong);
+    border-radius: var(--mz-radius-pill);
+    background-color: var(--mz-control-pressed);
+    transition:
+      background-color var(--mz-duration-fast) var(--mz-ease-standard),
+      border-color var(--mz-duration-fast) var(--mz-ease-standard);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: var(--mz-space-1);
+      width: var(--toggle-knob);
+      height: var(--toggle-knob);
+      margin-block: auto;
+      border-radius: var(--mz-radius-pill);
+      background-color: var(--mz-text-secondary);
+      transition:
+        translate var(--mz-duration-fast) var(--mz-ease-standard),
+        background-color var(--mz-duration-fast) var(--mz-ease-standard);
+    }
+  }
+
+  .toggle input:checked + .toggle__track {
+    background-color: var(--mz-accent-fill);
+    border-color: var(--mz-accent-fill);
+
+    &::after {
+      background-color: var(--mz-text-on-accent);
+      translate: calc(var(--toggle-width) - var(--toggle-knob) - var(--mz-space-1) * 2 - 2px) 0;
+    }
+  }
+
+  .toggle input:focus-visible + .toggle__track {
+    @include mz.focus-ring;
+  }
+
+  .toggle input:disabled + .toggle__track {
+    border-color: var(--mz-text-disabled);
+
+    &::after {
+      background-color: var(--mz-text-disabled);
+    }
+  }
+
+  @include mz.forced-colors {
+    .toggle__track::after {
+      background-color: ButtonText;
+    }
+
+    .toggle input:checked + .toggle__track::after {
+      background-color: HighlightText;
+    }
+  }
+
+  // --- Badges ----------------------------------------------------------------
+  // Static labels. Neutral by default.
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mz-space-1);
+    min-height: 1.5rem;
+    padding: 0 var(--mz-space-2);
+    border: 1px solid transparent;
+    border-radius: var(--mz-radius-control);
+    background-color: var(--mz-subtle-hover);
+    color: var(--mz-text-secondary);
+    @include mz.type(caption);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .badge--subtle {
+    background-color: var(--mz-accent-subtle);
+    color: var(--mz-accent-text);
+  }
+
+  // Solid — a state that must not be missed ("Preview mode").
+  .badge--accent {
+    background-color: var(--mz-accent-fill);
+    color: var(--mz-text-on-accent);
+    font-weight: var(--mz-weight-semibold);
+  }
+
+  // A count bubble: the one badge shape that is a pill.
+  .badge--count {
+    justify-content: center;
+    min-width: 1.5rem;
+    border-radius: var(--mz-radius-pill);
+    font-variant-numeric: tabular-nums;
+  }
+
+  a.badge {
+    transition:
+      background-color var(--mz-duration-fast) var(--mz-ease-standard),
+      color var(--mz-duration-fast) var(--mz-ease-standard);
+
+    @include mz.hover {
+      background-color: var(--mz-subtle-pressed);
+      color: var(--mz-text-primary);
+    }
+  }
+
+  a.badge--subtle {
+    @include mz.hover {
+      background-color: var(--mz-accent-subtle-strong);
+      color: var(--mz-accent-text);
+    }
+  }
+
+  a.badge--accent {
+    @include mz.hover {
+      background-color: var(--mz-accent-fill-hover);
+      color: var(--mz-text-on-accent);
+    }
+  }
+
+  // --- Tags ------------------------------------------------------------------
+  // Tappable chips. 28px tall with a mouse, 36px on touch, with the hit area
+  // grown to 44px.
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mz-space-2);
+    min-height: var(--mz-control-height-sm);
+    padding: 0 var(--mz-space-2);
+    border: 1px solid var(--mz-stroke-control);
+    border-radius: var(--mz-radius-control);
+    background-color: var(--mz-control);
+    color: var(--mz-text-secondary);
+    @include mz.type(caption);
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color var(--mz-duration-fast) var(--mz-ease-standard),
+      border-color var(--mz-duration-fast) var(--mz-ease-standard),
+      color var(--mz-duration-fast) var(--mz-ease-standard);
+    @include mz.touch-hit-area;
+
+    @include mz.hover {
+      background-color: var(--mz-accent-subtle);
+      color: var(--mz-accent-text);
+    }
+
+    &:active {
+      background-color: var(--mz-accent-subtle-strong);
+      color: var(--mz-accent-text);
+    }
+  }
+
+  .tag__count {
+    color: var(--mz-text-tertiary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  // A tag with no posts: still reachable, but out of the way.
+  .tag--empty {
+    background-color: transparent;
+    color: var(--mz-text-tertiary);
+  }
+
+  // A wrapping row of tags or badges.
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mz-space-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  // --- Metadata line ---------------------------------------------------------
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mz-space-1) var(--mz-space-3);
+    color: var(--mz-text-tertiary);
+    @include mz.type(caption);
+  }
+
+  .meta__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mz-space-1);
+  }
+
+  // --- InfoBar ---------------------------------------------------------------
+  // <div class="infobar infobar--caution" role="status">
+  //   <svg class="icon infobar__icon">…</svg>
+  //   <div class="infobar__body"><strong class="infobar__title">…</strong> Message</div>
+  //   <div class="infobar__actions">…</div>
+  // </div>
+  .infobar {
+    --infobar-color: var(--mz-accent-text);
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: var(--mz-space-2) var(--mz-space-3);
+    padding: var(--mz-space-3) var(--mz-space-4);
+    background-color: var(--mz-card);
+    border: 1px solid var(--mz-stroke-card);
+    border-radius: var(--mz-radius-card);
+    color: var(--mz-text-primary);
+    @include mz.type(body-small);
+  }
+
+  .infobar--success {
+    --infobar-color: var(--mz-success);
+
+    background-color: var(--mz-success-bg);
+  }
+
+  .infobar--caution {
+    --infobar-color: var(--mz-caution);
+
+    background-color: var(--mz-caution-bg);
+  }
+
+  .infobar--critical {
+    --infobar-color: var(--mz-critical);
+
+    background-color: var(--mz-critical-bg);
+  }
+
+  .infobar__icon {
+    width: 1rem;
+    height: 1rem;
+    // Centres the icon on the first text line.
+    margin-block-start: calc((1em * 1.45 - 1rem) / 2);
+    color: var(--infobar-color);
+  }
+
+  .infobar__body {
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
+
+  .infobar__title {
+    margin-inline-end: var(--mz-space-2);
+    font-weight: var(--mz-weight-semibold);
+  }
+
+  .infobar__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mz-space-2);
+  }
+
+  // --- Empty state -----------------------------------------------------------
+  .empty-state {
+    display: grid;
+    justify-items: center;
+    gap: var(--mz-space-3);
+    padding: var(--mz-space-9) var(--mz-space-4);
+    text-align: center;
+    color: var(--mz-text-secondary);
+
+    > .icon {
+      width: 2.5rem;
+      height: 2.5rem;
+      color: var(--mz-text-tertiary);
+    }
+
+    p {
+      max-width: var(--mz-measure-narrow);
+    }
+  }
+
+  .empty-state__title {
+    @include mz.type(subtitle);
+    color: var(--mz-text-primary);
+  }
+
+  // --- Pagination ------------------------------------------------------------
+  // <nav class="pagination" aria-label="Pagination">
+  //   <a class="pagination__link pagination__link--prev" rel="prev">…</a>
+  //   <ol class="pagination__pages"><li><a class="pagination__link">1</a></li>…</ol>
+  //   <p class="pagination__status">Page 3 of 12</p>
+  //   <a class="pagination__link pagination__link--next" rel="next">…</a>
+  // </nav>
+  //
+  // Phones get "Previous, Page 3 of 12, Next"; from sm up the page numbers
+  // take the place of the status text.
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mz-space-2);
+    margin-block-start: var(--mz-space-8);
+
+    @include mz.up(sm) {
+      justify-content: center;
+    }
+  }
+
+  .pagination__pages {
+    display: none;
+    align-items: center;
+    gap: var(--mz-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @include mz.up(sm) {
+      display: flex;
+    }
+  }
+
+  .pagination__status {
+    color: var(--mz-text-secondary);
+    @include mz.type(body-small);
+    font-variant-numeric: tabular-nums;
+
+    @include mz.up(sm) {
+      @include mz.visually-hidden;
+    }
+  }
+
+  .pagination__ellipsis {
+    display: grid;
+    place-items: center;
+    min-width: var(--mz-space-5);
+    color: var(--mz-text-tertiary);
+  }
+
+  .pagination__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--mz-space-2);
+    min-width: var(--mz-control-height);
+    min-height: var(--mz-control-height);
+    padding-inline: var(--mz-space-2);
+    border: 1px solid transparent;
+    border-radius: var(--mz-radius-control);
+    color: var(--mz-text-primary);
+    @include mz.type(body-small);
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color var(--mz-duration-fast) var(--mz-ease-standard);
+
+    @include mz.hover {
+      background-color: var(--mz-subtle-hover);
+      color: var(--mz-text-primary);
+    }
+
+    &:active {
+      background-color: var(--mz-subtle-pressed);
+      color: var(--mz-text-secondary);
+    }
+
+    // Current page, marked like a selected NavigationView item: primary text
+    // and the accent pill under it.
+    &[aria-current="page"] {
+      background-color: var(--mz-subtle-hover);
+      font-weight: var(--mz-weight-semibold);
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset-block-end: var(--mz-space-half);
+        inset-inline: 0;
+        width: var(--mz-space-4);
+        height: 3px;
+        margin-inline: auto;
+        border-radius: var(--mz-radius-pill);
+        background-color: var(--mz-accent-fill);
+      }
+    }
+
+    &[aria-disabled="true"],
+    &.is-disabled {
+      background-color: transparent;
+      color: var(--mz-text-disabled);
+      pointer-events: none;
+    }
+  }
+
+  // Previous / Next are standard buttons: the two controls a reader actually
+  // uses, so they get the chrome.
+  .pagination__link--prev,
+  .pagination__link--next {
+    padding-inline: var(--mz-space-3);
+    background-color: var(--mz-control);
+    border-color: var(--mz-stroke-control);
+    box-shadow: var(--mz-control-edge);
+
+    &:focus-visible {
+      @include mz.focus-ring($shadow: var(--mz-control-edge));
+    }
+
+    @include mz.hover {
+      background-color: var(--mz-control-hover);
+    }
+
+    &:active {
+      background-color: var(--mz-control-pressed);
+      box-shadow: none;
+    }
+
+    &[aria-disabled="true"],
+    &.is-disabled {
+      background-color: var(--mz-control-disabled);
+      box-shadow: none;
+    }
+  }
+
+  @include mz.forced-colors {
+    .pagination__link[aria-current="page"] {
+      border-color: Highlight;
+    }
+
+    .pagination__link--prev,
+    .pagination__link--next {
+      border-color: ButtonText;
+
+      &[aria-disabled="true"],
+      &.is-disabled {
+        border-color: GrayText;
+      }
+    }
+  }
+}
+
+// --- Motion ------------------------------------------------------------------
+@layer components {
+
+  @include mz.motion-safe {
+    // Fluent presses a control down by a hair rather than scaling it.
+    .btn:active {
+      translate: 0 1px;
+    }
+
+    .btn__arrow {
+      transition: translate var(--mz-duration-fast) var(--mz-ease-standard);
+    }
+
+    @media (hover: hover) {
+      .btn:hover .btn__arrow {
+        translate: var(--mz-space-half) 0;
+      }
+    }
+  }
 }

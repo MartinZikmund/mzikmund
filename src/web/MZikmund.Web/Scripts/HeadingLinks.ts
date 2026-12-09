@@ -1,11 +1,15 @@
+import { announce } from "./LiveAnnouncer";
+
 /**
- * Adds a copy-link button to each article heading.
+ * Adds an anchor link to each article heading. It is a real link to the
+ * section (so "copy link address" and middle-click work), and a plain click
+ * also puts the URL on the clipboard.
  *
  * Depends on TableOfContents having run first — headings without an id are
  * skipped, and the TOC is what assigns them.
  */
 export class HeadingLinks {
-	private contentContainer: HTMLElement | null = null;
+	private static readonly FeedbackMs = 1500;
 
 	public init(): void {
 		if (document.readyState === 'loading') {
@@ -16,40 +20,54 @@ export class HeadingLinks {
 	}
 
 	private initialize(): void {
-		this.contentContainer = document.querySelector('.post-content');
-		if (!this.contentContainer) return;
+		const content = document.querySelector('.post-content');
+		if (!content) {
+			return;
+		}
 
-		const headings = this.contentContainer.querySelectorAll('h2, h3, h4');
-		headings.forEach((heading) => {
-			const el = heading as HTMLElement;
-			if (!el.id) return;
+		content.querySelectorAll<HTMLElement>('h2, h3, h4').forEach((heading) => {
+			if (!heading.id) {
+				return;
+			}
 
-			const button = document.createElement('button');
-			button.type = 'button';
-			button.className = 'heading-copy-link';
-			button.setAttribute('aria-label', 'Copy link to this section');
-			button.title = 'Copy link';
-			// Uses the shared inline sprite rather than a bespoke inline SVG.
-			button.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-link-45deg"></use></svg>';
+			const label = (heading.textContent || '').trim();
 
-			button.addEventListener('click', (e) => {
+			const anchor = document.createElement('a');
+			anchor.className = 'heading-anchor';
+			anchor.href = `#${heading.id}`;
+			anchor.setAttribute('aria-label', `Copy link to section: ${label}`);
+			anchor.title = 'Copy link to this section';
+			anchor.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-link-45deg"></use></svg>';
+
+			anchor.addEventListener('click', (e) => {
+				// Modified clicks (new tab, etc.) and browsers without clipboard
+				// access keep the link's normal behaviour.
+				if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !navigator.clipboard) {
+					return;
+				}
+
 				e.preventDefault();
-				e.stopPropagation();
-				const url = `${window.location.origin}${window.location.pathname}#${el.id}`;
-				// clipboard.writeText needs a secure context and can reject —
-				// handle rejection rather than leaving it unhandled.
-				navigator.clipboard?.writeText(url).then(
-					() => this.showCopiedFeedback(button),
-					() => { /* copying unavailable; nothing useful to show */ }
+				const url = `${window.location.origin}${window.location.pathname}${window.location.search}#${heading.id}`;
+				history.replaceState(null, '', `#${heading.id}`);
+				navigator.clipboard.writeText(url).then(
+					() => this.showCopied(anchor),
+					() => { /* permission denied: the address bar still has the link */ }
 				);
 			});
 
-			el.appendChild(button);
+			heading.appendChild(anchor);
 		});
 	}
 
-	private showCopiedFeedback(button: HTMLElement): void {
-		button.classList.add('is-copied');
-		setTimeout(() => button.classList.remove('is-copied'), 1500);
+	private showCopied(anchor: HTMLElement): void {
+		const use = anchor.querySelector('use');
+		anchor.classList.add('is-copied');
+		use?.setAttribute('href', '#i-check-lg');
+		announce('Link copied to clipboard');
+
+		setTimeout(() => {
+			anchor.classList.remove('is-copied');
+			use?.setAttribute('href', '#i-link-45deg');
+		}, HeadingLinks.FeedbackMs);
 	}
 }

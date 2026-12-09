@@ -21,14 +21,43 @@
     <p class="page-header__lead">Browse posts by tag</p>
 </div>
 
-@* ~500 tags, so anything taller than a pill makes this page unusable. *@
-<nav class="tag-cloud" aria-label="Tags">
-    @foreach (var tag in Model.Tags)
-    {
-        <a class="tag @(tag.PostCount == 0 ? "tag--empty" : "")" asp-page="/Blog/TagPostList" asp-route-tagName="@tag.RouteName"
-           title="@(string.IsNullOrWhiteSpace(tag.Description) ? null : tag.Description)">
-            #@tag.DisplayName
-            <span class="tag__count" aria-label="@tag.PostCount @(tag.PostCount == 1 ? "post" : "posts")">@tag.PostCount</span>
-        </a>
-    }
-</nav>
+@if (Model.Tags.Count == 0)
+{
+    <div class="empty-state">
+        <svg class="icon" aria-hidden="true"><use href="#i-inbox"></use></svg>
+        <h2 class="empty-state__title">No tags yet</h2>
+        <a class="btn btn--standard" asp-page="/Blog/Index">Browse all posts</a>
+    </div>
+}
+else
+{
+    @* ~500 tags: chips, plus a filter box that ListFilter.ts reveals. Without
+       JS the box stays hidden and the full list is simply there. *@
+    <div class="tag-index" data-filter>
+        <div class="tag-index__filter" data-filter-controls hidden>
+            <label class="input-group">
+                <span class="visually-hidden">Filter tags</span>
+                <svg class="icon" aria-hidden="true"><use href="#i-tag"></use></svg>
+                <input class="input" type="search" placeholder="Filter tags" autocomplete="off" spellcheck="false"
+                       data-filter-input aria-describedby="tag-filter-status">
+            </label>
+        </div>
+        <p class="tag-index__status" id="tag-filter-status" role="status"
+           data-filter-status data-filter-noun="tag" data-filter-noun-plural="tags">@Model.Tags.Count @(Model.Tags.Count == 1 ? "tag" : "tags")</p>
+
+        <nav aria-label="Tags">
+            <ul class="tag-list">
+                @foreach (var tag in Model.Tags)
+                {
+                    <li data-filter-item="@tag.DisplayName">
+                        <a class="tag @(tag.PostCount == 0 ? "tag--empty" : "")" asp-page="/Blog/TagPostList" asp-route-tagName="@tag.RouteName"
+                           title="@(string.IsNullOrWhiteSpace(tag.Description) ? null : tag.Description)">
+                            #@tag.DisplayName
+                            <span class="tag__count">@tag.PostCount<span class="visually-hidden"> @(tag.PostCount == 1 ? "post" : "posts")</span></span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    </div>
+}

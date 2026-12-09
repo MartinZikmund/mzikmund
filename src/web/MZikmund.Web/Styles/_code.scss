@@ -1,422 +1,496 @@
 // =============================================================================
 // Code presentation.
 //
-// Two entirely separate rendering paths coexist in post bodies:
-//   1. GitHub Gist embeds (the dominant one in practice — GitHub's own script
-//      writes the DOM and ships its own light-mode stylesheet)
-//   2. Markdown.ColorCode server-side highlighting, which emits
+// Three rendering paths coexist in post bodies:
+//   1. Markdown.ColorCode server-side highlighting, which emits
 //      <div class="csharp"><pre><span class="keyword"> with NO <code> element
+//   2. Plain fences ColorCode has no grammar for: <pre><code class="language-x">
+//   3. GitHub Gist embeds — GitHub's script writes the DOM and loads its own
+//      light-only stylesheet
 //
-// ColorCode's token classes had no stylesheet at all, so highlighted blocks
-// rendered as flat monochrome text. Both paths are themed here.
+// CodeBlocks.ts upgrades 1 and 2 to a .code-block with a header (language,
+// copy button). All three share one surface and one syntax palette.
 // =============================================================================
+
+@use "mixins" as mz;
+
+// Visual Studio's palette, nudged where needed so every colour clears 4.5:1 on
+// the code surface (--mz-card) and on the header strip (--mz-bg-secondary).
+@mixin syntax-light {
+  --mz-code-text: #1f1f1f;
+  --mz-code-comment: #0b7a0b;
+  --mz-code-keyword: #0000ff;
+  --mz-code-control: #af00db;
+  --mz-code-string: #a31515;
+  --mz-code-number: #0b6e4f;
+  --mz-code-type: #1f6f8b;
+  --mz-code-function: #74531f;
+  --mz-code-variable: #001080;
+  --mz-code-attribute: #c4281c;
+  --mz-code-operator: #3b3b3b;
+}
+
+@mixin syntax-dark {
+  --mz-code-text: #d4d4d4;
+  --mz-code-comment: #7fb86f;
+  --mz-code-keyword: #6cb6ff;
+  --mz-code-control: #d19ad8;
+  --mz-code-string: #e0a188;
+  --mz-code-number: #b5cea8;
+  --mz-code-type: #4ec9b0;
+  --mz-code-function: #dcdcaa;
+  --mz-code-variable: #9cdcfe;
+  --mz-code-attribute: #ff9d9d;
+  --mz-code-operator: #d4d4d4;
+}
+
+// Same selectors as _tokens.scss, so the palette follows the theme the same way.
+@layer tokens {
+
+  :root,
+  :root[data-theme="light"] {
+    @include syntax-light;
+  }
+
+  :root[data-theme="dark"] {
+    @include syntax-dark;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      @include syntax-dark;
+    }
+  }
+
+  // Custom colour is not allowed in high contrast: code is monochrome there,
+  // and comments stay distinguishable by their italics.
+  @media (forced-colors: active) {
+    :root:root {
+      --mz-code-text: CanvasText;
+      --mz-code-comment: CanvasText;
+      --mz-code-keyword: CanvasText;
+      --mz-code-control: CanvasText;
+      --mz-code-string: CanvasText;
+      --mz-code-number: CanvasText;
+      --mz-code-type: CanvasText;
+      --mz-code-function: CanvasText;
+      --mz-code-variable: CanvasText;
+      --mz-code-attribute: CanvasText;
+      --mz-code-operator: CanvasText;
+    }
+  }
+}
+
+// ColorCode's wrapper: a div whose class is the language name and whose only
+// child is the <pre>.
+$colorcode: "div[class]:has(> pre:only-child)";
+
+@mixin code-surface {
+  @include mz.surface-card;
+  overflow: hidden;
+}
+
+@mixin code-header {
+  display: flex;
+  align-items: center;
+  min-height: var(--code-header-height);
+  padding-inline: var(--mz-space-4) var(--mz-space-1);
+  background-color: var(--mz-bg-secondary);
+  border-block-end: 1px solid var(--mz-stroke-divider);
+  color: var(--mz-text-secondary);
+  font-family: var(--mz-font-sans);
+  @include mz.type(caption);
+  font-weight: var(--mz-weight-semibold);
+}
 
 @layer components {
 
-	// -------------------------------------------------------------------------
-	// Syntax palette. One set of semantic tokens, remapped per theme, so both
-	// ColorCode and any future highlighter stay consistent.
-	// -------------------------------------------------------------------------
-	:root,
-	:root[data-theme="light"] {
-		--mz-code-comment: #6a737d;
-		--mz-code-keyword: #a626a4;
-		--mz-code-string: #50a14f;
-		--mz-code-number: #b76b01;
-		--mz-code-type: #c18401;
-		--mz-code-function: #4078f2;
-		--mz-code-variable: #e45649;
-		--mz-code-operator: #0184bc;
-		--mz-code-punctuation: #383a42;
-	}
+  .prose,
+  .comment__body {
+    --code-size: var(--mz-text-caption);
+    --code-header-height: 2.5rem;
 
-	:root[data-theme="dark"] {
-		--mz-code-comment: #7f848e;
-		--mz-code-keyword: #c578dd;
-		--mz-code-string: #97c279;
-		--mz-code-number: #d19965;
-		--mz-code-type: #e4bf7a;
-		--mz-code-function: #61afef;
-		--mz-code-variable: #df6b75;
-		--mz-code-operator: #56b5c2;
-		--mz-code-punctuation: #aab1bf;
-	}
+    @include mz.up(md) {
+      --code-size: var(--mz-text-body-small);
+    }
+  }
 
-	@media (prefers-color-scheme: dark) {
-		:root:not([data-theme="light"]) {
-			--mz-code-comment: #7f848e;
-			--mz-code-keyword: #c578dd;
-			--mz-code-string: #97c279;
-			--mz-code-number: #d19965;
-			--mz-code-type: #e4bf7a;
-			--mz-code-function: #61afef;
-			--mz-code-variable: #df6b75;
-			--mz-code-operator: #56b5c2;
-			--mz-code-punctuation: #aab1bf;
-		}
-	}
+  // --- The scrolling <pre> -------------------------------------------------
+  .prose pre {
+    padding: var(--mz-space-4);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    color: var(--mz-code-text);
+    font-size: var(--code-size);
+    line-height: 1.6;
+    tab-size: 4;
+    white-space: pre;
+    overflow-wrap: normal;
+    text-align: start;
 
-	// -------------------------------------------------------------------------
-	// ColorCode wrapper. The language name is the div's class (csharp, xml,
-	// javascript, ...), so the wrapper is matched via :has(> pre) rather than by
-	// enumerating every language ColorCode knows.
-	// -------------------------------------------------------------------------
-	.prose div:has(> pre) {
-		overflow-x: auto;
-		-webkit-overflow-scrolling: touch;
-		border-radius: var(--mz-radius-card);
+    // The surface clips, so the ring has to sit inside it.
+    &:focus-visible {
+      outline-offset: -2px;
+    }
 
-		> pre {
-			min-width: max-content;
-		}
-	}
+    code {
+      font-size: inherit;
+    }
+  }
 
-	.prose pre {
-		color: var(--mz-code-punctuation);
+  // --- Surfaces --------------------------------------------------------------
+  // Whichever element is outermost carries the card: the upgraded block, the
+  // bare ColorCode wrapper (first paint, or no script), or a lone <pre>.
+  .code-block,
+  .prose #{$colorcode}:not(.code-block *),
+  .prose pre:not(.code-block pre, #{$colorcode} > pre) {
+    @include code-surface;
+  }
 
-		// ColorCode token classes.
-		.comment {
-			color: var(--mz-code-comment);
-			font-style: italic;
-		}
+  // Code may use the room beside the measure (see --prose-breakout).
+  .prose > .code-block,
+  .prose > #{$colorcode},
+  .prose > pre {
+    width: var(--prose-breakout);
+    margin-inline: calc((100% - var(--prose-breakout)) / 2);
+  }
 
-		.keyword,
-		.controlKeyword,
-		.pseudoKeyword,
-		.preprocessorKeyword,
-		.htmlServerSideScript {
-			color: var(--mz-code-keyword);
-		}
+  // Before the script runs the ColorCode wrapper already shows a header of
+  // the same height with the raw language name, so upgrading moves nothing.
+  .prose #{$colorcode}:not(.code-block *)::before {
+    content: attr(class);
+    @include code-header;
+  }
 
-		.string,
-		.stringCSharpVerbatim,
-		.stringEscape,
-		.specialChar,
-		.xmlAttributeValue,
-		.xmlAttributeQuotes,
-		.htmlAttributeValue,
-		.jsonString {
-			color: var(--mz-code-string);
-		}
+  .code-block__header {
+    @include code-header;
+    justify-content: space-between;
+    gap: var(--mz-space-3);
+  }
 
-		.number,
-		.jsonNumber,
-		.jsonConst,
-		.builtinValue,
-		.predefined {
-			color: var(--mz-code-number);
-		}
+  .code-block__copy {
+    color: var(--mz-text-secondary);
 
-		.type,
-		.typeVariable,
-		.className,
-		.constructor,
-		.namespace,
-		.xmlName,
-		.htmlElementName,
-		.cssSelector,
-		.powershellType {
-			color: var(--mz-code-type);
-		}
+    &.is-copied {
+      color: var(--mz-success);
+    }
+  }
 
-		.builtinFunction,
-		.name,
-		.powershellCommand,
-		.sqlSystemFunction,
-		.markdownHeader {
-			color: var(--mz-code-function);
-		}
+  // --- ColorCode token classes -----------------------------------------------
+  .prose pre {
+    .comment,
+    .xmlDocComment,
+    .xmlDocTag,
+    .xmlComment,
+    .htmlComment {
+      color: var(--mz-code-comment);
+      font-style: italic;
+    }
 
-		.attribute,
-		.xmlAttribute,
-		.htmlAttributeName,
-		.cssPropertyName,
-		.jsonKey,
-		.powershellVariable,
-		.powershellParameter,
-		.powershellAttribute {
-			color: var(--mz-code-variable);
-		}
+    .keyword,
+    .preprocessorKeyword,
+    .htmlServerSideScript,
+    .sqlSystemFunction {
+      color: var(--mz-code-keyword);
+    }
 
-		.operator,
-		.delimiter,
-		.xmlDelimiter,
-		.htmlTagDelimiter,
-		.htmlOperator,
-		.powershellOperator,
-		.regex {
-			color: var(--mz-code-operator);
-		}
+    .controlKeyword,
+    .pseudoKeyword {
+      color: var(--mz-code-control);
+    }
 
-		.plainText,
-		.xmlDocComment,
-		.xmlDocTag {
-			color: inherit;
-		}
+    .string,
+    .stringCSharpVerbatim,
+    .stringEscape,
+    .specialChar,
+    .xmlAttributeValue,
+    .xmlAttributeQuotes,
+    .htmlAttributeValue,
+    .jsonString,
+    .cssPropertyValue {
+      color: var(--mz-code-string);
+    }
 
-		.bold {
-			font-weight: var(--mz-weight-semibold);
-		}
+    .number,
+    .jsonNumber,
+    .jsonConst,
+    .builtinValue,
+    .predefined {
+      color: var(--mz-code-number);
+    }
 
-		.italic {
-			font-style: italic;
-		}
-	}
+    .type,
+    .typeVariable,
+    .className,
+    .constructor,
+    .namespace,
+    .xmlName,
+    .htmlElementName,
+    .cssSelector,
+    .powershellType {
+      color: var(--mz-code-type);
+    }
 
-	// Unhighlighted fences still use <pre><code class="language-x">.
-	.prose pre > code {
-		color: inherit;
-	}
+    .builtinFunction,
+    .name,
+    .powershellCommand,
+    .markdownHeader {
+      color: var(--mz-code-function);
+    }
 
-	// Diagram / math blocks. No client-side renderer is loaded, so these arrive
-	// as raw text — present them as code rather than as broken prose.
-	.prose pre.mermaid,
-	.prose .nomnoml,
-	.prose div.math {
-		display: block;
-		padding: var(--mz-space-4);
-		border-radius: var(--mz-radius-card);
-		background-color: var(--mz-bg-elevated);
-		border: 1px solid var(--mz-stroke-card);
-		font-family: var(--mz-font-mono);
-		font-size: var(--mz-text-caption);
-		white-space: pre-wrap;
-		overflow-x: auto;
-	}
+    .cssPropertyName,
+    .jsonKey,
+    .powershellVariable,
+    .powershellParameter {
+      color: var(--mz-code-variable);
+    }
 
-	.prose span.math {
-		font-family: var(--mz-font-mono);
-		font-size: 0.9em;
-	}
+    .attribute,
+    .xmlAttribute,
+    .htmlAttributeName,
+    .powershellAttribute,
+    .regex {
+      color: var(--mz-code-attribute);
+    }
 
-	// =========================================================================
-	// GitHub Gist embeds.
-	//
-	// GitHub injects its own stylesheet and hard-codes data-color-mode="light"
-	// on .gist-file, so every rule needs the extra `body` to out-specify it.
-	// Palette matches the ColorCode dark tokens above so the two code paths look
-	// like one system.
-	// =========================================================================
-	.gist {
-		margin-block: var(--mz-space-5);
+    .operator,
+    .delimiter,
+    .xmlDelimiter,
+    .htmlTagDelimiter,
+    .htmlOperator,
+    .powershellOperator {
+      color: var(--mz-code-operator);
+    }
 
-		.gist-file {
-			border-radius: var(--mz-radius-card) !important;
-			overflow: hidden;
-		}
+    .plainText {
+      color: inherit;
+    }
 
-		.blob-num,
-		.blob-code-inner {
-			font-family: var(--mz-font-mono) !important;
-			font-size: var(--mz-text-caption) !important;
-		}
-	}
+    .bold {
+      font-weight: var(--mz-weight-semibold);
+    }
+
+    .italic {
+      font-style: italic;
+    }
+  }
+
+  // --- Diagrams and maths ----------------------------------------------------
+  // No client-side renderer is loaded, so these arrive as source text: show
+  // them as a quiet well rather than as broken prose.
+  .prose :is(.mermaid, .nomnoml, div.math) {
+    padding: var(--mz-space-4);
+    overflow-x: auto;
+    background-color: var(--mz-card);
+    border: 1px solid var(--mz-stroke-card);
+    border-radius: var(--mz-radius-card);
+    color: var(--mz-code-text);
+    font-family: var(--mz-font-mono);
+    font-size: var(--code-size);
+    line-height: 1.6;
+    white-space: pre-wrap;
+  }
+
+  .prose span.math {
+    font-family: var(--mz-font-mono);
+    font-size: 0.9em;
+  }
+
+  // --- Gist embeds: layout ---------------------------------------------------
+  .prose > .gist {
+    width: var(--prose-breakout);
+    margin-inline: calc((100% - var(--prose-breakout)) / 2);
+  }
+
+  // Admin live preview isolates each gist in a frame.
+  .prose .gist-preview {
+    min-height: 12rem;
+    background-color: var(--mz-card);
+  }
 }
 
-// Deliberately OUTSIDE @layer: GitHub's gist stylesheet is unlayered, and an
-// unlayered rule beats any layered one regardless of specificity.
-[data-theme="dark"] {
-	body .gist .highlight {
-		background: #1a1a1a;
-	}
+// =============================================================================
+// Gist embeds: theme.
+//
+// Deliberately OUTSIDE @layer. GitHub's stylesheet is unlayered and loads after
+// ours, so a layered rule loses to it whatever its specificity; `body` in front
+// out-specifies GitHub's `.gist .x`. Everything maps to tokens, so the embed
+// follows light, dark and forced colours without a theme selector.
+// =============================================================================
+body .gist {
+  .gist-file {
+    // GitHub's own custom properties, re-pointed at ours.
+    --bgColor-default: var(--mz-card);
+    --bgColor-muted: var(--mz-bg-secondary);
+    --fgColor-default: var(--mz-code-text);
+    --fgColor-muted: var(--mz-text-tertiary);
+    --borderColor-default: var(--mz-stroke-divider);
+    --borderColor-muted: var(--mz-stroke-divider);
 
-	body .gist .blob-num,
-	body .gist .blob-code-inner,
-	body .gist .highlight,
-	body .gist .pl-enm,
-	body .gist .pl-ko,
-	body .gist .pl-mo,
-	body .gist .pl-mp1 .pl-sf,
-	body .gist .pl-ms,
-	body .gist .pl-pdc1,
-	body .gist .pl-scp,
-	body .gist .pl-smc,
-	body .gist .pl-som,
-	body .gist .pl-va,
-	body .gist .pl-vpf,
-	body .gist .pl-vpu,
-	body .gist .pl-mdr {
-		color: var(--mz-code-punctuation);
-	}
+    margin-block-end: 0;
+    overflow: hidden;
+    background-color: var(--mz-card);
+    border: 1px solid var(--mz-stroke-card);
+    border-radius: var(--mz-radius-card);
+    box-shadow: var(--mz-elev-layer);
+    color-scheme: inherit;
+  }
 
-	body .gist .pl-mb,
-	body .gist .pl-pdb {
-		font-weight: 700;
-	}
+  .gist-data {
+    background-color: transparent;
+    border-block-end: 1px solid var(--mz-stroke-divider);
+    border-radius: 0;
+  }
 
-	body .gist .pl-c,
-	body .gist .pl-c span,
-	body .gist .pl-pdc {
-		color: var(--mz-code-comment);
-		font-style: italic;
-	}
+  .gist-meta {
+    padding: var(--mz-space-2) var(--mz-space-4);
+    background-color: var(--mz-bg-secondary);
+    border-radius: 0;
+    color: var(--mz-text-tertiary);
+    font-family: var(--mz-font-sans);
+    font-size: var(--mz-text-caption);
+    line-height: 1.4;
 
-	body .gist .pl-sr .pl-cce {
-		color: var(--mz-code-operator);
-		font-weight: 400;
-	}
+    a {
+      color: var(--mz-text-secondary);
+      text-decoration: none;
 
-	body .gist .pl-ef,
-	body .gist .pl-en,
-	body .gist .pl-enf,
-	body .gist .pl-eoai,
-	body .gist .pl-kos,
-	body .gist .pl-mh .pl-pdh,
-	body .gist .pl-mr {
-		color: var(--mz-code-function);
-	}
+      &:hover {
+        color: var(--mz-accent-text);
+        text-decoration: underline;
+      }
+    }
+  }
 
-	body .gist .pl-ens,
-	body .gist .pl-vi {
-		color: #be5046;
-	}
+  .highlight {
+    background: transparent;
+    color: var(--mz-code-text);
+  }
 
-	body .gist .pl-enti,
-	body .gist .pl-mai .pl-sf,
-	body .gist .pl-ml,
-	body .gist .pl-sf,
-	body .gist .pl-sr,
-	body .gist .pl-sr .pl-sra,
-	body .gist .pl-src,
-	body .gist .pl-st,
-	body .gist .pl-vo {
-		color: var(--mz-code-operator);
-	}
+  .blob-wrapper {
+    padding-block: var(--mz-space-3);
+  }
 
-	body .gist .pl-eoi,
-	body .gist .pl-mri,
-	body .gist .pl-pds,
-	body .gist .pl-pse .pl-s1,
-	body .gist .pl-s,
-	body .gist .pl-s1 {
-		color: var(--mz-code-string);
-	}
+  .blob-num,
+  .blob-code-inner {
+    font-family: var(--mz-font-mono);
+    font-size: var(--code-size, var(--mz-text-caption));
+    line-height: 1.6;
+    font-feature-settings: "liga" 0, "calt" 0;
+  }
 
-	body .gist .pl-k,
-	body .gist .pl-kolp,
-	body .gist .pl-mc,
-	body .gist .pl-pde {
-		color: var(--mz-code-keyword);
-	}
+  .blob-code-inner {
+    color: var(--mz-code-text);
+    overflow-wrap: normal;
+  }
 
-	body .gist .pl-mi,
-	body .gist .pl-pdi {
-		color: var(--mz-code-keyword);
-		font-style: italic;
-	}
+  .blob-num {
+    color: var(--mz-text-tertiary);
+  }
 
-	body .gist .pl-mp,
-	body .gist .pl-stp {
-		color: #818896;
-	}
+  // The post's table wrapper is applied to gist tables too; make it inert.
+  .table-wrap {
+    overflow: visible;
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
 
-	body .gist .pl-mdh,
-	body .gist .pl-mdi,
-	body .gist .pl-mdr {
-		font-weight: 400;
-	}
+  // --- Syntax (GitHub's prettylights classes) ------------------------------
+  .pl-c,
+  .pl-c span {
+    color: var(--mz-code-comment);
+    font-style: italic;
+  }
 
-	body .gist .pl-mdht,
-	body .gist .pl-mi1 {
-		color: var(--mz-code-string);
-		background: #002200;
-	}
+  .pl-c1,
+  .pl-s .pl-v,
+  .pl-ml {
+    color: var(--mz-code-number);
+  }
 
-	body .gist .pl-md,
-	body .gist .pl-mdhf {
-		color: #df6b75;
-		background: #220000;
-	}
+  .pl-e,
+  .pl-en {
+    color: var(--mz-code-function);
+  }
 
-	body .gist .pl-corl {
-		color: #df6b75;
-		text-decoration: underline;
-	}
+  .pl-smi,
+  .pl-s .pl-s1,
+  .pl-mi,
+  .pl-mb {
+    color: var(--mz-code-text);
+  }
 
-	body .gist .pl-ib {
-		background: #df6b75;
-	}
+  .pl-ent {
+    color: var(--mz-code-type);
+  }
 
-	body .gist .pl-ii {
-		background: #e0c184;
-		color: #fff;
-	}
+  .pl-k,
+  .pl-mh,
+  .pl-mh .pl-en,
+  .pl-ms {
+    color: var(--mz-code-keyword);
+  }
 
-	body .gist .pl-iu {
-		background: #e05151;
-	}
+  .pl-s,
+  .pl-pds,
+  .pl-s .pl-pse .pl-s1,
+  .pl-sr,
+  .pl-sr .pl-cce,
+  .pl-sr .pl-sre,
+  .pl-sr .pl-sra,
+  .pl-corl {
+    color: var(--mz-code-string);
+  }
 
-	body .gist .pl-ms1 {
-		color: var(--mz-code-punctuation);
-		background: #373b41;
-	}
+  .pl-v,
+  .pl-smw {
+    color: var(--mz-code-variable);
+  }
 
-	body .gist .pl-c1,
-	body .gist .pl-cn,
-	body .gist .pl-e,
-	body .gist .pl-eoa,
-	body .gist .pl-eoac,
-	body .gist .pl-eoac .pl-pde,
-	body .gist .pl-kou,
-	body .gist .pl-mm,
-	body .gist .pl-mp .pl-s3,
-	body .gist .pl-mq,
-	body .gist .pl-s3,
-	body .gist .pl-sok,
-	body .gist .pl-sv,
-	body .gist .pl-mb {
-		color: var(--mz-code-number);
-	}
+  .pl-mdr {
+    color: var(--mz-code-control);
+  }
 
-	body .gist .pl-enc,
-	body .gist .pl-entc,
-	body .gist .pl-pse .pl-s2,
-	body .gist .pl-s2,
-	body .gist .pl-sc,
-	body .gist .pl-smp,
-	body .gist .pl-sr .pl-sre,
-	body .gist .pl-stj,
-	body .gist .pl-v,
-	body .gist .pl-pdb {
-		color: var(--mz-code-type);
-	}
+  .pl-ba,
+  .pl-sg {
+    color: var(--mz-text-tertiary);
+  }
 
-	body .gist .pl-ent,
-	body .gist .pl-entl,
-	body .gist .pl-entm,
-	body .gist .pl-mh,
-	body .gist .pl-pdv,
-	body .gist .pl-smi,
-	body .gist .pl-sol,
-	body .gist .pl-mdh,
-	body .gist .pl-mdi {
-		color: var(--mz-code-variable);
-	}
+  .pl-mb,
+  .pl-mh,
+  .pl-mh .pl-en,
+  .pl-ms,
+  .pl-mdr,
+  .pl-sr .pl-cce {
+    font-weight: var(--mz-weight-semibold);
+  }
 
-	body .gist .gist-file {
-		background-color: #141414 !important;
-		border-color: #303030 !important;
+  // Diff and error markers take the status pairs.
+  .pl-bu {
+    color: var(--mz-critical);
+  }
 
-		::selection {
-			background-color: #2a2a2a;
-		}
+  .pl-md,
+  .pl-ii,
+  .pl-c2 {
+    background-color: var(--mz-critical-bg);
+    color: var(--mz-critical);
+  }
 
-		.gist-meta {
-			background-color: #1a1a1a;
-			color: #929292;
+  .pl-mi1 {
+    background-color: var(--mz-success-bg);
+    color: var(--mz-success);
+  }
 
-			a {
-				color: #c9c9c9;
+  .pl-mc {
+    background-color: var(--mz-caution-bg);
+    color: var(--mz-caution);
+  }
 
-				&:hover {
-					color: #fff;
-				}
-			}
-		}
-
-		.gist-data {
-			background-color: #1a1a1a;
-			border-bottom: none;
-		}
-	}
+  .pl-mi2 {
+    background-color: var(--mz-accent-fill);
+    color: var(--mz-text-on-accent);
+  }
 }

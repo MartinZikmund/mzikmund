@@ -33,64 +33,61 @@
 
     <a class="skip-link" href="#main">Skip to content</a>
 
-    @* Without JS the toggle cannot open the menu, so show it and hide the toggle. *@
+    @* Without JS the drawer cannot open, so show the nav row inline and hide the toggle. *@
     <noscript>
         <style>
-            #site-nav[hidden] { display: flex; }
-            .site-header__toggle { display: none !important; }
+            .site-header__inner { flex-wrap: wrap; }
+            .site-header__nav { display: flex; }
+            .site-header__toggle { display: none; }
         </style>
     </noscript>
 
     @{
         var currentPath = Context.Request.Path.Value?.TrimEnd('/') ?? "";
-        bool isHome = currentPath == "" || currentPath == "/";
-        bool isBlog = currentPath.StartsWith("/Blog", StringComparison.OrdinalIgnoreCase);
-        bool isVideos = currentPath.StartsWith("/Videos", StringComparison.OrdinalIgnoreCase);
-        bool isApps = currentPath.StartsWith("/Apps", StringComparison.OrdinalIgnoreCase);
+        var navItems = new (string Page, string Label, string Icon, bool IsCurrent)[]
+        {
+            ("/Index", "Home", "i-house", currentPath == "" || currentPath == "/"),
+            ("/Blog/Index", "Blog", "i-journal-text", currentPath.StartsWith("/Blog", StringComparison.OrdinalIgnoreCase)),
+            ("/Videos", "Videos", "i-camera-video", currentPath.StartsWith("/Videos", StringComparison.OrdinalIgnoreCase)),
+            ("/Apps/Index", "Apps", "i-grid", currentPath.StartsWith("/Apps", StringComparison.OrdinalIgnoreCase)),
+            ("/Contact", "Contact", "i-envelope", currentPath.StartsWith("/Contact", StringComparison.OrdinalIgnoreCase)),
+        };
         // App showcases bring their own full-width design, so they skip the container.
         bool isFullBleed = ViewData[ViewDataProperties.FullBleed] is true;
-        bool isContact = currentPath.StartsWith("/Contact", StringComparison.OrdinalIgnoreCase);
     }
     <header class="site-header">
         <div class="container site-header__inner">
             <button class="site-header__toggle" type="button" data-nav-toggle
-                    aria-expanded="false" aria-controls="site-nav" aria-label="@Localizer["Menu"]">
-                <svg class="icon icon--lg" aria-hidden="true"><use href="#i-list"></use></svg>
+                    aria-expanded="false" aria-controls="site-drawer" aria-label="@Localizer["Menu"]">
+                <svg class="icon" aria-hidden="true"><use href="#i-list"></use></svg>
             </button>
 
             <a class="site-brand" asp-area="" asp-page="/Index" aria-label="Martin Zikmund — home">
-                <img src="~/img/logo.png" width="36" height="36" alt="" />
+                <img src="~/img/logo.png" width="32" height="32" alt="" />
+                <span class="site-brand__name">Martin Zikmund</span>
             </a>
 
-            @*
-                Ships `hidden` so the mobile menu does not flash open before
-                SiteNav runs. Above 48rem the stylesheet overrides it back to
-                flex, so this only affects the collapsed layout. The <noscript>
-                below restores it when there is no JS to open it.
-            *@
-            <ul class="site-nav" id="site-nav" hidden>
-                <li>
-                    <a class="site-nav__link" asp-page="/Index" aria-current="@(isHome ? "page" : null)">@Localizer["Home"]</a>
-                </li>
-                <li>
-                    <a class="site-nav__link" asp-page="/Blog/Index" aria-current="@(isBlog ? "page" : null)">@Localizer["Blog"]</a>
-                </li>
-                <li>
-                    <a class="site-nav__link" asp-page="/Videos" aria-current="@(isVideos ? "page" : null)">@Localizer["Videos"]</a>
-                </li>
-                <li>
-                    <a class="site-nav__link" asp-page="/Apps/Index" aria-current="@(isApps ? "page" : null)">@Localizer["Apps"]</a>
-                </li>
-                <li>
-                    <a class="site-nav__link" asp-page="/Contact" aria-current="@(isContact ? "page" : null)">@Localizer["Contact"]</a>
-                </li>
-            </ul>
+            @* The top nav row from 48rem up; below that the drawer takes over. *@
+            <nav class="site-header__nav" aria-label="@Localizer["Primary"]">
+                <ul class="site-nav" id="site-nav">
+                    @foreach (var item in navItems)
+                    {
+                        <li>
+                            <a class="site-nav__link" asp-page="@item.Page" aria-current="@(item.IsCurrent ? "page" : null)">@Localizer[item.Label]</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
 
             <div class="site-header__actions">
+                <a class="site-header__action hide-sm" href="/rss" aria-label="@Localizer["RSS feed"]" title="@Localizer["RSS feed"]">
+                    <svg class="icon" aria-hidden="true"><use href="#i-rss"></use></svg>
+                </a>
                 <div class="theme-menu" id="theme-dropdown">
-                    <button class="theme-menu__trigger" type="button" data-theme-trigger
-                            aria-expanded="false" aria-haspopup="true" aria-label="@Localizer["Theme"]" title="@Localizer["Theme"]">
-                        <svg class="icon icon--lg" id="theme-icon" aria-hidden="true"><use href="#i-circle-half"></use></svg>
+                    <button class="site-header__action theme-menu__trigger" type="button" data-theme-trigger
+                            aria-expanded="false" aria-haspopup="menu" aria-controls="theme-menu"
+                            aria-label="@Localizer["Theme"]" title="@Localizer["Theme"]">
+                        <svg class="icon" id="theme-icon" aria-hidden="true"><use href="#i-circle-half"></use></svg>
                     </button>
                     @*
                         popover puts the menu in the top layer, which escapes the
@@ -102,25 +99,65 @@
                     <ul class="theme-menu__list" data-theme-menu popover="auto" id="theme-menu"
                         role="menu" aria-label="@Localizer["Theme"]">
                         <li role="none">
-                            <a class="theme-menu__item" role="menuitemradio" aria-checked="true" data-value="auto" href="#">
+                            <button class="theme-menu__item" type="button" role="menuitemradio" aria-checked="true" data-value="auto">
                                 <svg class="icon" aria-hidden="true"><use href="#i-circle-half"></use></svg>@Localizer["Auto"]
-                            </a>
+                            </button>
                         </li>
                         <li role="none">
-                            <a class="theme-menu__item" role="menuitemradio" aria-checked="false" data-value="light" href="#">
+                            <button class="theme-menu__item" type="button" role="menuitemradio" aria-checked="false" data-value="light">
                                 <svg class="icon" aria-hidden="true"><use href="#i-sun"></use></svg>@Localizer["Light"]
-                            </a>
+                            </button>
                         </li>
                         <li role="none">
-                            <a class="theme-menu__item" role="menuitemradio" aria-checked="false" data-value="dark" href="#">
+                            <button class="theme-menu__item" type="button" role="menuitemradio" aria-checked="false" data-value="dark">
                                 <svg class="icon" aria-hidden="true"><use href="#i-moon-stars"></use></svg>@Localizer["Dark"]
-                            </a>
+                            </button>
                         </li>
                     </ul>
                 </div>
             </div>
         </div>
     </header>
+
+    @*
+        Navigation pane for small screens. A modal <dialog>: showModal() supplies
+        the focus trap, Escape, the inert page behind and the top layer.
+        Outside the header so its acrylic samples the page, not the header.
+    *@
+    <dialog class="site-drawer" id="site-drawer" aria-label="@Localizer["Menu"]">
+        <div class="site-drawer__pane">
+            <div class="site-drawer__header">
+                <button class="site-drawer__close" type="button" data-nav-close aria-label="@Localizer["Close menu"]">
+                    <svg class="icon" aria-hidden="true"><use href="#i-x-lg"></use></svg>
+                </button>
+                <span class="site-drawer__title">Martin Zikmund</span>
+            </div>
+            <nav aria-label="@Localizer["Primary"]">
+                <ul class="site-drawer__list">
+                    @foreach (var item in navItems)
+                    {
+                        <li>
+                            <a class="site-drawer__link" asp-page="@item.Page" aria-current="@(item.IsCurrent ? "page" : null)">
+                                <svg class="icon" aria-hidden="true"><use href="#@item.Icon"></use></svg>@Localizer[item.Label]
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+            <ul class="site-drawer__list site-drawer__list--secondary">
+                <li>
+                    <a class="site-drawer__link" href="/rss">
+                        <svg class="icon" aria-hidden="true"><use href="#i-rss"></use></svg>@Localizer["RSS feed"]
+                    </a>
+                </li>
+                <li>
+                    <a class="site-drawer__link" href="https://github.com/MartinZikmund/" target="_blank" rel="noopener">
+                        <svg class="icon" aria-hidden="true"><use href="#i-github"></use></svg>GitHub
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </dialog>
 
     @* Rendered outside .container so heroes can be full-bleed. *@
     @await RenderSectionAsync(LayoutSections.AboveMain, false)
@@ -143,10 +180,24 @@
     <footer class="site-footer">
         <div class="container">
             <div class="site-footer__main">
-                <a href="/" class="site-footer__brand">
-                    <img src="~/img/logo.png" width="28" height="28" alt="" />
-                    <span>© @DateTimeOffset.UtcNow.Year Martin Zikmund</span>
-                </a>
+                <div class="site-footer__about">
+                    <a asp-page="/Index" class="site-footer__brand">
+                        <img src="~/img/logo.png" width="28" height="28" alt="" />
+                        <span>Martin Zikmund</span>
+                    </a>
+                    <p class="site-footer__tagline">Freelance .NET engineer, Microsoft MVP and Uno Platform maintainer, based in Prague.</p>
+                </div>
+
+                <nav aria-label="@Localizer["Footer"]">
+                    <ul class="site-footer__nav">
+                        <li><a class="site-footer__nav-link" asp-page="/Blog/Index">@Localizer["Blog"]</a></li>
+                        <li><a class="site-footer__nav-link" asp-page="/Videos">@Localizer["Videos"]</a></li>
+                        <li><a class="site-footer__nav-link" asp-page="/Apps/Index">@Localizer["Apps"]</a></li>
+                        <li><a class="site-footer__nav-link" asp-page="/Contact">@Localizer["Contact"]</a></li>
+                        <li><a class="site-footer__nav-link" asp-page="/Privacy">@Localizer["Privacy"]</a></li>
+                        <li><a class="site-footer__nav-link" href="/rss">@Localizer["RSS feed"]</a></li>
+                    </ul>
+                </nav>
 
                 <ul class="site-footer__social">
                     <li>
@@ -178,7 +229,7 @@
             </div>
 
             <div class="site-footer__meta">
-                <a asp-page="/Privacy">Privacy</a>
+                <span>© @DateTimeOffset.UtcNow.Year Martin Zikmund</span>
                 <span>Proudly running @RuntimeInformation.FrameworkDescription</span>
                 @if (!string.IsNullOrEmpty(VersionInfo.CommitUrl))
                 {

@@ -12,17 +12,25 @@ export interface TocItem {
  * HeadingLinks skips any heading without an id.
  */
 export class TableOfContents {
-	// Must match the `@media (min-width: 80rem)` switch in _layout.scss where
-	// the TOC moves from stacked-above to the right-hand column.
+	// Must match the xl breakpoint in _mixins.scss, where the TOC moves from an
+	// flyout on a floating button to the right-hand rail.
 	private static readonly StackedBreakpoint = "(max-width: 1279.98px)";
+
+	// A one-entry table of contents is noise.
+	// Keep in sync with MZikmund.Shared.Blog.TableOfContents, which renders .is-empty up front.
+	private static readonly MinimumHeadings = 2;
+
+	// How far below the sticky header a heading may be and still count as "reached".
+	private static readonly ActivationSlack = 32;
 
 	private tocContainer: HTMLElement | null = null;
 	private contentContainer: HTMLElement | null = null;
 	private tocList: HTMLElement | null = null;
+	private flyoutButton: HTMLButtonElement | null = null;
 	private activeItem: HTMLElement | null = null;
-	private observer: IntersectionObserver | null = null;
+	private headings: TocItem[] = [];
 	private mediaQuery: MediaQueryList | null = null;
-	private mediaQueryHandler: (() => void) | null = null;
+	private scrollScheduled = false;
 	private usedIds: Set<string> = new Set();
 
 	public init(): void {
@@ -41,16 +49,17 @@ export class TableOfContents {
 			return;
 		}
 
-		const headings = this.extractHeadings();
-		if (headings.length === 0) {
-			// Stays hidden — an empty TOC box is worse than none.
+		this.headings = this.extractHeadings();
+		if (this.headings.length < TableOfContents.MinimumHeadings) {
+			// Stays hidden, and the layout gives the rail column back to the article.
+			this.tocContainer.classList.add('is-empty');
 			return;
 		}
 
-		this.buildToc(headings);
-		this.setupScrollSpy(headings);
-		this.setupSmoothScroll();
-		this.setupMobileToggle();
+		this.buildToc(this.headings);
+		this.setupScrollSpy();
+		this.setupNavigation();
+		this.setupFlyout();
 
 		this.tocContainer.classList.add('is-visible');
 	}
@@ -79,7 +88,7 @@ export class TableOfContents {
 
 			headings.push({
 				id: element.id,
-				text: element.textContent || '',
+				text: (element.textContent || '').trim(),
 				level: parseInt(element.tagName.substring(1)),
 				element: element
 			});
@@ -120,7 +129,7 @@ export class TableOfContents {
 		tocNav.className = 'toc__nav';
 		tocNav.setAttribute('aria-label', 'Table of contents');
 
-		const title = document.createElement('h2');
+		const title = document.createElement('p');
 		title.className = 'toc__title';
 		title.textContent = 'On this page';
 		tocNav.appendChild(title);
@@ -182,173 +191,204 @@ export class TableOfContents {
 	 * Measured from the element rather than derived from --mz-header-height:
 	 * getPropertyValue returns the raw token ("3.5rem"), and converting it by
 	 * multiplying by 16 would assume a 16px root font size — wrong for anyone
-	 * who has changed their browser's default text size. Measuring also picks
-	 * up padding and borders the token knows nothing about.
+	 * who has changed their browser's default text size.
 	 */
 	private static headerOffset(): number {
 		const header = document.querySelector<HTMLElement>('.site-header');
-		if (header) {
-			return Math.round(header.getBoundingClientRect().height);
-		}
-		// No header on the page (e.g. the embed view): fall back to the token,
-		// converted with the ACTUAL root font size rather than an assumed 16.
-		const rootFontSize = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-		const rem = parseFloat(
-			getComputedStyle(document.documentElement).getPropertyValue('--mz-header-height')
-		) || 0;
-		return Math.round(rem * rootFontSize);
+		// No header on the page (the embed view): nothing covers the top.
+		return header ? Math.round(header.getBoundingClientRect().height) : 0;
 	}
 
-	private setupScrollSpy(headings: TocItem[]): void {
-		// Top margin offsets the sticky header, so a heading is not marked
-		// active while it is still hidden behind it. Bottom -80% keeps only
-		// the topmost visible heading active.
-		const offset = TableOfContents.headerOffset();
-
-		const options = {
-			rootMargin: `-${offset}px 0px -80% 0px`,
-			threshold: 0
-		};
-
-		this.observer = new IntersectionObserver((entries) => {
-			const visibleEntries = entries.filter(entry => entry.isIntersecting);
-			if (visibleEntries.length === 0) {
+	/**
+	 * The current section is the last heading that has scrolled up to the
+	 * header. Measured on scroll rather than with an IntersectionObserver band:
+	 * a fast scroll or a long section can skip a band entirely and leave the
+	 * wrong entry marked.
+	 */
+	private setupScrollSpy(): void {
+		const onScroll = () => {
+			if (this.scrollScheduled) {
 				return;
 			}
-
-			let topEntry = visibleEntries[0];
-			let minTop = Math.abs(visibleEntries[0].boundingClientRect.top);
-
-			visibleEntries.forEach(entry => {
-				const top = Math.abs(entry.boundingClientRect.top);
-				if (top < minTop) {
-					minTop = top;
-					topEntry = entry;
-				}
+			this.scrollScheduled = true;
+			requestAnimationFrame(() => {
+				this.scrollScheduled = false;
+				this.updateActiveItem();
 			});
+		};
 
-			if (topEntry && topEntry.target.id) {
-				this.setActiveItem(topEntry.target.id);
-			}
-		}, options);
-
-		headings.forEach((heading) => {
-			this.observer?.observe(heading.element);
-		});
+		window.addEventListener('scroll', onScroll, { passive: true });
+		window.addEventListener('resize', onScroll, { passive: true });
+		this.updateActiveItem();
 	}
 
-	private setActiveItem(id: string): void {
-		if (!this.tocList) {
+	private updateActiveItem(): void {
+		const line = TableOfContents.headerOffset() + TableOfContents.ActivationSlack;
+		let current: TocItem | null = null;
+
+		for (const heading of this.headings) {
+			if (heading.element.getBoundingClientRect().top <= line) {
+				current = heading;
+			} else {
+				break;
+			}
+		}
+
+		// At the very end of the page the last section may be too short to ever
+		// reach the header.
+		const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+		if (atEnd && this.headings.length > 0 && this.isInView(this.headings[this.headings.length - 1].element)) {
+			current = this.headings[this.headings.length - 1];
+		}
+
+		this.setActiveItem(current?.id ?? null);
+	}
+
+	private isInView(element: HTMLElement): boolean {
+		const rect = element.getBoundingClientRect();
+		return rect.top >= 0 && rect.top < window.innerHeight;
+	}
+
+	private setActiveItem(id: string | null): void {
+		if (!this.tocList || this.activeItem?.dataset.target === (id ?? undefined)) {
 			return;
 		}
 
 		if (this.activeItem) {
 			this.activeItem.classList.remove('is-active');
+			this.activeItem.removeAttribute('aria-current');
+			this.activeItem = null;
 		}
 
-		const link = this.tocList.querySelector(`[data-target="${CSS.escape(id)}"]`);
-		if (link) {
-			link.classList.add('is-active');
-			this.activeItem = link as HTMLElement;
+		if (!id) {
+			return;
+		}
 
-			// Keep the active entry in view within the sticky sidebar.
-			link.scrollIntoView({ block: 'nearest' });
+		const link = this.tocList.querySelector<HTMLElement>(`[data-target="${CSS.escape(id)}"]`);
+		if (!link) {
+			return;
+		}
+
+		link.classList.add('is-active');
+		link.setAttribute('aria-current', 'location');
+		this.activeItem = link;
+		this.keepInView(link);
+	}
+
+	/**
+	 * Keeps the active entry visible inside the rail's own scroll box. Never
+	 * scrollIntoView: that scrolls every ancestor, the page included, and on
+	 * the stacked layout it would drag the reader back up to the list.
+	 */
+	private keepInView(link: HTMLElement): void {
+		const scroller = this.tocList;
+		if (!scroller || scroller.hidden || scroller.scrollHeight <= scroller.clientHeight) {
+			return;
+		}
+
+		const linkRect = link.getBoundingClientRect();
+		const boxRect = scroller.getBoundingClientRect();
+		if (linkRect.top < boxRect.top) {
+			scroller.scrollTop -= boxRect.top - linkRect.top;
+		} else if (linkRect.bottom > boxRect.bottom) {
+			scroller.scrollTop += linkRect.bottom - boxRect.bottom;
 		}
 	}
 
-	private setupSmoothScroll(): void {
+	private setupNavigation(): void {
 		if (!this.tocList) {
 			return;
 		}
 
 		this.tocList.addEventListener('click', (e) => {
-			const target = e.target as HTMLElement;
-			const link = target.closest('a');
-
-			if (link && link instanceof HTMLAnchorElement) {
-				const id = link.dataset.target;
-				if (!id) {
-					return;
-				}
-				const targetElement = document.getElementById(id);
-				if (!targetElement) {
-					return;
-				}
-				e.preventDefault();
-				const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-				// scroll-margin-top on prose headings supplies the header offset.
-				targetElement.scrollIntoView({
-					behavior: reduced ? 'auto' : 'smooth',
-					block: 'start'
-				});
-				history.replaceState(null, '', `#${id}`);
+			const link = (e.target as HTMLElement).closest('a');
+			if (!(link instanceof HTMLAnchorElement)) {
+				return;
 			}
+
+			const id = link.dataset.target;
+			const targetElement = id ? document.getElementById(id) : null;
+			if (!id || !targetElement) {
+				return;
+			}
+
+			e.preventDefault();
+
+			this.closeFlyout(false);
+
+			const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+			// scroll-margin-top on prose headings supplies the header offset.
+			targetElement.scrollIntoView({
+				behavior: reduced ? 'auto' : 'smooth',
+				block: 'start'
+			});
+			history.replaceState(null, '', `#${id}`);
+
+			// Keyboard and screen-reader users continue from the section, not the TOC.
+			targetElement.setAttribute('tabindex', '-1');
+			targetElement.focus({ preventScroll: true });
 		});
 	}
 
-	private setupMobileToggle(): void {
-		if (!this.tocContainer || !this.tocList) {
+	/** Below the rail breakpoint the list opens as a flyout from a floating button. */
+	private setupFlyout(): void {
+		const button = document.getElementById('toc-button');
+		if (!(button instanceof HTMLButtonElement) || !this.tocContainer) {
 			return;
 		}
 
-		const title = this.tocContainer.querySelector('.toc__title');
-		if (!title) {
-			return;
-		}
+		this.flyoutButton = button;
+		button.hidden = false;
+		button.addEventListener('click', (e) => {
+			if (this.tocContainer?.classList.contains('is-open')) {
+				this.closeFlyout(false);
+			} else {
+				// detail is 0 for keyboard activation: only then does focus move into the list.
+				this.openFlyout(e.detail === 0);
+			}
+		});
 
-		const tocList = this.tocList;
+		document.addEventListener('keydown', (e) => {
+			if (e.key === 'Escape' && this.tocContainer?.classList.contains('is-open')) {
+				this.closeFlyout(true);
+			}
+		});
 
-		const handleToggleClick = () => {
-			const willOpen = tocList.hidden;
-			tocList.hidden = !willOpen;
-			title.setAttribute('aria-expanded', String(willOpen));
-		};
+		document.addEventListener('pointerdown', (e) => {
+			const target = e.target as Node;
+			if (this.tocContainer?.classList.contains('is-open') &&
+				!this.tocContainer.contains(target) && !button.contains(target)) {
+				this.closeFlyout(false);
+			}
+		});
 
 		this.mediaQuery = window.matchMedia(TableOfContents.StackedBreakpoint);
-
-		this.mediaQueryHandler = () => {
-			if (this.mediaQuery!.matches) {
-				tocList.hidden = true;
-				title.setAttribute('role', 'button');
-				title.setAttribute('tabindex', '0');
-				title.setAttribute('aria-expanded', 'false');
-				title.setAttribute('aria-controls', 'toc-list');
-				title.addEventListener('click', handleToggleClick);
-				title.addEventListener('keydown', this.onTitleKey);
-			} else {
-				tocList.hidden = false;
-				title.removeAttribute('role');
-				title.removeAttribute('tabindex');
-				title.removeAttribute('aria-expanded');
-				title.removeAttribute('aria-controls');
-				title.removeEventListener('click', handleToggleClick);
-				title.removeEventListener('keydown', this.onTitleKey);
-			}
-		};
-
-		this.mediaQueryHandler();
-		this.mediaQuery.addEventListener('change', this.mediaQueryHandler);
+		this.mediaQuery.addEventListener('change', () => this.closeFlyout(false));
 	}
 
-	// role="button" must respond to Enter/Space like a real button.
-	private onTitleKey = (e: Event): void => {
-		const key = (e as KeyboardEvent).key;
-		if (key === 'Enter' || key === ' ') {
-			e.preventDefault();
-			(e.currentTarget as HTMLElement).click();
-		}
-	};
-
-	public destroy(): void {
-		if (this.observer) {
-			this.observer.disconnect();
-			this.observer = null;
+	private openFlyout(moveFocus: boolean): void {
+		if (!this.tocContainer || !this.flyoutButton) {
+			return;
 		}
 
-		if (this.mediaQuery && this.mediaQueryHandler) {
-			this.mediaQuery.removeEventListener('change', this.mediaQueryHandler);
-			this.mediaQuery = null;
-			this.mediaQueryHandler = null;
+		this.tocContainer.classList.add('is-open');
+		this.flyoutButton.setAttribute('aria-expanded', 'true');
+		if (moveFocus) {
+			const current = this.tocList?.querySelector<HTMLElement>('.toc__link.is-active')
+				?? this.tocList?.querySelector<HTMLElement>('.toc__link');
+			current?.focus({ preventScroll: true });
+		}
+	}
+
+	private closeFlyout(returnFocus: boolean): void {
+		if (!this.tocContainer?.classList.contains('is-open') || !this.flyoutButton) {
+			return;
+		}
+
+		this.tocContainer.classList.remove('is-open');
+		this.flyoutButton.setAttribute('aria-expanded', 'false');
+		if (returnFocus) {
+			this.flyoutButton.focus();
 		}
 	}
 }

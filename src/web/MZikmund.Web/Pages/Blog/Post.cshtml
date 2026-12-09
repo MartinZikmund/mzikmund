@@ -3,6 +3,7 @@
 @model MZikmund.Web.Pages.Blog.PostModel
 
 @{
+	var hasToc = MZikmund.Shared.Blog.TableOfContents.HasEnoughHeadings(Model.HtmlContent);
 	MetaTags.Title = Model.BlogPost?.Title ?? "";
 	MetaTags.Description = Model.BlogPost?.Abstract ?? "";
 	MetaTags.Keywords = Model.MetaKeywords;
@@ -16,14 +17,15 @@
 	}
 }
 
-@section AboveMain
-{
+@* Source order is reading order: header, table of contents, article. From xl
+   the TOC becomes the right-hand rail (see _article.scss). *@
+<div class="article-layout">
     @await Html.PartialAsync("_PostHero", Model)
-}
 
-@* .site-main has no top padding and the hero renders above it, so the article
-   needs its own gap below the hero divider. *@
-<div class="article-layout mt-6">
+    <aside id="toc-container" class="toc article-layout__aside@(hasToc ? "" : " is-empty")">
+        <!-- Table of Contents will be generated here by JavaScript -->
+    </aside>
+
     <div class="article-layout__main">
         @await Html.PartialAsync("_PostContent", Model)
 
@@ -34,11 +36,15 @@
             @await Html.PartialAsync("_Comments", commentsSection)
         }
     </div>
-
-    <aside id="toc-container" class="toc article-layout__aside">
-        <!-- Table of Contents will be generated here by JavaScript -->
-    </aside>
 </div>
+
+@if (hasToc)
+{
+    @* Shown by TableOfContents.ts below the rail breakpoint; opens the TOC as a flyout. *@
+    <button class="toc-button" id="toc-button" type="button" aria-label="On this page" title="On this page" aria-expanded="false" aria-controls="toc-container" hidden>
+        <svg class="icon icon--lg" aria-hidden="true"><use href="#i-list-ul"></use></svg>
+    </button>
+}
 
 <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
     <svg class="icon icon--lg" aria-hidden="true"><use href="#i-arrow-up"></use></svg>

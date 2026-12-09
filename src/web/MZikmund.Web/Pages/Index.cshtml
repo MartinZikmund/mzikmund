@@ -9,65 +9,115 @@
     <section class="hero">
         <div class="container">
             <div class="hero__inner">
-                <p class="hero__eyebrow">Open-source developer &amp; speaker</p>
-                <h1 class="hero__title">Martin Zikmund</h1>
-                <div class="hero__rule"></div>
-                <p class="hero__lead">I build cross-platform apps with .NET and Uno Platform, contribute to open source, and share what I learn along the way.</p>
-                <div class="hero__actions">
-                    <a asp-page="/Blog/Index" class="btn btn--accent btn--lg">Read the Blog</a>
-                    <a href="https://github.com/MartinZikmund" target="_blank" rel="noopener" class="btn btn--standard btn--lg">
-                        <svg class="icon" aria-hidden="true"><use href="#i-github"></use></svg>GitHub
-                    </a>
+                <div class="hero__intro">
+                    <p class="hero__greeting">Hi, I'm</p>
+                    <h1 class="hero__title">Martin Zikmund</h1>
+                    <p class="hero__lead">A freelance .NET engineer from Prague. I help build Uno Platform, speak at conferences like NDC and Techorama, and write and record what I learn along the way.</p>
+                    <ul class="hero__facts">
+                        <li class="hero__fact">Microsoft MVP</li>
+                        <li class="hero__fact">Uno Platform maintainer</li>
+                        <li class="hero__fact">Conference speaker</li>
+                    </ul>
+                    <div class="hero__actions">
+                        <a asp-page="/Blog/Index" class="btn btn--accent btn--lg">Read the blog</a>
+                        <a asp-page="/Contact" class="btn btn--standard btn--lg">Get in touch</a>
+                    </div>
                 </div>
-                <p class="hero__topics">
-                    <span>.NET</span>
-                    <span class="hero__topic-sep" aria-hidden="true">·</span>
-                    <span>Uno Platform</span>
-                    <span class="hero__topic-sep" aria-hidden="true">·</span>
-                    <span>WinUI</span>
-                    <span class="hero__topic-sep" aria-hidden="true">·</span>
-                    <span>C#</span>
-                </p>
+
+                <nav class="hero__paths" aria-label="More from Martin">
+                    <ul>
+                        <li>
+                            <a class="hero__path" asp-page="/Videos">
+                                <span class="hero__path-icon"><svg class="icon" aria-hidden="true"><use href="#i-camera-video"></use></svg></span>
+                                <span>
+                                    <span class="hero__path-title">Videos</span>
+                                    <span class="hero__path-text">Tutorials and conference talks</span>
+                                </span>
+                                <svg class="icon hero__path-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="hero__path" href="https://www.youtube.com/@@mzikmund" target="_blank" rel="noopener">
+                                <span class="hero__path-icon"><svg class="icon" aria-hidden="true"><use href="#i-youtube"></use></svg></span>
+                                <span>
+                                    <span class="hero__path-title">YouTube</span>
+                                    <span class="hero__path-text">Subscribe to my channel for new videos</span>
+                                </span>
+                                <svg class="icon hero__path-chevron" aria-hidden="true"><use href="#i-box-arrow-up-right"></use></svg>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="hero__path" href="https://github.com/MartinZikmund" target="_blank" rel="noopener">
+                                <span class="hero__path-icon"><svg class="icon" aria-hidden="true"><use href="#i-github"></use></svg></span>
+                                <span>
+                                    <span class="hero__path-title">GitHub</span>
+                                    <span class="hero__path-text">My apps, libraries and experiments</span>
+                                </span>
+                                <svg class="icon hero__path-chevron" aria-hidden="true"><use href="#i-box-arrow-up-right"></use></svg>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="hero__path" href="/rss">
+                                <span class="hero__path-icon"><svg class="icon" aria-hidden="true"><use href="#i-rss"></use></svg></span>
+                                <span>
+                                    <span class="hero__path-title">RSS feed</span>
+                                    <span class="hero__path-text">New posts, straight to your reader</span>
+                                </span>
+                                <svg class="icon hero__path-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
             </div>
         </div>
     </section>
 }
 
-<section class="section">
-    <div class="section-head">
-        <div class="section-head__text">
-            <h2 class="section-head__title">Latest Posts</h2>
-            <p class="section-head__subtitle">Thoughts on .NET, Uno Platform, and open source</p>
-        </div>
-        <a asp-page="/Blog/Index" class="btn btn--standard">
-            View all posts<span class="btn__arrow">&rarr;</span>
-        </a>
-    </div>
-    <div class="card-grid">
-        @foreach (var post in Model.BlogPosts)
-        {
-            <partial name="_PostListItem" model="post" />
-        }
-    </div>
-</section>
-
-@if (Model.FeaturedVideos?.Count > 0)
-{
+<div class="home">
     <section class="section">
         <div class="section-head">
             <div class="section-head__text">
-                <h2 class="section-head__title">Latest Videos</h2>
-                <p class="section-head__subtitle">Check out my latest video content on YouTube</p>
+                <h2 class="section-head__title">Latest posts</h2>
+                <p class="section-head__subtitle">Notes on .NET, Uno Platform and open source</p>
             </div>
-            <a asp-page="/Videos" class="btn btn--standard">
-                View all videos<span class="btn__arrow">→</span>
-            </a>
+            <a asp-page="/Blog/Index" class="btn btn--standard">View all posts</a>
         </div>
-        <div class="card-grid">
-            @foreach (var video in Model.FeaturedVideos)
+        <div class="card-grid card-grid--fill">
+            @foreach (var post in Model.BlogPosts)
             {
-                <partial name="Shared/_VideoListItem" model="video" />
+                <partial name="_PostListItem" model="post" />
             }
         </div>
     </section>
-}
+
+    @if (Model.FeaturedVideos?.Count > 0)
+    {
+        <section class="section">
+            <div class="section-head">
+                <div class="section-head__text">
+                    <h2 class="section-head__title">Latest videos</h2>
+                    <p class="section-head__subtitle">Tutorials and talks from my YouTube channel</p>
+                </div>
+                <a asp-page="/Videos" class="btn btn--standard">View all videos</a>
+            </div>
+            <div class="card-grid card-grid--fill">
+                @foreach (var video in Model.FeaturedVideos)
+                {
+                    <partial name="Shared/_VideoListItem" model="video" />
+                }
+            </div>
+        </section>
+    }
+
+    <section class="section" aria-labelledby="home-cta-title">
+        <div class="home-cta">
+            <div>
+                <h2 class="home-cta__title" id="home-cta-title">Working on something with .NET or Uno Platform?</h2>
+                <p class="home-cta__text">I take on consulting, development and speaking. Tell me what you're building.</p>
+            </div>
+            <div class="home-cta__actions">
+                <a asp-page="/Contact" class="btn btn--accent">Get in touch</a>
+            </div>
+        </div>
+    </section>
+</div>

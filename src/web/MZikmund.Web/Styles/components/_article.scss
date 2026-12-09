@@ -1,384 +1,824 @@
 // =============================================================================
-// Long-form article body.
+// Long-form article: the reading column, its page layout, and every element
+// the Markdig pipeline can emit (see MarkdownConverter.cs for the extensions).
 //
-// The three biggest readability changes over the previous design:
-//   1. body 19px/1.7 serif on a 68ch measure (was ~15-16px/1.5 sans)
-//   2. real heading rhythm — generous space ABOVE headings, tight below, so
-//      sections group visually instead of reading as one undifferentiated wall
-//   3. every element the Markdig pipeline can emit is styled, not just p/h2/img
+// Text sits directly on the Mica base; only the things that are objects in
+// their own right — code, tables, notes, media — get a surface.
 // =============================================================================
+
+@use "../mixins" as mz;
+
+// Vertical rhythm of a prose flow container: block spacing, and roughly three
+// times the space above a heading as below, so it belongs to its section.
+@mixin prose-flow {
+  > * + * {
+    margin-block-start: var(--prose-flow);
+  }
+
+  > :where(h1, h2) {
+    margin-block-start: var(--mz-space-8);
+  }
+
+  > h3 {
+    margin-block-start: var(--mz-space-7);
+  }
+
+  > :where(h4, h5, h6) {
+    margin-block-start: var(--mz-space-6);
+  }
+
+  > :where(h1, h2) + * {
+    margin-block-start: var(--mz-space-4);
+  }
+
+  > h3 + * {
+    margin-block-start: var(--mz-space-3);
+  }
+
+  > :where(h4, h5, h6) + * {
+    margin-block-start: var(--mz-space-2);
+  }
+
+  > :first-child {
+    margin-block-start: 0;
+  }
+}
 
 @layer components {
 
-	.prose {
-		font-family: var(--mz-font-serif);
-		font-size: var(--mz-text-body-large);
-		line-height: var(--mz-leading-relaxed);
-		color: var(--mz-text-primary);
-		// Serif numerals look better proportional in running text.
-		font-variant-numeric: oldstyle-nums proportional-nums;
+  // --- Page layout -----------------------------------------------------------
+  // Header, table of contents, article, in that source order. Below xl they
+  // stack; from xl the TOC becomes a sticky rail on the right and the reading
+  // column is centred in the space that is left (overrides _layout.scss).
+  .article-layout {
+    --article-rail: 16rem;
+    --article-breakout: 56rem;
 
-		> * + * {
-			margin-block-start: 1.15em;
-		}
+    gap: var(--mz-space-5);
+    padding-block-start: var(--mz-space-6);
 
-		// --- Headings --------------------------------------------------------
-		// Sans headings against serif body give a clear structural signal.
-		h1,
-		h2,
-		h3,
-		h4,
-		h5,
-		h6 {
-			font-family: var(--mz-font-sans);
-			font-variant-numeric: normal;
-			scroll-margin-top: calc(var(--mz-header-height) + var(--mz-space-4));
-		}
+    @include mz.up(md) {
+      padding-block-start: var(--mz-space-8);
+    }
+  }
 
-		h2 {
-			font-size: var(--mz-text-title);
-			margin-block: 2.2em 0.6em;
-			padding-block-end: 0.3em;
-			border-block-end: 1px solid var(--mz-stroke-divider);
-		}
+  .article-layout__header,
+  .article-layout__main {
+    min-width: 0;
+    width: 100%;
+    max-width: var(--mz-measure);
+    margin-inline: auto;
+  }
 
-		h3 {
-			font-size: var(--mz-text-subtitle);
-			margin-block: 1.9em 0.5em;
-		}
+  .article-layout__aside {
+    order: 0;
+  }
 
-		h4 {
-			font-size: var(--mz-text-body-large);
-			margin-block: 1.6em 0.4em;
-		}
+  // Must match TableOfContents.ts StackedBreakpoint.
+  // The article always stays centred: the TOC lives in the right-hand margin,
+  // and an equal margin on the left keeps the middle column on the page's axis.
+  @include mz.up(xl) {
+    .article-layout {
+      --article-side: calc(var(--article-rail) + var(--mz-space-6));
 
-		h5,
-		h6 {
-			font-size: var(--mz-text-body);
-			font-weight: var(--mz-weight-semibold);
-			color: var(--mz-text-secondary);
-			letter-spacing: var(--mz-tracking-wide);
-			text-transform: uppercase;
-			margin-block: 1.6em 0.4em;
-		}
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+      gap: var(--mz-space-6) 0;
+    }
 
-		// First heading shouldn't push the article away from the hero.
-		> :first-child {
-			margin-block-start: 0;
-		}
+    // Reserved from first paint (the server renders .is-empty for posts
+    // without enough headings), so nothing moves when the script fills it in.
+    // Two margins plus a full measure can be wider than the container, so the
+    // layout may spill evenly into the gutters (never closer than space-4 to
+    // the window edge) to keep the full reading width.
+    .article-layout:has(> .toc:not(.is-empty)) {
+      margin-inline: max(
+        calc(var(--mz-space-4) - var(--mz-gutter)),
+        min(0px, calc((100% - var(--mz-measure) - 2 * var(--article-side)) / 2))
+      );
+      grid-template-columns:
+        minmax(var(--article-side), 1fr)
+        minmax(0, var(--article-breakout))
+        minmax(var(--article-side), 1fr);
+    }
 
-		// --- Links -----------------------------------------------------------
-		a {
-			color: var(--mz-accent-text);
-			text-decoration: underline;
-			text-decoration-thickness: 1px;
-			text-decoration-color: color-mix(in srgb, var(--mz-accent-text) 40%, transparent);
-			text-underline-offset: 0.16em;
-			transition:
-				text-decoration-color var(--mz-duration-fast) var(--mz-ease-standard),
-				background-color var(--mz-duration-fast) var(--mz-ease-standard);
+    .article-layout__header,
+    .article-layout__main {
+      grid-column: 1;
+      max-width: none;
+    }
 
-			&:hover {
-				text-decoration-color: var(--mz-accent-text);
-				background-color: var(--mz-accent-subtle);
-			}
-		}
+    .article-layout:has(> .toc:not(.is-empty)) > .article-layout__header,
+    .article-layout:has(> .toc:not(.is-empty)) > .article-layout__main {
+      grid-column: 2;
+    }
 
-		// --- Lists -----------------------------------------------------------
-		ul,
-		ol {
-			padding-inline-start: 1.5em;
-		}
+    .article-layout__aside {
+      grid-column: 3;
+      grid-row: 1 / span 2;
+      justify-self: end;
+      width: var(--article-rail);
+      max-width: none;
+      padding-inline-start: 0;
+      max-height: none;
+      overflow: visible;
+      top: calc(var(--mz-header-height) + var(--mz-space-5));
+    }
+  }
 
-		li + li {
-			margin-block-start: 0.4em;
-		}
+  // The measure is applied to the column's content, not the column, so code
+  // and figures can break out of it into the room the column has left.
+  .article-layout__header,
+  .blog-post {
+    container-type: inline-size;
+  }
 
-		li::marker {
-			color: var(--mz-text-tertiary);
-		}
+  .post-content,
+  .post-footer,
+  .article-layout__main > .comments {
+    max-width: var(--mz-measure);
+    margin-inline: auto;
+  }
 
-		ul ul,
-		ol ol,
-		ul ol,
-		ol ul {
-			margin-block-start: 0.4em;
-		}
+  // --- Post header -----------------------------------------------------------
+  // Title first, on the same axis as the text below it; the hero image follows
+  // as a framed picture instead of a banner with the title laid over it.
+  .post-hero {
+    --hero-breakout: min(100cqi, var(--article-breakout, 56rem));
 
-		// Task lists (Markdig TaskLists extension).
-		li input[type="checkbox"] {
-			margin-inline-end: 0.5em;
-			accent-color: var(--mz-accent-fill);
-		}
+    display: flex;
+    flex-direction: column;
+    gap: var(--mz-space-6);
+  }
 
-		// --- Blockquote ------------------------------------------------------
-		blockquote {
-			padding: var(--mz-space-1) 0 var(--mz-space-1) var(--mz-space-5);
-			border-inline-start: 3px solid var(--mz-accent-text);
-			color: var(--mz-text-secondary);
-			font-style: italic;
+  .post-hero__inner {
+    width: 100%;
+    max-width: var(--mz-measure);
+    margin-inline: auto;
+  }
 
-			> * + * {
-				margin-block-start: 0.8em;
-			}
+  // No image to close the header off, so a hairline does it.
+  .post-hero:not(:has(.post-hero__banner)) .post-hero__inner {
+    padding-block-end: var(--mz-space-6);
+    border-block-end: 1px solid var(--mz-stroke-divider);
+  }
 
-			cite {
-				display: block;
-				margin-block-start: 0.6em;
-				font-size: var(--mz-text-body);
-				font-style: normal;
-				color: var(--mz-text-tertiary);
-			}
-		}
+  .post-hero__categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mz-space-2);
+    margin-block-end: var(--mz-space-4);
 
-		// --- Code ------------------------------------------------------------
-		code {
-			font-family: var(--mz-font-mono);
-			font-size: 0.86em;
-			font-variant-numeric: normal;
-			padding: 0.15em 0.4em;
-			border-radius: var(--mz-radius-control);
-			background-color: var(--mz-shimmer);
-			border: 1px solid var(--mz-stroke-card);
-			word-break: break-word;
-		}
+    // The chips are 24px tall; on touch their hit area grows to 44px.
+    @media (pointer: coarse) {
+      .badge {
+        position: relative;
 
-		pre {
-			padding: var(--mz-space-4);
-			border-radius: var(--mz-radius-card);
-			background-color: var(--mz-bg-elevated);
-			border: 1px solid var(--mz-stroke-card);
-			// A layered surface inside the content, not a floating card.
-			box-shadow: var(--mz-elev-layer);
-			overflow-x: auto;
-			font-size: var(--mz-text-caption);
-			line-height: var(--mz-leading-normal);
-			-webkit-overflow-scrolling: touch;
+        &::after {
+          content: "";
+          position: absolute;
+          inset: 50% 0 auto;
+          height: var(--mz-touch-target);
+          translate: 0 -50%;
+        }
+      }
+    }
+  }
 
-			code {
-				padding: 0;
-				border: none;
-				background: none;
-				font-size: inherit;
-			}
-		}
+  .post-hero__title {
+    @include mz.type(title-large);
+    margin-block-end: var(--mz-space-4);
+  }
 
-		// --- Media -----------------------------------------------------------
-		img {
-			display: block;
-			margin-inline: auto;
-			max-width: 100%;
-			height: auto;
-			border-radius: var(--mz-radius-card);
-			background-color: var(--mz-bg-secondary);
-		}
+  .post-hero__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mz-space-2) var(--mz-space-4);
+    color: var(--mz-text-tertiary);
+    @include mz.type(body-small);
+  }
 
-		figure {
-			margin-inline: 0;
-			text-align: center;
-		}
+  .post-hero__author {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mz-space-2);
+    color: var(--mz-text-primary);
+    font-weight: var(--mz-weight-semibold);
 
-		figcaption {
-			margin-block-start: var(--mz-space-3);
-			color: var(--mz-text-tertiary);
-			font-family: var(--mz-font-sans);
-			font-size: var(--mz-text-caption);
-			font-variant-numeric: normal;
-			line-height: var(--mz-leading-normal);
-			text-wrap: pretty;
-		}
+    img {
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: var(--mz-radius-pill);
+    }
+  }
 
-		// Embedded video — classes emitted by the content pipeline.
-		iframe,
-		.youtube,
-		.youtubeshort {
-			display: block;
-			width: 100%;
-			aspect-ratio: 16 / 9;
-			margin-inline: auto;
-			border: none;
-			border-radius: var(--mz-radius-card);
-			background-color: var(--mz-bg-secondary);
-		}
+  .post-hero__banner {
+    width: var(--hero-breakout);
+    margin-inline: calc((100% - var(--hero-breakout)) / 2);
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background-color: var(--mz-bg-secondary);
+    border: 1px solid var(--mz-stroke-card);
+    border-radius: var(--mz-radius-large);
 
-		.youtubeshort {
-			aspect-ratio: 9 / 16;
-			width: min(100%, 22rem);
-		}
+    @include mz.up(md) {
+      aspect-ratio: 21 / 9;
+    }
+  }
 
-		// --- Tables ----------------------------------------------------------
-		// Wrapped so wide tables scroll instead of forcing the page sideways.
-		.table-wrap {
-			overflow-x: auto;
-			-webkit-overflow-scrolling: touch;
-			border: 1px solid var(--mz-stroke-card);
-			border-radius: var(--mz-radius-card);
-		}
+  .post-hero__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 
-		table {
-			width: 100%;
-			border-collapse: collapse;
-			font-family: var(--mz-font-sans);
-			font-size: var(--mz-text-body);
-			font-variant-numeric: tabular-nums;
-		}
+  // --- Reading progress ------------------------------------------------------
+  // A determinate ProgressBar on the bottom edge of the header (or the top of
+  // the viewport where there is no header, as in the embed view).
+  .reading-progress {
+    --progress: 0;
 
-		th,
-		td {
-			padding: var(--mz-space-3) var(--mz-space-4);
-			text-align: start;
-			border-block-end: 1px solid var(--mz-stroke-divider);
-		}
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 60;
+    width: auto;
+    height: 3px;
+    background: var(--mz-accent-fill);
+    border-start-end-radius: var(--mz-radius-pill);
+    border-end-end-radius: var(--mz-radius-pill);
+    transform: scaleX(var(--progress));
+    transform-origin: left center;
+    transition: none;
+    pointer-events: none;
 
-		th {
-			font-weight: var(--mz-weight-semibold);
-			background-color: var(--mz-bg-secondary);
-			white-space: nowrap;
-		}
+    .site-header > & {
+      position: absolute;
+      inset-block: auto 0;
+      translate: 0 50%;
+    }
 
-		tbody tr:last-child td {
-			border-block-end: none;
-		}
+    @include mz.forced-colors {
+      background: Highlight;
+    }
+  }
 
-		tbody tr:hover {
-			background-color: var(--mz-shimmer);
-		}
+  // --- Prose -----------------------------------------------------------------
+  .prose {
+    --prose-flow: 1.25em;
+    // Width of a block that breaks out of the measure. Resolves to the measure
+    // itself wherever the column has no room to spare.
+    --prose-breakout: min(100cqi, var(--article-breakout, 56rem));
 
-		// --- Misc ------------------------------------------------------------
-		hr {
-			margin-block: var(--mz-space-8);
-		}
+    @include mz.type(reading);
+    font-family: var(--mz-font-reading);
+    color: var(--mz-text-primary);
+    hanging-punctuation: first;
 
-		kbd {
-			padding: 0.15em 0.45em;
-			border-radius: var(--mz-radius-control);
-			background-color: var(--mz-bg-secondary);
-			border: 1px solid var(--mz-stroke-control-strong);
-			border-block-end-width: 2px;
-			font-size: 0.82em;
-		}
+    @include prose-flow;
 
-		mark {
-			padding: 0.1em 0.2em;
-			border-radius: 2px;
-			background-color: var(--mz-accent-subtle-strong);
-			color: var(--mz-text-primary);
-		}
+    // Markdown-authored wrappers (<section>, a bare <div>, ...) keep the rhythm
+    // of the column instead of collapsing to zero.
+    :where(section, article, aside, header, footer, main, div:not([class])) {
+      @include prose-flow;
+    }
 
-		abbr[title] {
-			text-decoration: underline dotted;
-			cursor: help;
-		}
+    // Tighter rhythm inside containers.
+    :where(li, blockquote, dd, td, th, figure, .footnotes) > * + * {
+      margin-block-start: 0.75em;
+    }
 
-		sup,
-		sub {
-			font-size: 0.72em;
-			line-height: 0;
-		}
+    // --- Headings ----------------------------------------------------------
+    // Spacing lives in prose-flow above. (The sticky-header offset for anchored
+    // headings is html's scroll-padding-top; scroll-margin would double it.)
+    :where(h1, h2) {
+      @include mz.type(title);
+    }
 
-		dt {
-			font-weight: var(--mz-weight-semibold);
-			font-family: var(--mz-font-sans);
-		}
+    h3 {
+      @include mz.type(subtitle);
+    }
 
-		dd {
-			margin-inline-start: var(--mz-space-5);
-			color: var(--mz-text-secondary);
-		}
+    h4 {
+      @include mz.type(body-large);
+      font-weight: var(--mz-weight-semibold);
+    }
 
-		// Footnotes (Markdig Footnotes extension).
-		.footnotes {
-			margin-block-start: var(--mz-space-8);
-			padding-block-start: var(--mz-space-5);
-			border-block-start: 1px solid var(--mz-stroke-divider);
-			font-size: var(--mz-text-body);
-			color: var(--mz-text-secondary);
-		}
-	}
+    :where(h5, h6) {
+      @include mz.type(body);
+      font-weight: var(--mz-weight-semibold);
+      color: var(--mz-text-secondary);
+    }
 
-	// --- Heading anchor links ------------------------------------------------
-	.prose h2,
-	.prose h3,
-	.prose h4 {
-		position: relative;
-	}
+    // --- Inline ------------------------------------------------------------
+    // Underlined: colour is never the only signal for a link.
+    :where(a:not(.btn, .tag, .badge, .heading-anchor)) {
+      color: var(--mz-accent-text);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+      text-underline-offset: 0.2em;
+      border-radius: var(--mz-radius-control);
+      transition:
+        color var(--mz-duration-fast) var(--mz-ease-standard),
+        text-decoration-color var(--mz-duration-fast) var(--mz-ease-standard);
 
-	.heading-copy-link {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		margin-inline-start: var(--mz-space-2);
-		padding: var(--mz-space-1);
-		border-radius: var(--mz-radius-control);
-		color: var(--mz-text-tertiary);
-		vertical-align: middle;
-		opacity: 0;
-		transition:
-			opacity var(--mz-duration-fast) var(--mz-ease-standard),
-			color var(--mz-duration-fast) var(--mz-ease-standard),
-			background-color var(--mz-duration-fast) var(--mz-ease-standard);
+      @include mz.hover {
+        color: var(--mz-accent-text-hover);
+        text-decoration-color: currentColor;
+      }
 
-		&:hover {
-			color: var(--mz-accent-text);
-			background-color: var(--mz-shimmer);
-		}
+      &:active {
+        color: var(--mz-text-tertiary);
+      }
+    }
 
-		&:focus-visible {
-			opacity: 1;
-		}
+    :where(code, kbd, samp) {
+      font-size: 0.9em;
+      font-variant-numeric: normal;
+    }
 
-		&.is-copied {
-			opacity: 1;
-			color: var(--mz-accent-text);
-			pointer-events: none;
+    :where(:not(pre) > code) {
+      padding: 0.1em 0.35em;
+      border: 1px solid var(--mz-stroke-card);
+      border-radius: var(--mz-radius-control);
+      background-color: var(--mz-bg-tertiary);
+      // Long identifiers wrap instead of pushing the column wider.
+      overflow-wrap: anywhere;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
 
-			.icon {
-				display: none;
-			}
+    // A code span inside a link takes the link's colour.
+    :where(a) code {
+      color: inherit;
+    }
 
-			&::after {
-				content: "Copied";
-				font-family: var(--mz-font-sans);
-				font-size: var(--mz-text-caption);
-				font-weight: var(--mz-weight-semibold);
-				white-space: nowrap;
-			}
-		}
-	}
+    :where(h1, h2, h3, h4, h5, h6) code {
+      font-size: 0.85em;
+    }
 
-	.prose h2:hover .heading-copy-link,
-	.prose h3:hover .heading-copy-link,
-	.prose h4:hover .heading-copy-link,
-	.prose h2:focus-within .heading-copy-link,
-	.prose h3:focus-within .heading-copy-link,
-	.prose h4:focus-within .heading-copy-link {
-		opacity: 1;
-	}
+    kbd {
+      padding: 0.1em 0.4em;
+      border: 1px solid var(--mz-stroke-control);
+      border-block-end-color: var(--mz-stroke-control-strong);
+      border-radius: var(--mz-radius-control);
+      background-color: var(--mz-control);
+      white-space: nowrap;
+    }
 
-	// Touch devices have no hover, so keep the affordance faintly visible.
-	@media (hover: none) {
-		.heading-copy-link {
-			opacity: 0.45;
-		}
-	}
+    mark {
+      padding: 0.05em 0.2em;
+      border-radius: var(--mz-radius-control);
+      background-color: var(--mz-caution-bg);
+      color: var(--mz-text-primary);
 
-	// --- Post footer ---------------------------------------------------------
-	.post-footer {
-		margin-block-start: var(--mz-space-9);
-		padding-block-start: var(--mz-space-6);
-		border-block-start: 1px solid var(--mz-stroke-divider);
-		display: flex;
-		flex-direction: column;
-		gap: var(--mz-space-6);
-	}
+      @include mz.forced-colors {
+        background-color: Mark;
+        color: MarkText;
+      }
+    }
 
-	.post-tags {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--mz-space-2);
-	}
+    abbr[title] {
+      text-decoration: underline dotted;
+      text-underline-offset: 0.2em;
+      cursor: help;
+    }
 
-	.post-ad {
-		min-height: 1px;
-	}
+    del {
+      color: var(--mz-text-tertiary);
+    }
+
+    ins {
+      text-decoration-color: var(--mz-success);
+      text-underline-offset: 0.2em;
+    }
+
+    :where(sup, sub) {
+      font-size: 0.75em;
+      line-height: 0;
+    }
+
+    // --- Lists -------------------------------------------------------------
+    :where(ul, ol) {
+      padding-inline-start: 1.5em;
+    }
+
+    li + li,
+    li > :where(ul, ol) {
+      margin-block-start: 0.375em;
+    }
+
+    li::marker {
+      color: var(--mz-text-tertiary);
+    }
+
+    ol > li::marker {
+      font-variant-numeric: tabular-nums;
+    }
+
+    // Task lists (Markdig TaskLists).
+    .contains-task-list {
+      padding-inline-start: 0;
+      list-style: none;
+    }
+
+    .task-list-item {
+      position: relative;
+      padding-inline-start: 1.75em;
+
+      > input[type="checkbox"],
+      > p:first-child > input[type="checkbox"] {
+        position: absolute;
+        inset-inline-start: 0;
+        inset-block-start: 0.3em;
+        width: 1.125em;
+        height: 1.125em;
+        margin: 0;
+      }
+    }
+
+    // Definition lists.
+    dt {
+      font-weight: var(--mz-weight-semibold);
+    }
+
+    dd {
+      margin-block-start: var(--mz-space-1);
+      padding-inline-start: var(--mz-space-5);
+      color: var(--mz-text-secondary);
+    }
+
+    dd + dt {
+      margin-block-start: var(--mz-space-4);
+    }
+
+    // --- Blockquote --------------------------------------------------------
+    blockquote {
+      position: relative;
+      padding-inline-start: var(--mz-space-5);
+      color: var(--mz-text-secondary);
+
+      // A border rather than a fill, so the bar survives forced colours.
+      &::before {
+        content: "";
+        position: absolute;
+        inset-block: 0.2em;
+        inset-inline-start: 0;
+        border-inline-start: 3px solid var(--mz-accent-fill);
+        border-radius: var(--mz-radius-pill);
+      }
+
+      :where(footer, cite) {
+        @include mz.type(body-small);
+        color: var(--mz-text-tertiary);
+        font-style: normal;
+      }
+
+      footer::before {
+        content: "\2014\00a0";
+      }
+    }
+
+    // --- Rule --------------------------------------------------------------
+    > hr {
+      margin-block: var(--mz-space-8);
+    }
+
+    > hr + * {
+      margin-block-start: 0;
+    }
+
+    // --- Media -------------------------------------------------------------
+    img {
+      max-width: 100%;
+      height: auto;
+      margin-inline: auto;
+      border-radius: var(--mz-radius-card);
+    }
+
+    // An image sitting in a line of text (badges, emoji) stays in the line.
+    :where(p, li, td, th) > img:not(:only-child),
+    :where(p, li, td, th) > a:not(:only-child) > img {
+      display: inline-block;
+      vertical-align: middle;
+      border-radius: 0;
+    }
+
+    > figure {
+      width: var(--prose-breakout);
+      margin-block: var(--mz-space-6);
+      margin-inline: calc((100% - var(--prose-breakout)) / 2);
+      text-align: center;
+
+      + * {
+        margin-block-start: 0;
+      }
+    }
+
+    figure {
+      :where(img, video) {
+        border: 1px solid var(--mz-stroke-card);
+      }
+    }
+
+    figcaption {
+      @include mz.type(caption);
+      max-width: var(--mz-measure-narrow);
+      margin-block-start: var(--mz-space-3);
+      margin-inline: auto;
+      color: var(--mz-text-tertiary);
+      text-wrap: balance;
+    }
+
+    // Markdig MediaLinks: YouTube and friends arrive as an iframe with fixed
+    // width/height attributes; height: auto lets the ratio take over.
+    :where(iframe, video) {
+      width: 100%;
+      border: 1px solid var(--mz-stroke-card);
+      border-radius: var(--mz-radius-card);
+    }
+
+    :where(video, .youtube, .vimeo, .yandex, .odnoklassniki, iframe[src*="youtube"]) {
+      height: auto;
+      aspect-ratio: 16 / 9;
+      background-color: var(--mz-bg-secondary);
+    }
+
+    .youtubeshort {
+      width: min(100%, 22rem);
+      margin-inline: auto;
+      height: auto;
+      aspect-ratio: 9 / 16;
+    }
+
+    audio {
+      display: block;
+      width: 100%;
+    }
+
+    // --- Tables ------------------------------------------------------------
+    // ContentEnhancements (SiteNav.ts) wraps each table so it scrolls inside
+    // its own box. Gist embeds are tables too and are styled in _code.scss.
+    .table-wrap:not(.gist *) {
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      -webkit-overflow-scrolling: touch;
+      background-color: var(--mz-card);
+      border: 1px solid var(--mz-stroke-card);
+      border-radius: var(--mz-radius-card);
+
+      &:focus-visible {
+        outline-offset: 2px;
+      }
+    }
+
+    // Wide tables get the breakout width; narrow ones would only look stretched.
+    > .table-wrap:has(:is(th, td):nth-child(5)) {
+      width: var(--prose-breakout);
+      margin-inline: calc((100% - var(--prose-breakout)) / 2);
+    }
+
+    // No script, no wrapper: the table scrolls on its own instead.
+    > table:not(.highlight),
+    :not(.table-wrap) > table:not(.highlight, .gist *) {
+      display: block;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    table:not(.gist *) {
+      width: 100%;
+      border-collapse: collapse;
+      @include mz.type(body);
+      font-variant-numeric: tabular-nums;
+
+      :where(th, td) {
+        padding: var(--mz-space-2) var(--mz-space-3);
+        text-align: start;
+        vertical-align: top;
+        border-block-end: 1px solid var(--mz-stroke-divider);
+      }
+
+      th {
+        @include mz.type(body-small);
+        font-weight: var(--mz-weight-semibold);
+        background-color: var(--mz-bg-secondary);
+        vertical-align: bottom;
+        white-space: nowrap;
+      }
+
+      // Identifiers stay whole; the table scrolls instead.
+      code {
+        overflow-wrap: normal;
+        white-space: nowrap;
+      }
+
+      :where(tbody, tfoot) > tr:last-child > td {
+        border-block-end: none;
+      }
+
+      tbody > tr {
+        transition: background-color var(--mz-duration-faster) var(--mz-ease-standard);
+
+        @include mz.hover {
+          background-color: var(--mz-subtle-hover);
+        }
+      }
+    }
+
+    // --- Notes -------------------------------------------------------------
+    // Markdig CustomContainers (`::: note`) rendered as a Fluent InfoBar. The
+    // icon carries the severity, so colour is never the only signal.
+    :where(.note, .info, .tip, .success, .important, .warning, .caution, .danger, .error, .alert) {
+      --note-color: var(--mz-accent-fill);
+      --note-bg: var(--mz-layer);
+      --note-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381zM8 5.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2'/%3E%3C/svg%3E");
+
+      position: relative;
+      padding: var(--mz-space-3) var(--mz-space-4);
+      padding-inline-start: calc(var(--mz-space-4) + 1.25rem + var(--mz-space-3));
+      background-color: var(--note-bg);
+      border: 1px solid var(--mz-stroke-card);
+      border-radius: var(--mz-radius-card);
+      @include mz.type(body);
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset-block-start: calc(var(--mz-space-3) + 0.125rem);
+        inset-inline-start: var(--mz-space-4);
+        width: 1.25rem;
+        height: 1.25rem;
+        background-color: var(--note-color);
+        mask: var(--note-icon) center / contain no-repeat;
+
+        // Fills are dropped in forced colours; keep the glyph, in text colour.
+        @include mz.forced-colors {
+          forced-color-adjust: none;
+          background-color: CanvasText;
+        }
+      }
+
+      > * + * {
+        margin-block-start: 0.5em;
+      }
+    }
+
+    :where(.tip, .success, .alert-success) {
+      --note-color: var(--mz-success);
+      --note-bg: var(--mz-success-bg);
+      --note-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z'/%3E%3C/svg%3E");
+    }
+
+    :where(.important, .warning, .caution, .alert-warning) {
+      --note-color: var(--mz-caution);
+      --note-bg: var(--mz-caution-bg);
+      --note-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5m.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2'/%3E%3C/svg%3E");
+    }
+
+    :where(.danger, .error, .alert-danger) {
+      --note-color: var(--mz-critical);
+      --note-bg: var(--mz-critical-bg);
+      --note-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M5.354 4.646a.5.5 0 1 0-.708.708L7.293 8l-2.647 2.646a.5.5 0 0 0 .708.708L8 8.707l2.646 2.647a.5.5 0 0 0 .708-.708L8.707 8l2.647-2.646a.5.5 0 0 0-.708-.708L8 7.293z'/%3E%3C/svg%3E");
+    }
+
+    // --- Footnotes (Markdig Footnotes) -------------------------------------
+    .footnotes {
+      margin-block-start: var(--mz-space-8);
+      padding-block-start: var(--mz-space-5);
+      border-block-start: 1px solid var(--mz-stroke-divider);
+      @include mz.type(body);
+      color: var(--mz-text-secondary);
+
+      > hr {
+        display: none;
+      }
+
+      > hr + * {
+        margin-block-start: 0;
+      }
+    }
+
+    .footnote-ref,
+    .footnote-back-ref {
+      padding-inline: 0.15em;
+      text-decoration: none;
+    }
+
+    // Arriving from a footnote link: show which one.
+    .footnotes li:target,
+    .footnote-ref:target {
+      background-color: var(--mz-accent-subtle);
+      border-radius: var(--mz-radius-control);
+      outline: 1px solid transparent; // visible in forced colours
+    }
+  }
+
+  // --- Heading anchors -------------------------------------------------------
+  // Added by HeadingLinks.ts. Quiet until the heading is hovered or focused;
+  // always faintly present on touch, where there is no hover.
+  .heading-anchor {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 1.5em;
+    height: 1.5em;
+    margin-inline-start: var(--mz-space-1);
+    border-radius: var(--mz-radius-control);
+    color: var(--mz-text-tertiary);
+    font-size: 0.75em;
+    vertical-align: 0.1em;
+    text-decoration: none;
+    opacity: 0;
+    transition:
+      opacity var(--mz-duration-fast) var(--mz-ease-standard),
+      color var(--mz-duration-fast) var(--mz-ease-standard),
+      background-color var(--mz-duration-fast) var(--mz-ease-standard);
+
+    // Extends the hit area to 44px without growing the heading's line box.
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 50% auto auto 50%;
+      width: var(--mz-touch-target);
+      height: var(--mz-touch-target);
+      translate: -50% -50%;
+    }
+
+    @include mz.hover {
+      color: var(--mz-accent-text);
+      background-color: var(--mz-subtle-hover);
+    }
+
+    &:active {
+      background-color: var(--mz-subtle-pressed);
+    }
+
+    &:focus-visible,
+    &.is-copied {
+      opacity: 1;
+    }
+
+    &.is-copied {
+      color: var(--mz-success);
+    }
+
+    @media (hover: none) {
+      opacity: 0.6;
+    }
+  }
+
+  :is(h1, h2, h3, h4, h5, h6):hover > .heading-anchor {
+    opacity: 1;
+  }
+
+  // Draft preview notice (an .infobar from _controls.scss) above the header.
+  .article-layout__notice {
+    width: 100%;
+    max-width: var(--mz-measure);
+    margin-inline: auto;
+  }
+
+  // --- Post footer -----------------------------------------------------------
+  .post-footer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mz-space-5);
+    margin-block-start: var(--mz-space-9);
+    padding-block-start: var(--mz-space-6);
+    border-block-start: 1px solid var(--mz-stroke-divider);
+  }
+
+  // Only once AdSense has reported the slot unfilled: hiding it any earlier
+  // gives the ad script a zero-width container to measure.
+  .post-ad:has(ins[data-ad-status="unfilled"]) {
+    display: none;
+  }
+}
+
+// --- Motion ------------------------------------------------------------------
+@layer components {
+
+  // Connected animation destination. The matching name is applied to the
+  // clicked card's image at click time by Motion.ts.
+  .post-hero__image {
+    view-transition-name: post-hero-image;
+  }
+
+  // Arriving at a heading from the TOC or a link: a brief accent wash so the
+  // eye finds it. Colour only, and it ends where it started.
+  @include mz.motion-safe {
+    .prose :is(h1, h2, h3, h4, h5, h6):target {
+      animation: article-target var(--mz-duration-slower) var(--mz-ease-standard) 2 alternate;
+    }
+  }
+
+  @keyframes article-target {
+    to {
+      color: var(--mz-accent-text);
+    }
+  }
 }

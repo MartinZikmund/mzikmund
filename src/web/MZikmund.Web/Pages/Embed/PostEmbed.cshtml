@@ -20,9 +20,7 @@
 	<meta name="robots" content="noindex, nofollow" />
 	<title>@Model.BlogPost?.Title</title>
 
-	@* Same font preload and dev/prod stylesheet switch as _HeadStylesPartial. *@
-	<link rel="preload" href="~/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-
+	@* Same dev/prod stylesheet switch as _HeadStylesPartial; fonts are not preloaded (see there). *@
 	<environment names="Development">
 		<link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 	</environment>
@@ -37,41 +35,45 @@
 <body>
 	<partial name="_IconSprite" />
 
-	@* Mirrors _PostHero: banner image, then the title on a solid surface. *@
-	<div class="post-hero">
-		@if (Model.SafeHeroImageUrl is not null)
-		{
-			<div class="post-hero__banner">
-				<img class="post-hero__image" src="@Model.SafeHeroImageUrl" alt="@(Model.BlogPost?.HeroImageAlt ?? string.Empty)" />
-			</div>
-		}
-		<div class="post-hero__body">
-			<div class="container">
-				<div class="post-hero__inner">
-					@if (Model.BlogPost!.Categories.Length > 0)
-					{
-						<div class="post-hero__categories">
-							@foreach (var category in Model.BlogPost.Categories)
-							{
-								<a class="badge badge--subtle" asp-page="/Blog/CategoryPostList" asp-route-categoryName="@category.RouteName">@category.DisplayName</a>
-							}
-						</div>
-					}
-					<h1 class="post-hero__title">@Model.BlogPost.Title</h1>
-					<div class="post-hero__meta">
-						<span class="meta__item">
-							<svg class="icon" aria-hidden="true"><use href="#i-calendar3"></use></svg>
-							@Model.BlogPost.PublishedDate.Humanize()
-						</span>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-
+	@* Mirrors Post.cshtml without the site chrome, the TOC or comments. The
+	   header markup follows _PostHero (this model is not an IPostPageModel). *@
 	<main role="main" class="site-main">
 		<div class="container">
 			<div class="article-layout">
+				<header class="post-hero article-layout__header">
+					<div class="post-hero__inner">
+						@if (Model.BlogPost!.Categories.Length > 0)
+						{
+							<div class="post-hero__categories">
+								@foreach (var category in Model.BlogPost.Categories)
+								{
+									<a class="badge badge--subtle" asp-page="/Blog/CategoryPostList" asp-route-categoryName="@category.RouteName">@category.DisplayName</a>
+								}
+							</div>
+						}
+						<h1 class="post-hero__title">@Model.BlogPost.Title</h1>
+						<div class="post-hero__meta">
+							<span class="post-hero__author">
+								<img src="~/img/martin-zikmund.jpg" alt="" width="28" height="28" asp-append-version="true" />
+								Martin Zikmund
+							</span>
+							@if (Model.BlogPost.PublishedDate is { } published)
+							{
+								<span class="meta__item">
+									<svg class="icon" aria-hidden="true"><use href="#i-calendar3"></use></svg>
+									<time datetime="@published.ToString("o")" title="@published.ToString("D")">@published.Humanize()</time>
+								</span>
+							}
+						</div>
+					</div>
+					@if (Model.SafeHeroImageUrl is not null)
+					{
+						<div class="post-hero__banner">
+							<img class="post-hero__image" src="@Model.SafeHeroImageUrl" alt="@(Model.BlogPost.HeroImageAlt ?? string.Empty)" />
+						</div>
+					}
+				</header>
+
 				<div class="article-layout__main">
 					<article class="blog-post">
 						<div class="post-content prose">
