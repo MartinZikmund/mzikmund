@@ -63,6 +63,8 @@ dotnet ef migrations add MigrationName -p ../MZikmund.Web.Data -s .
 dotnet ef migrations remove -p ../MZikmund.Web.Data -s .
 ```
 
+Migrations must stay backward compatible with the previous release: the staging slot runs `Migrate()` against the production database while the old code still serves traffic. Add columns/tables freely; drop or rename only in a later release, once no deployed code uses them.
+
 ### Faster Local Builds
 Copy `solution-config.props.sample` to `solution-config.props` and uncomment overrides to limit which platforms Visual Studio/CLI builds (e.g., build only Windows or only WASM).
 
@@ -131,7 +133,7 @@ Use Uno APP MCP to test the desktop app.
 ### CI/CD Workflows (`.github/workflows/`)
 
 - `fullbuild.yml`: Builds and tests full solution on push/PR to main/release branches
-- `azure-publish.yml`: Deploys web app to Azure App Service (main branch, OIDC auth)
+- `azure-publish.yml`: Deploys web app to the `staging` slot of Azure App Service, then swaps it into production once `/health` responds (main branch, OIDC auth). All slot config is sticky, so staging carries its own copy of production's settings
 - `package-windows.yml`: Creates MSIX packages (manual trigger, x86/x64/ARM64 matrix)
 - `static-web-apps-deploy.yml`: Deploys Uno WASM app to Azure Static Web Apps
 - `todo.yml`: Converts TODO comments to GitHub issues

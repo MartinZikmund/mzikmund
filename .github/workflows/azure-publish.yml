@@ -6,6 +6,10 @@ on:
       - main
   workflow_dispatch:
 
+concurrency:
+  group: azure-publish
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: windows-latest
@@ -67,11 +71,15 @@ jobs:
           tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_CBA5A83ED3A445448C79408DD00D46DE }}
           subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_96CC7ED07E5E42629CACE3CC5B3214E5 }}
 
-      - name: Deploy to Azure Web App
+      # Deploy to staging, then swap: App Service warms staging up on /health
+      # (WEBSITE_SWAP_WARMUP_PING_PATH) before routing production traffic to it.
+      - name: Deploy to staging slot
         id: deploy-to-webapp
         uses: azure/webapps-deploy@v3
         with:
           app-name: 'webapp-mzikmund'
-          slot-name: 'Production'
+          slot-name: 'staging'
           package: .
-          
+
+      - name: Swap staging into production
+        run: az webapp deployment slot swap --resource-group mzikmund --name webapp-mzikmund --slot staging --target-slot production
