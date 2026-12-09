@@ -1,4 +1,5 @@
 using MediatR;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -40,6 +41,24 @@ public class PostModelTests
 	}
 
 	[Fact]
+	public async Task OnGet_WhenThePostDoesNotExist_ReturnsNotFound()
+	{
+		// Arrange
+		Mock<IMediator> mediator = new();
+		mediator
+			.Setup(x => x.Send(It.IsAny<GetPostByRouteNameQuery>(), It.IsAny<CancellationToken>()))
+			.ReturnsAsync((Post?)null);
+		Mock<IPostContentProcessor> processor = new(MockBehavior.Strict);
+		var model = CreateModel(mediator, processor);
+
+		// Act
+		var result = await model.OnGet("missing-post", null, null);
+
+		// Assert
+		Assert.IsType<NotFoundResult>(result);
+	}
+
+	[Fact]
 	public async Task OnGet_WhenLoadingCommentsIsCancelled_Propagates()
 	{
 		// Arrange
@@ -62,6 +81,11 @@ public class PostModelTests
 		Mock<IPostContentProcessor> processor = new();
 		processor.Setup(x => x.ProcessAsync(It.IsAny<string>())).ReturnsAsync("<p>body</p>");
 
+		return CreateModel(mediator, processor);
+	}
+
+	private static PostModel CreateModel(Mock<IMediator> mediator, Mock<IPostContentProcessor> processor)
+	{
 		return new PostModel(
 			new Mock<IHostEnvironment>().Object,
 			mediator.Object,
