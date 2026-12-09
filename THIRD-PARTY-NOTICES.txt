@@ -17,5 +17,5 @@ Fluent System Icons — https://github.com/microsoft/fluentui-system-icons
 Commit b02c6d621e02c05b890d9f03f3e98f888d39a80e
 MIT License
 Copyright (c) Microsoft Corporation.
-Shipped subsetted as Assets/Fonts/FluentSystemIcons-Resizable.ttf; regenerate with
-Assets/Fonts/subset-icons.ps1.
+Shipped subsetted and re-encoded as Assets/Fonts/FluentSystemIcons-{Regular,Filled}.ttf;
+regenerate with src/app/MZikmund.App/Build/Icons/generate-icons.py.

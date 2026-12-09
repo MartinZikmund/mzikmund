@@ -1,5 +1,6 @@
 ﻿using Microsoft.UI.Xaml.Navigation;
 using MZikmund.App.Core.Infrastructure;
+using MZikmund.Resources;
 using MZikmund.Services.Dialogs;
 using MZikmund.Services.Navigation;
 using MZikmund.ViewModels;
@@ -47,8 +48,14 @@ public sealed partial class WindowShell : Page, IWindowShell
 
 		_navigationService.Navigate<HomeViewModel>();
 
+		AppNavigation.SelectionChanged += (_, _) => UpdateNavigationIcons();
+
 		// The first navigation happens before NavigationView is loaded and can show its indicator.
-		AppNavigation.Loaded += (_, _) => SyncSelection(InnerFrame.CurrentSourcePageType);
+		AppNavigation.Loaded += (_, _) =>
+		{
+			UseAppSettingsIcon();
+			SyncSelection(InnerFrame.CurrentSourcePageType);
+		};
 	}
 
 	public IServiceProvider ServiceProvider => _windowScope.ServiceProvider;
@@ -163,6 +170,47 @@ public sealed partial class WindowShell : Page, IWindowShell
 			viewName.EndsWith("View", StringComparison.Ordinal) ? viewName[..^"View".Length] : viewName;
 
 		AppNavigation.SelectedItem = FindItem(AppNavigation.MenuItems, tag);
+	}
+
+	// The stock gear comes from the platform symbol font, which is a different icon family.
+	private void UseAppSettingsIcon()
+	{
+		if (AppNavigation.SettingsItem is MUXC.NavigationViewItem settingsItem)
+		{
+			settingsItem.Icon = new FontIcon
+			{
+				Glyph = (string)Application.Current.Resources["MzGlyphSettings"],
+				FontFamily = FontResources.IconFont,
+			};
+		}
+	}
+
+	private void UpdateNavigationIcons()
+	{
+		UpdateNavigationIcons(AppNavigation.MenuItems);
+		UpdateNavigationIcons(AppNavigation.FooterMenuItems);
+		if (AppNavigation.SettingsItem is { } settingsItem)
+		{
+			UpdateNavigationIcons([settingsItem]);
+		}
+	}
+
+	// The selected destination and its parents are drawn filled, as WinUI does. Both icon fonts share codepoints.
+	private bool UpdateNavigationIcons(IList<object> items)
+	{
+		var containsSelected = false;
+		foreach (var item in items.OfType<MUXC.NavigationViewItem>())
+		{
+			var isSelected = UpdateNavigationIcons(item.MenuItems) || ReferenceEquals(item, AppNavigation.SelectedItem);
+			if (item.Icon is FontIcon icon)
+			{
+				icon.FontFamily = isSelected ? FontResources.IconFilledFont : FontResources.IconFont;
+			}
+
+			containsSelected |= isSelected;
+		}
+
+		return containsSelected;
 	}
 
 	private static MUXC.NavigationViewItem? FindItem(IList<object> items, string tag)

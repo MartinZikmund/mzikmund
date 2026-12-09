@@ -48,7 +48,7 @@
 												FontFamily="{StaticResource MzIconFontFamily}"
 												FontSize="32"
 												Foreground="{ThemeResource MzTextTertiaryBrush}"
-												Glyph="{StaticResource MzGlyphImageOff}" />
+												Glyph="{StaticResource MzGlyphImageOffLarge}" />
 										</Border>
 										<Image
 											x:Name="CardImage"
@@ -69,7 +69,7 @@
 												FontFamily="{StaticResource MzIconFontFamily}"
 												FontSize="48"
 												Foreground="{ThemeResource MzOnScrimTextBrush}"
-												Glyph="{StaticResource MzGlyphPlayCircle}" />
+												Glyph="{StaticResource MzGlyphPlayCircleLarge}" />
 										</Grid>
 
 										<!--  Over a photo the badge carries its own scrim; over the tinted placeholder it does not.  -->

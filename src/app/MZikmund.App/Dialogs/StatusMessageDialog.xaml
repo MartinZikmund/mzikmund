@@ -18,19 +18,19 @@
                 FontFamily="{StaticResource MzIconFontFamily}"
                 FontSize="28"
                 Foreground="{ThemeResource MzAccentTextBrush}"
-                Glyph="{StaticResource MzGlyphInfo}"
+                Glyph="{StaticResource MzGlyphInfoLarge}"
                 Visibility="{x:Bind dialogs:StatusMessageDialog.IsType(ViewModel.DialogType, models:StatusMessageDialogType.Information)}" />
             <FontIcon
                 FontFamily="{StaticResource MzIconFontFamily}"
                 FontSize="28"
                 Foreground="{ThemeResource SystemFillColorCautionBrush}"
-                Glyph="{StaticResource MzGlyphWarning}"
+                Glyph="{StaticResource MzGlyphWarningLarge}"
                 Visibility="{x:Bind dialogs:StatusMessageDialog.IsType(ViewModel.DialogType, models:StatusMessageDialogType.Warning)}" />
             <FontIcon
                 FontFamily="{StaticResource MzIconFontFamily}"
                 FontSize="28"
                 Foreground="{ThemeResource SystemFillColorCriticalBrush}"
-                Glyph="{StaticResource MzGlyphError}"
+                Glyph="{StaticResource MzGlyphErrorLarge}"
                 Visibility="{x:Bind dialogs:StatusMessageDialog.IsType(ViewModel.DialogType, models:StatusMessageDialogType.Error)}" />
         </Grid>
         <ScrollViewer

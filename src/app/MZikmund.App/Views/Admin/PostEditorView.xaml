@@ -257,7 +257,7 @@
                                         FontFamily="{StaticResource MzIconFontFamily}"
                                         FontSize="24"
                                         Foreground="{ThemeResource MzTextTertiaryBrush}"
-                                        Glyph="{StaticResource MzGlyphImageOff}" />
+                                        Glyph="{StaticResource MzGlyphImageOffLarge}" />
                                     <Image Source="{x:Bind local:PostEditorView.ToImage(ViewModel.HeroImageUrl), Mode=OneWay}" Stretch="UniformToFill" />
                                 </Grid>
                             </Border>
@@ -298,7 +298,7 @@
             Background="{ThemeResource MzBgBaseBrush}"
             Visibility="{x:Bind ViewModel.IsLoadFailed, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
             <StackPanel Style="{StaticResource MzEmptyStatePanelStyle}">
-                <FontIcon Glyph="{StaticResource MzGlyphWarning}" Style="{StaticResource MzEmptyStateIconStyle}" />
+                <FontIcon Glyph="{StaticResource MzGlyphWarningLarge}" Style="{StaticResource MzEmptyStateIconStyle}" />
                 <TextBlock Style="{StaticResource MzEmptyStateTitleTextStyle}" Text="{xaml:Localize Key=CouldNotLoadData}" />
                 <TextBlock Style="{StaticResource MzEmptyStateBodyTextStyle}" Text="{xaml:Localize Key=AdminLoadErrorDescription}" />
             </StackPanel>

@@ -68,7 +68,7 @@
                                         FontFamily="{StaticResource MzIconFontFamily}"
                                         FontSize="36"
                                         Foreground="{ThemeResource MzTextTertiaryBrush}"
-                                        Glyph="{StaticResource MzGlyphDocumentPdf}"
+                                        Glyph="{StaticResource MzGlyphDocumentPdfLarge}"
                                         Visibility="{x:Bind IsImage, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
                                 </Grid>
                             </Border>
@@ -100,7 +100,7 @@
                 VerticalAlignment="Center"
                 Spacing="8"
                 Visibility="{x:Bind ViewModel.FilteredFiles, Mode=OneWay, Converter={StaticResource EmptyCollectionToVisibilityConverter}}">
-                <FontIcon Glyph="{StaticResource MzGlyphImageMultiple}" Style="{StaticResource MzEmptyStateIconStyle}" />
+                <FontIcon Glyph="{StaticResource MzGlyphImageMultipleLarge}" Style="{StaticResource MzEmptyStateIconStyle}" />
                 <TextBlock Style="{StaticResource MzEmptyStateBodyTextStyle}" Text="{xaml:Localize Key=NoFilesFound}" />
             </StackPanel>
         </Grid>

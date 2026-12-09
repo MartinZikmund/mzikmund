@@ -117,9 +117,9 @@
                             Tag="{x:Bind}">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <FontIcon
-                                    FontFamily="{StaticResource MzIconFontFamily}"
+                                    FontFamily="{x:Bind local:CommentsView.UpvoteIconFont(HasUpvoted), Mode=OneWay}"
                                     FontSize="14"
-                                    Glyph="{x:Bind local:CommentsView.UpvoteGlyph(HasUpvoted), Mode=OneWay}" />
+                                    Glyph="{StaticResource MzGlyphArrowUp}" />
                                 <TextBlock Text="{x:Bind UpvoteCountText, Mode=OneWay}" />
                             </StackPanel>
                         </Button>
@@ -246,9 +246,9 @@
                             Tag="{x:Bind}">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <FontIcon
-                                    FontFamily="{StaticResource MzIconFontFamily}"
+                                    FontFamily="{x:Bind local:CommentsView.UpvoteIconFont(HasUpvoted), Mode=OneWay}"
                                     FontSize="14"
-                                    Glyph="{x:Bind local:CommentsView.UpvoteGlyph(HasUpvoted), Mode=OneWay}" />
+                                    Glyph="{StaticResource MzGlyphArrowUp}" />
                                 <TextBlock Text="{x:Bind UpvoteCountText, Mode=OneWay}" />
                             </StackPanel>
                         </Button>
@@ -437,13 +437,13 @@
                     Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
                 <StackPanel Style="{StaticResource MzEmptyStatePanelStyle}" Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                    <FontIcon Glyph="{StaticResource MzGlyphComment}" Style="{StaticResource MzEmptyStateIconStyle}" />
+                    <FontIcon Glyph="{StaticResource MzGlyphCommentLarge}" Style="{StaticResource MzEmptyStateIconStyle}" />
                     <TextBlock Style="{StaticResource MzEmptyStateTitleTextStyle}" Text="{xaml:Localize Key=CommentsEmptyTitle}" />
                     <TextBlock Style="{StaticResource MzEmptyStateBodyTextStyle}" Text="{xaml:Localize Key=CommentsEmptyBody}" />
                 </StackPanel>
 
                 <StackPanel Style="{StaticResource MzEmptyStatePanelStyle}" Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                    <FontIcon Glyph="{StaticResource MzGlyphWarning}" Style="{StaticResource MzEmptyStateIconStyle}" />
+                    <FontIcon Glyph="{StaticResource MzGlyphWarningLarge}" Style="{StaticResource MzEmptyStateIconStyle}" />
                     <TextBlock Style="{StaticResource MzEmptyStateTitleTextStyle}" Text="{xaml:Localize Key=CouldNotLoadData}" />
                     <TextBlock Style="{StaticResource MzEmptyStateBodyTextStyle}" Text="{xaml:Localize Key=ErrorLoadingData}" />
                     <Button
