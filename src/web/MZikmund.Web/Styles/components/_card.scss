@@ -253,38 +253,28 @@
   }
 
   // --- Post card -------------------------------------------------------------
-  // <article class="card card--post [card--lead]"> — a list row, not a tile:
-  // thumbnail beside the text, one category chip in the footer. Laid out by
-  // the card's own width, in three steps:
-  //   < 30rem   small thumbnail in the top corner, title wraps beside it
-  //   >= 30rem  16:9 thumbnail on the left
-  //   >= 48rem  .card--lead only: larger thumbnail, Title-sized heading
+  // <article class="card card--post [card--lead]"> — the hero image runs edge
+  // to edge, one category chip sits in the footer. Laid out by the card's own
+  // width (a container query can't restyle the card itself, so the card is a
+  // wrapping row and the media's width decides the shape):
+  //   < 30rem   image on top at 2:1; no placeholder when there is no image
+  //   >= 30rem  image fills the left 44%, as tall as the text
+  //   >= 48rem  .card--lead: a 16:9 image over 58% and a Title-sized heading
   .card--post {
-    --card-thumb: 6rem;
-    --card-thumb-ratio: 3 / 2;
-
     flex-direction: row;
+    flex-wrap: wrap;
 
     .card__media {
-      position: absolute;
-      inset-block-start: var(--mz-card-padding);
-      inset-inline-end: var(--mz-card-padding);
-      width: var(--card-thumb);
-      aspect-ratio: var(--card-thumb-ratio);
-      border: 1px solid var(--mz-stroke-card);
-      border-radius: var(--mz-radius-control);
+      flex: 0 0 100%;
+      aspect-ratio: 2 / 1;
     }
 
-    // No picture, no thumbnail: on a narrow card the title gets the width.
     .card__media--empty {
       display: none;
     }
 
-    .card__placeholder {
-      width: var(--mz-space-6);
-    }
-
     .card__body {
+      flex: 1 1 15rem;
       gap: var(--mz-space-2);
     }
 
@@ -292,12 +282,6 @@
     .card__title {
       @include mz.type(body-large);
       font-weight: var(--mz-weight-semibold);
-    }
-
-    // Keep the title clear of the corner thumbnail, and the excerpt below it.
-    &:has(.card__image) .card__title {
-      min-height: calc(var(--card-thumb) / (var(--card-thumb-ratio)));
-      padding-inline-end: calc(var(--card-thumb) + var(--mz-space-3));
     }
 
     .card__excerpt {
@@ -323,18 +307,16 @@
   }
 
   @container card (min-width: 30rem) {
+    // In flow, unlike the generic wide card's absolutely placed media.
     .card--post .card__media {
       position: relative;
       inset: auto;
-      align-self: flex-start;
-      width: clamp(9rem, 30cqi, 15rem);
-      aspect-ratio: 16 / 9;
-      margin-block: var(--mz-card-padding);
-      margin-inline-start: var(--mz-card-padding);
-    }
-
-    .card--post .card__media--empty {
-      display: grid;
+      width: auto;
+      flex-basis: 44%;
+      aspect-ratio: auto;
+      min-height: 10.5rem;
+      border-block-end: 0;
+      border-inline-end: 1px solid var(--mz-stroke-card);
     }
 
     .card--post .card__body {
@@ -343,9 +325,16 @@
       margin-inline-start: 0;
     }
 
-    .card--post:has(.card__image) .card__title {
-      min-height: 0;
-      padding-inline-end: 0;
+    // Out of flow, so a tall upload can't stretch the row: the text sets the
+    // height and the image covers it.
+    .card--post .card__image {
+      position: absolute;
+      inset: 0;
+    }
+
+    .card--post .card__media--empty {
+      display: grid;
+      flex-basis: 30%;
     }
   }
 
@@ -364,16 +353,14 @@
 
   @container card (min-width: 48rem) {
     .card--lead .card__media {
-      width: min(40cqi, 28rem);
-    }
-
-    .card--lead .card__placeholder {
-      width: var(--mz-space-8);
+      flex-basis: 58%;
+      aspect-ratio: 16 / 9;
     }
 
     .card--lead .card__body {
       gap: var(--mz-space-3);
       justify-content: center;
+      padding: var(--mz-space-7);
     }
 
     .card--lead .card__title {
@@ -381,11 +368,12 @@
     }
 
     .card--lead .card__excerpt {
-      @include mz.line-clamp(3);
+      @include mz.type(body-large);
+      @include mz.line-clamp(4);
     }
 
     .card--lead .card__footer {
-      margin-block-start: 0;
+      margin-block-start: var(--mz-space-2);
     }
   }
 

@@ -172,9 +172,10 @@ chip plus a `+N` count.
 </article>
 ```
 
-Still driven by the card's own width: below 30rem a small thumbnail in the top
-corner (none when the post has no image), from 30rem a 16:9 thumbnail on the
-left, and from 48rem `.card--lead` grows its thumbnail and title. Wrap them in
+Still driven by the card's own width: below 30rem the image sits on top at 2:1
+(no placeholder when the post has no image), from 30rem it fills the left 44%
+of the card edge to edge, as tall as the text, and from 48rem `.card--lead`
+shows a 16:9 image over 58% with a Title-sized heading. Wrap them in
 `.card-grid.card-grid--list` — two columns once each row can be 30rem wide, and
 a lead card spans the full row.
 
