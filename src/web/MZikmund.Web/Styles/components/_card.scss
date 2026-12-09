@@ -111,8 +111,8 @@
   }
 
   .card__placeholder {
-    width: var(--mz-space-8);
-    height: auto;
+    width: auto;
+    height: var(--mz-space-7);
     opacity: 0.55;
 
     @include mz.forced-colors {
