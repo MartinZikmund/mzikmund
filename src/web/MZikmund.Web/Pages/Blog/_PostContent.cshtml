@@ -30,6 +30,37 @@
             </ul>
         }
 
+        @{
+            var postUrl = $"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.Path}";
+            var shareTitle = Model.BlogPost!.Title;
+            var encUrl = Uri.EscapeDataString(postUrl);
+            var encTitle = Uri.EscapeDataString(shareTitle);
+        }
+        <div class="share-row" data-share data-share-url="@postUrl" data-share-title="@shareTitle">
+            <p class="share-row__label" id="share-label">Share this post</p>
+            <ul class="share-row__list" aria-labelledby="share-label">
+                <li>
+                    <a class="btn btn--subtle btn--icon" target="_blank" rel="noopener noreferrer" aria-label="Share on X (opens in a new tab)" title="Share on X"
+                       href="https://twitter.com/intent/tweet?text=@encTitle&amp;url=@encUrl"><svg class="icon" aria-hidden="true"><use href="#i-twitter-x"></use></svg></a>
+                </li>
+                <li>
+                    <a class="btn btn--subtle btn--icon" target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn (opens in a new tab)" title="Share on LinkedIn"
+                       href="https://www.linkedin.com/sharing/share-offsite/?url=@encUrl"><svg class="icon" aria-hidden="true"><use href="#i-linkedin"></use></svg></a>
+                </li>
+                <li>
+                    <a class="btn btn--subtle btn--icon" target="_blank" rel="noopener noreferrer" aria-label="Share on Bluesky (opens in a new tab)" title="Share on Bluesky"
+                       href="https://bsky.app/intent/compose?text=@(Uri.EscapeDataString(shareTitle + " " + postUrl))"><svg class="icon" aria-hidden="true"><use href="#i-bluesky"></use></svg></a>
+                </li>
+                <li>
+                    <a class="btn btn--subtle btn--icon" target="_blank" rel="noopener noreferrer" aria-label="Share on Mastodon (opens in a new tab)" title="Share on Mastodon"
+                       href="https://mastodonshare.com/?text=@encTitle&amp;url=@encUrl"><svg class="icon" aria-hidden="true"><use href="#i-mastodon"></use></svg></a>
+                </li>
+                <li>
+                    <a class="btn btn--subtle btn--icon" href="@postUrl" data-share-copy aria-label="Copy link to this post" title="Copy link"><svg class="icon" aria-hidden="true"><use href="#i-link-45deg"></use></svg></a>
+                </li>
+            </ul>
+        </div>
+
         <div class="author-bio">
             <img src="~/img/martin-zikmund.jpg" alt="" width="64" height="64" asp-append-version="true" />
             <div>

@@ -7,6 +7,7 @@ import { ReadingProgressBar } from "./ReadingProgressBar";
 import { TableOfContents } from "./TableOfContents";
 import { HeadingLinks } from "./HeadingLinks";
 import { CodeBlocks } from "./CodeBlocks";
+import { ShareButtons } from "./ShareButtons";
 import { ListFilter } from "./ListFilter";
 
 // Wires up the theme flyout. The theme itself was already applied by
@@ -35,3 +36,6 @@ new ListFilter().init();
 
 // Language label and copy button on each code block.
 new CodeBlocks().init();
+
+// Copy link and native share sheet on the post share row.
+new ShareButtons().init();
