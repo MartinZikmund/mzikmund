@@ -151,6 +151,8 @@ async Task Configure(WebApplication app)
 		app.UseSwaggerUI();
 	}
 
+	app.UseSiteStatusCodePages();
+
 	app.UseHttpsRedirection();
 	app.UseStaticFiles();
 

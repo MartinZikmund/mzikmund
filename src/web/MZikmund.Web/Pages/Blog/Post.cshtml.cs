@@ -1,4 +1,5 @@
 using MediatR;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Options;
 using MZikmund.DataContracts;
@@ -57,9 +58,14 @@ public class PostModel : PageModel, IPostPageModel
 	/// </summary>
 	public CommentsSectionModel? CommentsSection { get; set; }
 
-	public async Task OnGet(string routeName, Guid? comment, string? sort)
+	public async Task<IActionResult> OnGet(string routeName, Guid? comment, string? sort)
 	{
-		BlogPost = await _mediator.Send(new GetPostByRouteNameQuery(routeName));
+		if (await _mediator.Send(new GetPostByRouteNameQuery(routeName)) is not { } post)
+		{
+			return NotFound();
+		}
+
+		BlogPost = post;
 		HtmlContent = await _postContentProcessor.ProcessAsync(BlogPost.Content);
 		MetaKeywords = string.Join(", ", BlogPost.Tags.Select(t => t.DisplayName));
 		ReadingTimeMinutes = await _readingTime.GetMinutesAsync(BlogPost.Id, BlogPost.LastModifiedDate, BlogPost.Content);
@@ -85,6 +91,8 @@ public class PostModel : PageModel, IPostPageModel
 				_logger.LogError(ex, "Failed to load comments for post {PostId}.", BlogPost.Id);
 			}
 		}
+
+		return Page();
 	}
 
 	private async Task<CommentsSectionModel> LoadCommentsAsync(Guid? highlightCommentId, string? sort)

@@ -1,19 +1,33 @@
 ﻿@page
 @model ErrorModel
 @{
-    ViewData["Title"] = "Error";
+    MetaTags.Title = Model.IsNotFound ? "Page not found" : "Error";
 }
 
 <div class="error-page">
-    <h1 class="error-page__title">Something went wrong</h1>
-    <p class="error-page__lead">The server hit an error while loading this page. The error has been logged.</p>
+    @if (Model.IsNotFound)
+    {
+        <h1 class="error-page__title">Page not found</h1>
+        <p class="error-page__lead">This page does not exist, or it has moved. Try the blog or its tags.</p>
 
-    @* The error page is rendered at the URL that failed, so an empty href retries it. *@
-    <div class="error-page__actions">
-        <a class="btn btn--accent" href="">Try again</a>
-        <a class="btn btn--standard" asp-page="/Index">Go to the home page</a>
-        <a class="btn btn--standard" asp-page="/Blog/Index">Browse the blog</a>
-    </div>
+        <div class="error-page__actions">
+            <a class="btn btn--accent" asp-page="/Blog/Index">Browse the blog</a>
+            <a class="btn btn--standard" asp-page="/Index">Go to the home page</a>
+            <a class="btn btn--standard" asp-page="/Blog/TagList">All tags</a>
+        </div>
+    }
+    else
+    {
+        <h1 class="error-page__title">Something went wrong</h1>
+        <p class="error-page__lead">The server hit an error while loading this page. The error has been logged.</p>
+
+        @* The error page is rendered at the URL that failed, so an empty href retries it. *@
+        <div class="error-page__actions">
+            <a class="btn btn--accent" href="">Try again</a>
+            <a class="btn btn--standard" asp-page="/Index">Go to the home page</a>
+            <a class="btn btn--standard" asp-page="/Blog/Index">Browse the blog</a>
+        </div>
+    }
 
     @if (Model.ShowRequestId)
     {
