@@ -19,6 +19,7 @@ using MZikmund.Services.Navigation;
 using MZikmund.Services.Preferences;
 using MZikmund.Services.Theming;
 using MZikmund.Services.Timers;
+using MZikmund.Theme;
 using MZikmund.ViewModels;
 using MZikmund.ViewModels.Admin;
 using MZikmund.Web.Core.Services;
@@ -44,6 +45,8 @@ public partial class MZikmundApp : Application, IApplication
 
 	protected override void OnLaunched(LaunchActivatedEventArgs args)
 	{
+		MzTouch.Apply(Resources);
+
 		var builder = this.CreateBuilder(args)
 			.Configure(host => host
 #if DEBUG
