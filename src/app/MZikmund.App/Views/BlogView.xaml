@@ -91,7 +91,7 @@
                     VerticalAlignment="Top"
                     Style="{StaticResource MzEmptyStatePanelStyle}"
                     Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                    <FontIcon Glyph="{StaticResource MzGlyphNewsLarge}" Style="{StaticResource MzEmptyStateIconStyle}" />
+                    <FontIcon Glyph="{StaticResource MzGlyphNews}" Style="{StaticResource MzEmptyStateIconStyle}" />
                     <TextBlock Style="{StaticResource MzEmptyStateTitleTextStyle}" Text="{extensions:Localize Key=NoPostsFound}" />
                     <TextBlock Style="{StaticResource MzEmptyStateBodyTextStyle}" Text="{extensions:Localize Key=NoPostsFoundDescription}" />
                 </StackPanel>
@@ -101,7 +101,7 @@
                     VerticalAlignment="Top"
                     Style="{StaticResource MzEmptyStatePanelStyle}"
                     Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                    <FontIcon Glyph="{StaticResource MzGlyphWarningLarge}" Style="{StaticResource MzEmptyStateIconStyle}" />
+                    <FontIcon Glyph="{StaticResource MzGlyphWarning}" Style="{StaticResource MzEmptyStateIconStyle}" />
                     <TextBlock Style="{StaticResource MzEmptyStateTitleTextStyle}" Text="{extensions:Localize Key=CouldNotLoadData}" />
                     <TextBlock Style="{StaticResource MzEmptyStateBodyTextStyle}" Text="{extensions:Localize Key=ErrorLoadingData}" />
                     <Button

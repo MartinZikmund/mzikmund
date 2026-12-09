@@ -34,7 +34,7 @@
                         Style="{StaticResource MzAccentButtonStyle}">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <FontIcon
-                                FontFamily="{StaticResource MzIconFontFamily}"
+                                FontFamily="{ThemeResource SymbolThemeFontFamily}"
                                 FontSize="16"
                                 Glyph="{StaticResource MzGlyphAdd}" />
                             <TextBlock Text="{xaml:Localize Key=NewPost}" />
@@ -59,7 +59,7 @@
                         Command="{x:Bind ViewModel.RefreshCommand}"
                         ToolTipService.ToolTip="{xaml:Localize Key=Refresh}">
                         <FontIcon
-                            FontFamily="{StaticResource MzIconFontFamily}"
+                            FontFamily="{ThemeResource SymbolThemeFontFamily}"
                             FontSize="16"
                             Glyph="{StaticResource MzGlyphArrowClockwise}" />
                     </Button>
@@ -91,7 +91,7 @@
                                             CornerRadius="{StaticResource MzControlCornerRadius}">
                                             <Grid>
                                                 <FontIcon
-                                                    FontFamily="{StaticResource MzIconFontFamily}"
+                                                    FontFamily="{ThemeResource SymbolThemeFontFamily}"
                                                     FontSize="16"
                                                     Foreground="{ThemeResource MzTextTertiaryBrush}"
                                                     Glyph="{StaticResource MzGlyphImageOff}" />
@@ -141,12 +141,12 @@
                     Visibility="{x:Bind local:PostsManagerView.AnyVisible(ViewModel.IsLoading, ViewModel.IsLoadingMore), Mode=OneWay}" />
 
                 <StackPanel Style="{StaticResource MzEmptyStatePanelStyle}" Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                    <FontIcon Glyph="{StaticResource MzGlyphNewsLarge}" Style="{StaticResource MzEmptyStateIconStyle}" />
+                    <FontIcon Glyph="{StaticResource MzGlyphNews}" Style="{StaticResource MzEmptyStateIconStyle}" />
                     <TextBlock Style="{StaticResource MzEmptyStateTitleTextStyle}" Text="{xaml:Localize Key=NoPostsFound}" />
                 </StackPanel>
 
                 <StackPanel Style="{StaticResource MzEmptyStatePanelStyle}" Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                    <FontIcon Glyph="{StaticResource MzGlyphWarningLarge}" Style="{StaticResource MzEmptyStateIconStyle}" />
+                    <FontIcon Glyph="{StaticResource MzGlyphWarning}" Style="{StaticResource MzEmptyStateIconStyle}" />
                     <TextBlock Style="{StaticResource MzEmptyStateTitleTextStyle}" Text="{xaml:Localize Key=CouldNotLoadData}" />
                     <TextBlock Style="{StaticResource MzEmptyStateBodyTextStyle}" Text="{xaml:Localize Key=AdminLoadErrorDescription}" />
                     <TextBlock

@@ -74,10 +74,10 @@
 										IsHitTestVisible="False"
 										Visibility="{Binding IsVideo, Converter={StaticResource BoolToVisibilityConverter}}">
 										<FontIcon
-											FontFamily="{StaticResource MzIconFilledFontFamily}"
+											FontFamily="{ThemeResource SymbolThemeFontFamily}"
 											FontSize="16"
 											Foreground="{ThemeResource MzOnScrimTextBrush}"
-											Glyph="{StaticResource MzGlyphPlay}" />
+											Glyph="{StaticResource MzGlyphPlaySolid}" />
 									</Border>
 									<Border
 										x:Name="MediaEdge"
@@ -123,7 +123,7 @@
 											<StackPanel Orientation="Horizontal" Spacing="4">
 												<FontIcon
 													VerticalAlignment="Center"
-													FontFamily="{StaticResource MzIconFontFamily}"
+													FontFamily="{ThemeResource SymbolThemeFontFamily}"
 													FontSize="14"
 													Foreground="{ThemeResource MzTextTertiaryBrush}"
 													Glyph="{StaticResource MzGlyphCalendar}" />
@@ -138,14 +138,14 @@
 												Visibility="{Binding HasCardSecondaryMeta, Converter={StaticResource BoolToVisibilityConverter}}">
 												<FontIcon
 													VerticalAlignment="Center"
-													FontFamily="{StaticResource MzIconFontFamily}"
+													FontFamily="{ThemeResource SymbolThemeFontFamily}"
 													FontSize="14"
 													Foreground="{ThemeResource MzTextTertiaryBrush}"
 													Glyph="{StaticResource MzGlyphClock}"
 													Visibility="{Binding IsVideo, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
 												<FontIcon
 													VerticalAlignment="Center"
-													FontFamily="{StaticResource MzIconFontFamily}"
+													FontFamily="{ThemeResource SymbolThemeFontFamily}"
 													FontSize="14"
 													Foreground="{ThemeResource MzTextTertiaryBrush}"
 													Glyph="{StaticResource MzGlyphVideoClip}"

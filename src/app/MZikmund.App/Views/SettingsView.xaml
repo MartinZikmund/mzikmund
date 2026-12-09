@@ -59,7 +59,7 @@
                             Content="mzikmund.dev"
                             Style="{StaticResource MzStandardButtonSmallStyle}" />
                     </controls:MzSettingsCard>
-                    <controls:MzSettingsCard Glyph="{StaticResource MzGlyphRss}" Header="{extensions:Localize Key=RssFeed}">
+                    <controls:MzSettingsCard Glyph="{StaticResource MzGlyphGlobe}" Header="{extensions:Localize Key=RssFeed}">
                         <Button
                             AutomationProperties.AutomationId="SettingsRss"
                             Command="{x:Bind ViewModel.OpenLinkCommand}"

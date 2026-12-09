@@ -54,7 +54,7 @@
                         Style="{StaticResource MzStandardButtonStyle}"
                         ToolTipService.ToolTip="{extensions:Localize Key=Refresh}">
                         <FontIcon
-                            FontFamily="{StaticResource MzIconFontFamily}"
+                            FontFamily="{ThemeResource SymbolThemeFontFamily}"
                             FontSize="16"
                             Glyph="{StaticResource MzGlyphArrowClockwise}" />
                     </Button>
@@ -86,7 +86,7 @@
                     VerticalAlignment="Top"
                     Style="{StaticResource MzEmptyStatePanelStyle}"
                     Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                    <FontIcon Glyph="{StaticResource MzGlyphVideoClipLarge}" Style="{StaticResource MzEmptyStateIconStyle}" />
+                    <FontIcon Glyph="{StaticResource MzGlyphVideoClip}" Style="{StaticResource MzEmptyStateIconStyle}" />
                     <TextBlock Style="{StaticResource MzEmptyStateTitleTextStyle}" Text="{extensions:Localize Key=NoVideosFound}" />
                 </StackPanel>
 
@@ -95,7 +95,7 @@
                     VerticalAlignment="Top"
                     Style="{StaticResource MzEmptyStatePanelStyle}"
                     Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                    <FontIcon Glyph="{StaticResource MzGlyphWarningLarge}" Style="{StaticResource MzEmptyStateIconStyle}" />
+                    <FontIcon Glyph="{StaticResource MzGlyphWarning}" Style="{StaticResource MzEmptyStateIconStyle}" />
                     <TextBlock Style="{StaticResource MzEmptyStateTitleTextStyle}" Text="{extensions:Localize Key=CouldNotLoadData}" />
                     <TextBlock Style="{StaticResource MzEmptyStateBodyTextStyle}" Text="{extensions:Localize Key=ErrorLoadingData}" />
                     <Button

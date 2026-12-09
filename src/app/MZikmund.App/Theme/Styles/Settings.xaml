@@ -50,7 +50,7 @@
 							</Grid.ColumnDefinitions>
 							<FontIcon
 								VerticalAlignment="Center"
-								FontFamily="{StaticResource MzIconFontFamily}"
+								FontFamily="{ThemeResource SymbolThemeFontFamily}"
 								FontSize="20"
 								Foreground="{ThemeResource MzTextPrimaryBrush}"
 								Glyph="{TemplateBinding Glyph}" />

@@ -1,6 +1,5 @@
 using Microsoft.UI.Xaml.Media.Imaging;
 using MZikmund.DataContracts.Blog.Comments;
-using MZikmund.Resources;
 using MZikmund.Services.Localization;
 using MZikmund.ViewModels;
 using MZikmund.ViewModels.Items;
@@ -139,9 +138,6 @@ public sealed partial class CommentsView : UserControl
 
 	public static Style UpvoteStyle(bool hasUpvoted) =>
 		(Style)Application.Current.Resources[hasUpvoted ? "MzAccentSubtleButtonSmallStyle" : "MzSubtleButtonSmallStyle"];
-
-	public static FontFamily UpvoteIconFont(bool hasUpvoted) =>
-		hasUpvoted ? FontResources.IconFilledFont : FontResources.IconFont;
 
 	public static Visibility HasReplies(int replyCount, bool hasMoreReplies) =>
 		replyCount > 0 || hasMoreReplies ? Visibility.Visible : Visibility.Collapsed;
