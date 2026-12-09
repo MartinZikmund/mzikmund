@@ -3,8 +3,9 @@
     var postDate = Model.PublishedDate ?? Model.LastModifiedDate;
     var showAbsoluteDate = postDate.HasValue && (DateTimeOffset.UtcNow - postDate.Value).TotalDays > 30;
     var categories = Model.Categories ?? Array.Empty<Category>();
+    var isLead = ViewData["CardLead"] is true;
 }
-<article class="card">
+<article class="card card--post@(isLead ? " card--lead" : "")">
     @if (Model.HeroImageUrl is not null)
     {
         <div class="card__media">
@@ -18,38 +19,45 @@
         </div>
     }
     <div class="card__body">
-        @* Real links, so they sit above .card__link::after (see _card.scss). *@
-        @if (categories.Length > 0)
-        {
-            <ul class="card__categories" aria-label="@Localizer["Categories"]">
-                @foreach (var category in categories)
-                {
-                    <li><a class="badge badge--subtle" asp-page="/Blog/CategoryPostList" asp-route-categoryName="@category.RouteName">@category.DisplayName</a></li>
-                }
-            </ul>
-        }
         <h3 class="card__title">
             <a class="card__link" asp-page="/Blog/Post" asp-route-routename="@Model.RouteName">@Model.Title</a>
         </h3>
         <div class="card__excerpt">
             @Html.Raw(Model.Abstract)
         </div>
-        <div class="card__footer meta">
-            @if (postDate.HasValue)
+        <div class="card__footer">
+            <div class="meta">
+                @if (postDate.HasValue)
+                {
+                    <span class="meta__item">
+                        <svg class="icon" aria-hidden="true"><use href="#i-calendar3"></use></svg>
+                        <time datetime="@postDate.Value.ToString("yyyy-MM-dd")">
+                            @(showAbsoluteDate ? postDate.Value.ToString("MMM d, yyyy") : postDate.Humanize())
+                        </time>
+                    </span>
+                }
+                @if (Model.ReadingTimeMinutes > 0)
+                {
+                    <span class="meta__item">
+                        <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+                        @Model.ReadingTimeMinutes min read
+                    </span>
+                }
+            </div>
+            @* One chip keeps the row short; the post page lists the rest.
+               A real link, so it sits above .card__link::after (see _card.scss). *@
+            @if (categories.Length > 0)
             {
-                <span class="meta__item">
-                    <svg class="icon" aria-hidden="true"><use href="#i-calendar3"></use></svg>
-                    <time datetime="@postDate.Value.ToString("yyyy-MM-dd")">
-                        @(showAbsoluteDate ? postDate.Value.ToString("MMM d, yyyy") : postDate.Humanize())
-                    </time>
-                </span>
-            }
-            @if (Model.ReadingTimeMinutes > 0)
-            {
-                <span class="meta__item">
-                    <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
-                    @Model.ReadingTimeMinutes min read
-                </span>
+                <ul class="card__categories" aria-label="@Localizer["Categories"]">
+                    <li><a class="badge badge--subtle" asp-page="/Blog/CategoryPostList" asp-route-categoryName="@categories[0].RouteName">@categories[0].DisplayName</a></li>
+                    @if (categories.Length > 1)
+                    {
+                        <li class="badge card__more">
+                            <span aria-hidden="true">+@(categories.Length - 1)</span>
+                            <span class="visually-hidden">@(categories.Length - 1) more</span>
+                        </li>
+                    }
+                </ul>
             }
         </div>
     </div>

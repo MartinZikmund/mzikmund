@@ -82,9 +82,11 @@
             </div>
             <a asp-page="/Blog/Index" class="btn btn--standard">View all posts</a>
         </div>
-        <div class="card-grid card-grid--fill">
+        <div class="card-grid card-grid--list">
             @foreach (var post in Model.BlogPosts)
             {
+                @* The newest post leads; the other two share the row below. *@
+                ViewData["CardLead"] = ReferenceEquals(post, Model.BlogPosts[0]);
                 <partial name="_PostListItem" model="post" />
             }
         </div>
