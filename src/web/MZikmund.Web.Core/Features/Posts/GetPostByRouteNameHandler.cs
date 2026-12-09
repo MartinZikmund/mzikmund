@@ -8,7 +8,7 @@ using MZikmund.Web.Data.Infrastructure;
 
 namespace MZikmund.Web.Core.Features.Posts;
 
-public class GetPostByRouteNameHandler : IRequestHandler<GetPostByRouteNameQuery, Post>
+public class GetPostByRouteNameHandler : IRequestHandler<GetPostByRouteNameQuery, Post?>
 {
 	private readonly IRepository<PostEntity> _postsRepository;
 	private readonly IMapper _mapper;
@@ -21,7 +21,7 @@ public class GetPostByRouteNameHandler : IRequestHandler<GetPostByRouteNameQuery
 		_mapper = mapper;
 	}
 
-	public async Task<Post> Handle(GetPostByRouteNameQuery request, CancellationToken cancellationToken)
+	public async Task<Post?> Handle(GetPostByRouteNameQuery request, CancellationToken cancellationToken)
 	{
 		var post = await _postsRepository.AsQueryable()
 			.Where(p => p.RouteName.Equals(request.RouteName))
@@ -29,6 +29,6 @@ public class GetPostByRouteNameHandler : IRequestHandler<GetPostByRouteNameQuery
 			.Include(nameof(PostEntity.Tags))
 			.Include(nameof(PostEntity.Categories))
 			.FirstOrDefaultAsync(cancellationToken);
-		return _mapper.Map<Post>(post);
+		return post is null ? null : _mapper.Map<Post>(post);
 	}
 }
