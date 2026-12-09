@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MZikmund.DataContracts.Blog;
 using MZikmund.Web.Core.Features.Posts;
+using MZikmund.Web.Core.Features.Sitemap;
+using MZikmund.Web.Core.Services;
 
 namespace MZikmund.Web.Controllers.Admin;
 
@@ -16,13 +18,18 @@ public class PostsAdminController : Controller
 {
 	private const int PageSize = 12; // TODO: Make page size configurable.
 	private readonly IMediator _mediator;
+	private readonly ICache _cache;
 
 	/// <summary>
 	/// Initializes a new instance of the <see cref="PostsAdminController"/> class.
 	/// </summary>
 	/// <param name="mediator">Mediator.</param>
-	public PostsAdminController(IMediator mediator) =>
+	/// <param name="cache">Cache.</param>
+	public PostsAdminController(IMediator mediator, ICache cache)
+	{
 		_mediator = mediator ?? throw new ArgumentNullException(nameof(mediator));
+		_cache = cache;
+	}
 
 	/// <summary>
 	/// Gets all posts (including unpublished and future-dated posts).
@@ -64,7 +71,9 @@ public class PostsAdminController : Controller
 	[Route("{postId}")]
 	public async Task<IActionResult> Update(Guid postId, [FromBody] Post updatedPost)
 	{
-		return Ok(await _mediator.Send(new UpdatePostCommand(postId, updatedPost)));
+		var updated = await _mediator.Send(new UpdatePostCommand(postId, updatedPost));
+		await _cache.RemoveAsync(GetSitemapHandler.CacheKey);
+		return Ok(updated);
 	}
 
 	/// <summary>
