@@ -52,7 +52,7 @@
   // column is centred in the space that is left (overrides _layout.scss).
   .article-layout {
     --article-rail: 16rem;
-    --article-breakout: 56rem;
+    --article-breakout: var(--mz-measure);
 
     gap: var(--mz-space-5);
     padding-block-start: var(--mz-space-6);
@@ -80,6 +80,8 @@
   @include mz.up(xl) {
     .article-layout {
       --article-side: calc(var(--article-rail) + var(--mz-space-6));
+      // A little wider than the base measure (about 74ch); code gets the room.
+      --mz-measure: 46rem;
 
       display: grid;
       grid-template-columns: minmax(0, 1fr);
@@ -127,8 +129,9 @@
     }
   }
 
-  // The measure is applied to the column's content, not the column, so code
-  // and figures can break out of it into the room the column has left.
+  // Code, figures and tables share the text column's edges (--prose-breakout
+  // equals the measure), so nothing protrudes. Container queries keep that
+  // true where the column is narrower than the measure.
   .article-layout__header,
   .blog-post {
     container-type: inline-size;
@@ -145,7 +148,7 @@
   // Title first, on the same axis as the text below it; the hero image follows
   // as a framed picture instead of a banner with the title laid over it.
   .post-hero {
-    --hero-breakout: min(100cqi, var(--article-breakout, 56rem));
+    --hero-breakout: min(100cqi, var(--article-breakout, var(--mz-measure)));
 
     display: flex;
     flex-direction: column;
@@ -269,7 +272,7 @@
     --prose-flow: 1.25em;
     // Width of a block that breaks out of the measure. Resolves to the measure
     // itself wherever the column has no room to spare.
-    --prose-breakout: min(100cqi, var(--article-breakout, 56rem));
+    --prose-breakout: min(100cqi, var(--article-breakout, var(--mz-measure)));
 
     @include mz.type(reading);
     font-family: var(--mz-font-reading);

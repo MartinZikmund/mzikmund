@@ -212,8 +212,10 @@ reading column stays centred on the page, with a matching margin on the left. `P
 same layout without the aside, which collapses it to one centred column.
 
 Inside `.prose` the text keeps to `--mz-measure`, while code blocks, gists,
-figures and tables of five or more columns take `--prose-breakout` (up to
-56rem where the column has the room). Markdig custom containers (`::: note`,
+figures and tables of five or more columns take `--prose-breakout`, which
+equals the measure: they line up with the text edges and never protrude.
+From `xl` the article measure grows from 42rem to 46rem (set on
+`.article-layout`), since code is the thing that needs the room. Markdig custom containers (`::: note`,
 `tip`, `warning`, `danger` and their synonyms) render as InfoBars.
 
 Code: `CodeBlocks.ts` wraps each ColorCode block (`div.csharp > pre`) or plain
