@@ -8,6 +8,7 @@
 @{
     var published = Model.BlogPost.PublishedDate;
     // Same rule as the post cards: relative while it is recent, a real date after that.
+    var updated = Model.BlogPost.GetDisplayedUpdatedDate();
     var showAbsoluteDate = published.HasValue && (DateTimeOffset.UtcNow - published.Value).TotalDays > 30;
 }
 <header class="post-hero article-layout__header">
@@ -42,6 +43,13 @@
                         }
                     </time>
                 </span>
+                @if (updated.HasValue)
+                {
+                    <span class="meta__item">
+                        <svg class="icon" aria-hidden="true"><use href="#i-pencil"></use></svg>
+                        Updated <time datetime="@updated.Value.ToString("o")" title="@updated.Value.ToString("D")">@updated.Value.ToString("MMMM d, yyyy")</time>
+                    </span>
+                }
             }
             else
             {

@@ -33,4 +33,8 @@ public class Post
 	public string LanguageCode { get; set; } = "en";
 
 	public bool IsPublished { get; set; }
+
+	/// <summary>Last edit date, or null unless it is more than a day after publishing.</summary>
+	public DateTimeOffset? GetDisplayedUpdatedDate() =>
+		PublishedDate.HasValue && LastModifiedDate.HasValue && LastModifiedDate.Value - PublishedDate.Value > TimeSpan.FromDays(1) ? LastModifiedDate : null;
 }
