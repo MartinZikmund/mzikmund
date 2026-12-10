@@ -10,6 +10,8 @@ import { CodeBlocks } from "./CodeBlocks";
 import { ShareButtons } from "./ShareButtons";
 import { ListFilter } from "./ListFilter";
 import { SearchPalette } from "./SearchPalette";
+import { TalkFilter } from "./TalkFilter";
+import { CopyText } from "./CopyText";
 
 // Wires up the theme flyout. The theme itself was already applied by
 // theme-init.js, render-blocking, before first paint.
@@ -37,6 +39,9 @@ new ListFilter().init();
 
 // Ctrl+K / "/" command palette over the search API.
 new SearchPalette().init();
+// Topic chips and the bio copy buttons on the Speaking page.
+new TalkFilter().init();
+new CopyText().init();
 
 // Language label and copy button on each code block.
 new CodeBlocks().init();

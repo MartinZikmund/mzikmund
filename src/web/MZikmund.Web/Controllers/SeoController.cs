@@ -13,6 +13,7 @@ public class SeoController : ControllerBase
 		"/videos",
 		"/apps",
 		.. AppCatalog.All.Select(app => $"/apps/{app.Slug}"),
+		"/speaking",
 		"/contact",
 		"/privacy",
 	];

@@ -6,6 +6,7 @@ using MZikmund.Web.Configuration;
 using MZikmund.Web.Configuration.Connections;
 using MZikmund.Web.Core.Content.Meta;
 using MZikmund.Web.Core.Features.Search;
+using MZikmund.Web.Core.Features.Speaking;
 using MZikmund.Web.Core.Features.Videos.RssParsing;
 using MZikmund.Web.Core.Infrastructure;
 using MZikmund.Web.Core.Middleware;
@@ -132,6 +133,7 @@ void ConfigureServices(IServiceCollection services, IConfiguration configuration
 	services.AddSingleton<IVersionInfoProvider, VersionInfoProvider>();
 	services.AddSingleton<IBlobPathGenerator, BlobPathGenerator>();
 	services.AddSingleton<IBlobStorage, BlobStorage>();
+	services.AddSingleton<ISpeakingCatalogSource, JsonSpeakingCatalogSource>();
 
 	services.AddDataContext();
 
@@ -142,7 +144,8 @@ async Task Configure(WebApplication app)
 	app.UseRewriter(new RewriteOptions()
 		.Add(new LegacyUrlRedirectRule())
 		.AddRedirectToNonWwwPermanent()
-		.Add(new CanonicalBlogUrlRedirectRule()));
+		.Add(new CanonicalBlogUrlRedirectRule())
+		.AddPageAliasRedirects());
 
 	await app.Services.GetRequiredService<IBlobStorage>().InitializeAsync();
 

@@ -1,0 +1,952 @@
+{
+  "$comment": "Talks are the reviewed source of truth for /speaking. Sessionize has no public per-speaker API, so this file is edited by hand. \"todo\" and \"sources\" are notes for review and are never rendered. A talk without a title is shown as an event-only appearance.",
+  "talks": [
+    {
+      "title": "How We Build an Open-Source Cross-Platform Framework in .NET",
+      "event": ".NET Day Switzerland 2025",
+      "eventUrl": "https://dotnetday.ch/",
+      "city": "Zürich",
+      "country": "Switzerland",
+      "date": "2025-08-26",
+      "isOnline": false,
+      "abstract": "The engineering behind Uno Platform: source generators, a custom MSBuild SDK, a CI pipeline with thousands of tests, and porting C++ to C#.",
+      "topics": [
+        "Uno Platform",
+        "Open source",
+        ".NET"
+      ],
+      "sources": [
+        "https://sessionize.com/MartinZikmund/",
+        "Martin's mailbox (searched 2026-12-10)"
+      ]
+    },
+    {
+      "title": "Beautiful .NET Apps Everywhere with Uno Platform",
+      "event": "Swetugg Stockholm 2025",
+      "eventUrl": "https://www.swetugg.se/sthlm-2025",
+      "city": "Stockholm",
+      "country": "Sweden",
+      "date": "2025-02-01",
+      "dateIsApproximate": true,
+      "abstract": "Imagine writing your app in C# with complete control of every pixel of your UI and a single, unified way to access device features, plus Hot Reload, a Figma plugin and reusable building blocks for localization, configuration and navigation. Uno Platform makes it real on Android, iOS, macOS, Windows, Linux and the web.",
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "sources": [
+        "https://swetugg-v2-web-app-ava3f0dgcnana0dj.swedencentral-01.azurewebsites.net/stockholm/2025/sessions/beautiful-net-apps-everywhere-with-uno-platform",
+        "https://sessionize.com/MartinZikmund/"
+      ],
+      "todo": "Exact day unknown, Sessionize only says February 2025."
+    },
+    {
+      "title": "Beautiful .NET Apps Everywhere with Uno Platform",
+      "event": ".NET Conference Italia 2024",
+      "eventUrl": "https://www.dotnetconference.it",
+      "city": "Milan",
+      "country": "Italy",
+      "date": "2024-12-01",
+      "dateIsApproximate": true,
+      "abstract": "Imagine writing your app in C# with complete control of every pixel of your UI and a single, unified way to access device features, plus Hot Reload, a Figma plugin and reusable building blocks for localization, configuration and navigation. Uno Platform makes it real on Android, iOS, macOS, Windows, Linux and the web.",
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "sources": [
+        "https://ugidotnet.org/autore/29523/Martin-Zikmund",
+        "https://sessionize.com/MartinZikmund/"
+      ],
+      "todo": "Exact day unknown; the UGIdotNet speaker page shows the session as published 16/12/2024, Sessionize says December 2024."
+    },
+    {
+      "title": "Beautiful .NET Apps Everywhere with Uno Platform",
+      "event": ".NET Conf 2024 Bulgaria",
+      "eventUrl": "https://dotnetconf-bg2024.eventbrite.nl",
+      "city": "Sofia",
+      "country": "Bulgaria",
+      "date": "2024-12-01",
+      "dateIsApproximate": true,
+      "abstract": "Pixel-perfect C# apps on Android, iOS, macOS, Windows, Linux and the web, with Hot Reload, Figma integration and a single API for device features.",
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "sources": [
+        "https://sessionize.com/MartinZikmund/",
+        "Martin's mailbox (searched 2026-12-10)"
+      ],
+      "todo": "Exact day unknown (December 2024)."
+    },
+    {
+      "title": "How We Build an Open-Source Cross-Platform Framework in .NET",
+      "event": "Monkey Conf 2024",
+      "eventUrl": "https://www.monkeyconf.es",
+      "date": "2024-11-01",
+      "dateIsApproximate": true,
+      "isOnline": true,
+      "abstract": "What does it take to build a complex open-source, cross-platform framework in .NET? A walk through the engineering behind Uno Platform: source generators, the custom Uno.Sdk MSBuild SDK, a multi-stage CI pipeline with thousands of tests on every platform, and porting C++ code to C#.",
+      "topics": [
+        "Uno Platform",
+        "Open source",
+        ".NET"
+      ],
+      "recordingUrl": "https://www.youtube.com/watch?v=ns9EiKLlxsQ",
+      "sources": [
+        "https://www.youtube.com/watch?v=ns9EiKLlxsQ",
+        "https://github.com/MartinZikmund/awesome-uno-platform",
+        "https://sessionize.com/MartinZikmund/",
+        "Martin's mailbox (searched 2026-12-10)"
+      ],
+      "todo": "Exact day unknown; video uploaded 2024-12-09."
+    },
+    {
+      "event": "Update Conference Prague 2024",
+      "eventUrl": "https://www.updateconference.net/",
+      "city": "Prague",
+      "country": "Czechia",
+      "date": "2024-11-01",
+      "dateIsApproximate": true,
+      "isOnline": false,
+      "topics": [],
+      "sources": [
+        "Martin's mailbox (searched 2026-12-10)"
+      ],
+      "todo": "Session title and exact day unknown; organiser sent speaker feedback on 2024-12-09."
+    },
+    {
+      "title": "Build Beautiful .NET Apps Faster with Uno Platform",
+      "event": "BASTA! Herbst 2024",
+      "city": "Mainz",
+      "country": "Germany",
+      "date": "2024-09-16",
+      "dateIsApproximate": true,
+      "abstract": "Imagine writing your app in C# with complete control of every pixel of your UI and a single, unified way to access device features, plus Hot Reload, a Figma plugin and reusable building blocks for localization, configuration and navigation. Uno Platform makes it real on Android, iOS, macOS, Windows, Linux and the web.",
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "recordingUrl": "https://www.youtube.com/watch?v=u8Fkb7pjqwQ",
+      "sources": [
+        "https://www.youtube.com/watch?v=u8Fkb7pjqwQ",
+        "https://github.com/MartinZikmund/awesome-uno-platform",
+        "https://sessionize.com/MartinZikmund/",
+        "Martin's mailbox (searched 2026-12-10)"
+      ],
+      "todo": "Exact day within the conference week unknown; the March 2025 date was only the video upload."
+    },
+    {
+      "title": "Beautiful .NET Apps Everywhere with Uno Platform",
+      "event": "Developer Week '24",
+      "eventUrl": "https://www.developer-week.de",
+      "city": "Nürnberg",
+      "country": "Germany",
+      "date": "2024-07-02",
+      "dateIsApproximate": true,
+      "abstract": "Pixel-perfect C# apps on Android, iOS, macOS, Windows, Linux and the web, with Hot Reload, Figma integration and a single API for device features.",
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "sources": [
+        "https://sessionize.com/MartinZikmund/",
+        "Martin's mailbox (searched 2026-12-10)"
+      ],
+      "todo": "Exact day within 2-4 July 2024 unknown."
+    },
+    {
+      "event": "WeAreDevelopers World Congress 2024",
+      "eventUrl": "https://worldcongress.dev",
+      "date": "2024-07-01",
+      "dateIsApproximate": true,
+      "isOnline": true,
+      "topics": [],
+      "sources": [
+        "https://sessionize.com/MartinZikmund/",
+        "Martin's mailbox (searched 2026-12-10)"
+      ],
+      "todo": "Session title unknown; it was the virtual pre-recorded track."
+    },
+    {
+      "title": "Uno Platform: Your Apps Everywhere",
+      "event": "DeveloperWeek 2024",
+      "eventUrl": "https://www.developerweek.com/",
+      "city": "Oakland",
+      "country": "United States",
+      "date": "2024-02-01",
+      "dateIsApproximate": true,
+      "abstract": "Developing cross-platform applications is complex. What if there was a framework that let you write all your code in C# and XAML, with full styling and templating capabilities and a single API to access device hardware? Meet Uno Platform: your C#/XAML apps on Windows, Android, iOS, macOS, Linux and WebAssembly.",
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "sources": [
+        "https://sessionize.com/MartinZikmund/",
+        "Martin's mailbox (searched 2026-12-10)"
+      ],
+      "todo": "Exact day unknown (February 2024)."
+    },
+    {
+      "title": "Create Beautiful .NET Apps Faster with Uno Platform",
+      "event": "Update Conference Prague 2023",
+      "city": "Prague",
+      "country": "Czechia",
+      "date": "2023-11-27",
+      "dateIsApproximate": true,
+      "abstract": "Co-presented with Steve Bilogan (Uno Platform).",
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "sources": [
+        "https://kazo0.dev/conference/2023/11/29/update-conf-recap.html",
+        "https://kazo0.dev/conference/2023/11/20/off-to-prague.html",
+        "https://sessionize.com/MartinZikmund/"
+      ],
+      "todo": "Not on Sessionize. Co-presented with Steve Bilogan. Blog says 27 Nov but calls it Thursday (27 Nov 2023 was a Monday), so the day is unreliable. No event URL checked; abstract not found."
+    },
+    {
+      "title": "Uno Platform: Your Apps Everywhere",
+      "event": ".NET Developer Conference '23",
+      "eventUrl": "https://www.dotnet-developer-conference.de/",
+      "city": "Köln",
+      "country": "Germany",
+      "date": "2023-11-01",
+      "dateIsApproximate": true,
+      "abstract": "Developing cross-platform applications is complex. What if there was a framework that let you write all your code in C# and XAML, with full styling and templating capabilities and a single API to access device hardware? Meet Uno Platform: your C#/XAML apps on Windows, Android, iOS, macOS, Linux and WebAssembly.",
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "sources": [
+        "https://sessionize.com/MartinZikmund/",
+        "Martin's mailbox (searched 2026-12-10)"
+      ],
+      "todo": "Exact day unknown. Two sessions were accepted here and listed both; delete whichever was not given."
+    },
+    {
+      "title": "Building cross-platform apps with Uno Platform",
+      "event": ".NET Developer Conference '23",
+      "eventUrl": "https://www.dotnet-developer-conference.de/",
+      "city": "Köln",
+      "country": "Germany",
+      "date": "2023-11-01",
+      "dateIsApproximate": true,
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "sources": [
+        "https://sessionize.com/MartinZikmund/",
+        "Martin's mailbox (searched 2026-12-10)"
+      ],
+      "todo": "Exact day unknown. Two sessions were accepted here and listed both; delete whichever was not given."
+    },
+    {
+      "title": "Uno Platform: Your Apps Everywhere",
+      "event": "Techorama Netherlands 2023",
+      "eventUrl": "https://www.techorama.nl",
+      "city": "Utrecht",
+      "country": "Netherlands",
+      "date": "2023-10-01",
+      "dateIsApproximate": true,
+      "abstract": "Developing cross-platform applications is complex. What if there was a framework that let you write all your code in C# and XAML, with full styling and templating capabilities and a single API to access device hardware? Meet Uno Platform: your C#/XAML apps on Windows, Android, iOS, macOS, Linux and WebAssembly.",
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "sources": [
+        "https://sessionize.com/MartinZikmund/",
+        "Martin's mailbox (searched 2026-12-10)"
+      ],
+      "todo": "Exact day unknown. Two sessions were accepted here and listed both; delete whichever was not given."
+    },
+    {
+      "title": "Migrating Xamarin Forms apps to .NET 8 - you got options!",
+      "event": "Techorama Netherlands 2023",
+      "eventUrl": "https://www.techorama.nl",
+      "city": "Utrecht",
+      "country": "Netherlands",
+      "date": "2023-10-01",
+      "dateIsApproximate": true,
+      "topics": [
+        "Xamarin",
+        ".NET",
+        "Uno Platform"
+      ],
+      "sources": [
+        "https://sessionize.com/MartinZikmund/",
+        "Martin's mailbox (searched 2026-12-10)"
+      ],
+      "todo": "Co-presented with Dominik Titl. Exact day unknown. Two sessions were accepted here and listed both; delete whichever was not given."
+    },
+    {
+      "title": "Uno Platform: Your Apps Everywhere",
+      "event": "Developer Week '23",
+      "eventUrl": "https://www.developer-week.de",
+      "city": "Nürnberg",
+      "country": "Germany",
+      "date": "2023-06-27",
+      "dateIsApproximate": true,
+      "abstract": "Developing cross-platform applications is complex. What if there was a framework that let you write all your code in C# and XAML, with full styling and templating capabilities and a single API to access device hardware? Meet Uno Platform: your C#/XAML apps on Windows, Android, iOS, macOS, Linux and WebAssembly.",
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "sources": [
+        "https://sessionize.com/MartinZikmund/",
+        "Martin's mailbox (searched 2026-12-10)"
+      ],
+      "todo": "Exact day within 27-29 June 2023 unknown."
+    },
+    {
+      "title": "Uno Platform: Your Apps Everywhere",
+      "event": "BASTA! Spring 2023",
+      "eventUrl": "https://basta.net/",
+      "city": "Frankfurt am Main",
+      "country": "Germany",
+      "date": "2023-02-21",
+      "abstract": "Developing cross-platform applications is complex. What if there was a framework that let you write all your code in C# and XAML, with full styling and templating capabilities and a single API to access device hardware? Meet Uno Platform: your C#/XAML apps on Windows, Android, iOS, macOS, Linux and WebAssembly.",
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "sources": [
+        "https://basta.net/user-interface/uno-platform-your-apps-everywhere/",
+        "Martin's mailbox (searched 2026-12-10)"
+      ],
+      "todo": "City assumed (BASTA! Spring is held in Frankfurt)."
+    },
+    {
+      "title": "Uno Platform: Your Apps Everywhere",
+      "event": "NDC London 2023",
+      "eventUrl": "https://ndclondon.com",
+      "city": "London",
+      "country": "United Kingdom",
+      "date": "2023-01-01",
+      "dateIsApproximate": true,
+      "abstract": "Developing cross-platform applications is complex. What if there was a framework that let you write all your code in C# and XAML, with full styling and templating capabilities and a single API to access device hardware? Meet Uno Platform: your C#/XAML apps on Windows, Android, iOS, macOS, Linux and WebAssembly.",
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "recordingUrl": "https://www.youtube.com/watch?v=BTgp9VyZSs8",
+      "sources": [
+        "https://www.youtube.com/watch?v=BTgp9VyZSs8",
+        "https://github.com/MartinZikmund/awesome-uno-platform",
+        "https://sessionize.com/MartinZikmund/",
+        "Martin's mailbox (searched 2026-12-10)"
+      ],
+      "todo": "Exact day unknown (January 2023). Two sessions were accepted here and listed both; delete whichever was not given."
+    },
+    {
+      "title": "Building cross-platform apps with Uno Platform",
+      "event": "NDC London 2023",
+      "eventUrl": "https://ndclondon.com",
+      "city": "London",
+      "country": "United Kingdom",
+      "date": "2023-01-01",
+      "dateIsApproximate": true,
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "sources": [
+        "https://www.youtube.com/watch?v=BTgp9VyZSs8",
+        "https://github.com/MartinZikmund/awesome-uno-platform",
+        "https://sessionize.com/MartinZikmund/",
+        "Martin's mailbox (searched 2026-12-10)"
+      ],
+      "todo": "Exact day unknown (January 2023). Two sessions were accepted here and listed both; delete whichever was not given."
+    },
+    {
+      "title": "Uno Platform: Your Apps Everywhere",
+      "event": "Granite State Code Camp 2022",
+      "eventUrl": "https://www.granitestatecodecamp.org/",
+      "date": "2022-11-12",
+      "isOnline": true,
+      "abstract": "Developing cross-platform applications is complex. What if there was a framework that let you write all your code in C# and XAML, with full styling and templating capabilities and a single API to access device hardware? Meet Uno Platform: your C#/XAML apps on Windows, Android, iOS, macOS, Linux and WebAssembly.",
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "sources": [
+        "https://sessionize.com/MartinZikmund/",
+        "Martin's mailbox (searched 2026-12-10)"
+      ]
+    },
+    {
+      "title": "Unexpected APIs of Uno Platform",
+      "event": ".NET Developer Conference '22",
+      "eventUrl": "https://www.dotnet-developer-conference.de/",
+      "city": "Köln",
+      "country": "Germany",
+      "date": "2022-11-01",
+      "dateIsApproximate": true,
+      "topics": [
+        "Uno Platform",
+        ".NET"
+      ],
+      "sources": [
+        "https://sessionize.com/MartinZikmund/",
+        "Martin's mailbox (searched 2026-12-10)"
+      ],
+      "todo": "Exact day unknown (November 2022)."
+    },
+    {
+      "title": "Uno Platform: Your Apps Everywhere",
+      "event": "Techorama Netherlands 2022",
+      "eventUrl": "https://www.techorama.nl",
+      "city": "Utrecht",
+      "country": "Netherlands",
+      "date": "2022-10-01",
+      "dateIsApproximate": true,
+      "abstract": "Developing cross-platform applications is complex. What if there was a framework that let you write all your code in C# and XAML, with full styling and templating capabilities and a single API to access device hardware? Meet Uno Platform: your C#/XAML apps on Windows, Android, iOS, macOS, Linux and WebAssembly.",
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "sources": [
+        "https://sessionize.com/MartinZikmund/",
+        "Martin's mailbox (searched 2026-12-10)"
+      ],
+      "todo": "Exact day unknown. Two sessions were accepted here and listed both; delete whichever was not given."
+    },
+    {
+      "title": "Zzzzzzzzzzz",
+      "event": "Techorama Netherlands 2022",
+      "eventUrl": "https://www.techorama.nl",
+      "city": "Utrecht",
+      "country": "Netherlands",
+      "date": "2022-10-01",
+      "dateIsApproximate": true,
+      "abstract": "Why sleep matters, what skimping on it really costs you and the people around you, and practical tips to get more of it.",
+      "topics": [
+        "Wellbeing"
+      ],
+      "sources": [
+        "https://sessionize.com/MartinZikmund/",
+        "Martin's mailbox (searched 2026-12-10)"
+      ],
+      "todo": "Exact day unknown. Two sessions were accepted here and listed both; delete whichever was not given."
+    },
+    {
+      "title": "Uno Platform: Your Apps Everywhere",
+      "event": "Code PaLOUsa 2022",
+      "date": "2022-08-17",
+      "dateIsApproximate": true,
+      "isOnline": true,
+      "abstract": "Developing cross-platform applications is complex. What if there was a framework that let you write all your code in C# and XAML, with full styling and templating capabilities and a single API to access device hardware? Meet Uno Platform: your C#/XAML apps on Windows, Android, iOS, macOS, Linux and WebAssembly.",
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "sources": [
+        "https://events.ringcentral.com/events/cpl22",
+        "https://sessionize.com/MartinZikmund/",
+        "Martin's mailbox (searched 2026-12-10)"
+      ],
+      "todo": "Two sessions were accepted here and listed both; delete whichever was not given."
+    },
+    {
+      "title": "Zzzzzzzzzzz",
+      "event": "Code PaLOUsa 2022",
+      "date": "2022-08-17",
+      "dateIsApproximate": true,
+      "isOnline": true,
+      "abstract": "Why sleep matters, what skimping on it really costs you and the people around you, and practical tips to get more of it.",
+      "topics": [
+        "Wellbeing"
+      ],
+      "sources": [
+        "https://events.ringcentral.com/events/cpl22",
+        "https://sessionize.com/MartinZikmund/",
+        "Martin's mailbox (searched 2026-12-10)"
+      ],
+      "todo": "Two sessions were accepted here and listed both; delete whichever was not given."
+    },
+    {
+      "title": "Uno Platform: Your Apps Everywhere",
+      "event": "Developer Week '22",
+      "eventUrl": "https://www.developer-week.de",
+      "city": "Nürnberg",
+      "country": "Germany",
+      "date": "2022-07-01",
+      "dateIsApproximate": true,
+      "abstract": "Developing cross-platform applications is complex. What if there was a framework that let you write all your code in C# and XAML, with full styling and templating capabilities and a single API to access device hardware? Meet Uno Platform: your C#/XAML apps on Windows, Android, iOS, macOS, Linux and WebAssembly.",
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "sources": [
+        "https://sessionize.com/MartinZikmund/",
+        "Martin's mailbox (searched 2026-12-10)"
+      ],
+      "todo": "Exact day unknown (July 2022)."
+    },
+    {
+      "title": "Uno Platform 4.0 - putting the \"Platform in Uno Platform\"",
+      "event": ".NET Cambridge",
+      "eventUrl": "https://www.meetup.com/dotnetcambridge/events/281988862",
+      "date": "2022-06-20",
+      "isOnline": true,
+      "abstract": "Overview of Uno Platform fundamentals, then a deep dive into Uno 4.0 additions: a Figma plugin, project extensions, a cross-platform controls toolkit and a VS Code plugin.",
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "sources": [
+        "https://www.meetup.com/dotnetcambridge/events/281988862",
+        "https://sessionize.com/MartinZikmund/"
+      ],
+      "todo": "Not on Sessionize. Held on Zoom per the meetup page."
+    },
+    {
+      "title": "Uno Platform 4.0 - putting the \"Platform in Uno Platform\"",
+      "event": "Dot Net North",
+      "date": "2022-06-09",
+      "dateIsApproximate": true,
+      "isOnline": true,
+      "abstract": "Overview of Uno Platform and a look at Uno 4.0 features such as the Figma plugin and VS Code plugin.",
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "recordingUrl": "https://www.youtube.com/watch?v=6nxYMZ3BQB0",
+      "sources": [
+        "https://www.youtube.com/watch?v=6nxYMZ3BQB0",
+        "https://sessionize.com/MartinZikmund/"
+      ],
+      "todo": "Not on Sessionize. Video title says 'June 2022'; real event day unknown (date is the upload date 2022-06-09, so the talk was on or before it). Online/in-person not verified; abstract paraphrased from the .NET Cambridge meetup text for the same-titled talk."
+    },
+    {
+      "title": "Building cross-platform apps with Uno Platform",
+      "event": "WeAreDevelopers World Congress 2022",
+      "eventUrl": "https://worldcongress.dev",
+      "city": "Berlin",
+      "country": "Germany",
+      "date": "2022-06-01",
+      "dateIsApproximate": true,
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "sources": [
+        "https://sessionize.com/MartinZikmund/",
+        "Martin's mailbox (searched 2026-12-10)"
+      ],
+      "todo": "Exact day unknown (June 2022)."
+    },
+    {
+      "title": "Uno Platform: Your Apps Everywhere",
+      "event": "NDC Copenhagen 2022",
+      "eventUrl": "https://ndccopenhagen.com/",
+      "city": "Copenhagen",
+      "country": "Denmark",
+      "date": "2022-05-01",
+      "dateIsApproximate": true,
+      "abstract": "Developing cross-platform applications is complex. What if there was a framework that let you write all your code in C# and XAML, with full styling and templating capabilities and a single API to access device hardware? Meet Uno Platform: your C#/XAML apps on Windows, Android, iOS, macOS, Linux and WebAssembly.",
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "sources": [
+        "https://sessionize.com/MartinZikmund/",
+        "Martin's mailbox (searched 2026-12-10)"
+      ],
+      "todo": "Exact day unknown (May 2022)."
+    },
+    {
+      "title": "Uno Platform: Your Apps Everywhere",
+      "event": "Techorama 2022 BE",
+      "eventUrl": "https://www.techorama.be",
+      "city": "Antwerp",
+      "country": "Belgium",
+      "date": "2022-05-01",
+      "dateIsApproximate": true,
+      "abstract": "Developing cross-platform applications is complex. What if there was a framework that let you write all your code in C# and XAML, with full styling and templating capabilities and a single API to access device hardware? Meet Uno Platform: your C#/XAML apps on Windows, Android, iOS, macOS, Linux and WebAssembly.",
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "sources": [
+        "https://sessionize.com/MartinZikmund/",
+        "Martin's mailbox (searched 2026-12-10)"
+      ],
+      "todo": "Exact day unknown. Two sessions were accepted here and listed both; delete whichever was not given."
+    },
+    {
+      "title": "Zzzzzzzzzzz",
+      "event": "Techorama 2022 BE",
+      "eventUrl": "https://www.techorama.be",
+      "city": "Antwerp",
+      "country": "Belgium",
+      "date": "2022-05-01",
+      "dateIsApproximate": true,
+      "abstract": "Why sleep matters, what skimping on it really costs you and the people around you, and practical tips to get more of it.",
+      "topics": [
+        "Wellbeing"
+      ],
+      "sources": [
+        "https://sessionize.com/MartinZikmund/",
+        "Martin's mailbox (searched 2026-12-10)"
+      ],
+      "todo": "Exact day unknown. Two sessions were accepted here and listed both; delete whichever was not given."
+    },
+    {
+      "title": "Uno Platform: Your Apps Everywhere",
+      "event": "FOSSASIA Summit 2022",
+      "date": "2022-04-07",
+      "dateIsApproximate": true,
+      "isOnline": true,
+      "abstract": "Developing cross-platform applications is complex. What if there was a framework that let you write all your code in C# and XAML, with full styling and templating capabilities and a single API to access device hardware? Meet Uno Platform: your C#/XAML apps on Windows, Android, iOS, macOS, Linux and WebAssembly.",
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "recordingUrl": "https://www.youtube.com/watch?v=QbryPKXfTQs",
+      "sources": [
+        "https://www.youtube.com/watch?v=QbryPKXfTQs",
+        "https://www.youtube.com/playlist?list=PLC0wF4Qw6SDMCHrbo9PlNC4OrJ_rV5i1U",
+        "Martin's mailbox (searched 2026-12-10)"
+      ],
+      "todo": "Lightning talk, pre-recorded; shown between 7 and 9 April 2022."
+    },
+    {
+      "title": "Uno Platform: Your Apps Everywhere",
+      "event": "NDC Porto 2022",
+      "eventUrl": "https://ndcporto.com/",
+      "city": "Porto",
+      "country": "Portugal",
+      "date": "2022-04-01",
+      "dateIsApproximate": true,
+      "abstract": "Developing cross-platform applications is complex. What if there was a framework that let you write all your code in C# and XAML, with full styling and templating capabilities and a single API to access device hardware? Meet Uno Platform: your C#/XAML apps on Windows, Android, iOS, macOS, Linux and WebAssembly.",
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "recordingUrl": "https://youtu.be/dX69x-D6COI",
+      "sources": [
+        "https://youtu.be/dX69x-D6COI",
+        "https://github.com/MartinZikmund/awesome-uno-platform",
+        "https://sessionize.com/MartinZikmund/",
+        "Martin's mailbox (searched 2026-12-10)"
+      ],
+      "todo": "Exact day unknown (April 2022). Two sessions were accepted here and listed both; delete whichever was not given."
+    },
+    {
+      "title": "Building cross-platform apps with Uno Platform",
+      "event": "NDC Porto 2022",
+      "eventUrl": "https://ndcporto.com/",
+      "city": "Porto",
+      "country": "Portugal",
+      "date": "2022-04-01",
+      "dateIsApproximate": true,
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "sources": [
+        "https://youtu.be/dX69x-D6COI",
+        "https://github.com/MartinZikmund/awesome-uno-platform",
+        "https://sessionize.com/MartinZikmund/",
+        "Martin's mailbox (searched 2026-12-10)"
+      ],
+      "todo": "Exact day unknown (April 2022). Two sessions were accepted here and listed both; delete whichever was not given."
+    },
+    {
+      "title": "Uno Platform: Your Apps Everywhere",
+      "event": ".NET Virtual Conference 2022",
+      "date": "2022-01-01",
+      "dateIsApproximate": true,
+      "isOnline": true,
+      "abstract": "Developing cross-platform applications is complex. What if there was a framework that let you write all your code in C# and XAML, with full styling and templating capabilities and a single API to access device hardware? Meet Uno Platform: your C#/XAML apps on Windows, Android, iOS, macOS, Linux and WebAssembly.",
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "sources": [
+        "https://sessionize.com/MartinZikmund/",
+        "Martin's mailbox (searched 2026-12-10)"
+      ],
+      "todo": "Exact day unknown (January 2022)."
+    },
+    {
+      "title": "Uno Platform: Your Apps Everywhere",
+      "event": "Developer Days",
+      "date": "2021-12-01",
+      "dateIsApproximate": true,
+      "abstract": "Developing cross-platform applications is complex. What if there was a framework that let you write all your code in C# and XAML, with full styling and templating capabilities and a single API to access device hardware? Meet Uno Platform: your C#/XAML apps on Windows, Android, iOS, macOS, Linux and WebAssembly.",
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "recordingUrl": "https://www.youtube.com/watch?v=unrc06HnrVs",
+      "sources": [
+        "https://www.youtube.com/watch?v=unrc06HnrVs",
+        "https://www.youtube.com/playlist?list=PLC0wF4Qw6SDMCHrbo9PlNC4OrJ_rV5i1U"
+      ],
+      "todo": "Found in the \"My Dev Talks\" playlist (\"T2S3\" on the Developer Days channel, uploaded 2021-12-12). Which Developer Days edition, city, online or not, and the day are unknown."
+    },
+    {
+      "title": "Uno Platform: Your Apps Everywhere",
+      "event": "NDC Oslo 2021",
+      "eventUrl": "https://ndcoslo.com/",
+      "city": "Oslo",
+      "country": "Norway",
+      "date": "2021-11-01",
+      "dateIsApproximate": true,
+      "abstract": "Developing cross-platform applications is complex. What if there was a framework that let you write all your code in C# and XAML, with full styling and templating capabilities and a single API to access device hardware? Meet Uno Platform: your C#/XAML apps on Windows, Android, iOS, macOS, Linux and WebAssembly.",
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "recordingUrl": "https://www.youtube.com/watch?v=FtegloxD5nM",
+      "sources": [
+        "https://classcentral.com/course/youtube-uno-platfrom-your-apps-everywhere-martin-zikmund-ndc-oslo-2021-214207",
+        "https://ndcoslo.com/agenda/uno-platfrom-your-apps-everywhere-0rxu/0ettybvf9n9",
+        "https://sessionize.com/MartinZikmund/",
+        "https://www.youtube.com/watch?v=FtegloxD5nM"
+      ],
+      "todo": "Exact day unknown (Sessionize: November 2021). Recording verified on the NDC Conferences channel (uploaded 2022-01-03)."
+    },
+    {
+      "title": "Uno Platform: Your apps everywhere",
+      "event": "DDD 2021",
+      "eventUrl": "https://developerdeveloperdeveloper.com/",
+      "city": "Reading",
+      "country": "United Kingdom",
+      "date": "2021-11-01",
+      "dateIsApproximate": true,
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "sources": [
+        "https://sessionize.com/MartinZikmund/",
+        "Martin's mailbox (searched 2026-12-10)"
+      ],
+      "todo": "Exact day unknown; Reading as the city is unverified."
+    },
+    {
+      "title": "Uno Platform - Your apps everywhere",
+      "event": "Coding After Work",
+      "date": "2021-04-01",
+      "dateIsApproximate": true,
+      "isOnline": true,
+      "abstract": "Developing cross-platform applications is complex. What if there was a framework that let you write all your code in C# and XAML, with full styling and templating capabilities and a single API to access device hardware? Meet Uno Platform: your C#/XAML apps on Windows, Android, iOS, macOS, Linux and WebAssembly.",
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "recordingUrl": "https://www.youtube.com/watch?v=s_PJ-xWrTNQ",
+      "sources": [
+        "https://www.youtube.com/watch?v=s_PJ-xWrTNQ",
+        "https://sessionize.com/MartinZikmund/"
+      ],
+      "todo": "Not on Sessionize. Video 'Uno Platform - Your apps everywhere with Martin Zikmund' on the Coding After Work channel, uploaded 2021-04-23; the live talk date, online status and abstract were not verified."
+    },
+    {
+      "title": "Uno Platform: Your Apps Everywhere",
+      "event": ".NET Zuid",
+      "eventUrl": "https://www.dotnetzuid.nl/events/uno-platform-your-apps-everywhere",
+      "date": "2021-02-24",
+      "isOnline": true,
+      "abstract": "Developing cross-platform applications is complex. What if there was a framework that let you write all your code in C# and XAML, with full styling and templating capabilities and a single API to access device hardware? Meet Uno Platform: your C#/XAML apps on Windows, Android, iOS, macOS, Linux and WebAssembly.",
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "sources": [
+        "https://www.dotnetzuid.nl/events/uno-platform-your-apps-everywhere",
+        "https://sessionize.com/MartinZikmund/"
+      ],
+      "todo": "No recording found. Abstract reused from the NDC version."
+    },
+    {
+      "title": "The Uno Platform",
+      "event": ".NET Sheffield",
+      "eventUrl": "https://www.meetup.com/dotnetsheff/events/275681083",
+      "date": "2021-02-17",
+      "isOnline": true,
+      "abstract": "Developing cross-platform applications is complex. What if there was a framework that let you write all your code in C# and XAML, with full styling and templating capabilities and a single API to access device hardware? Meet Uno Platform: your C#/XAML apps on Windows, Android, iOS, macOS, Linux and WebAssembly.",
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "recordingUrl": "https://www.youtube.com/watch?v=_YgsfOtG6IM",
+      "sources": [
+        "https://www.meetup.com/dotnetsheff/events/275681083",
+        "https://sessionize.com/MartinZikmund/",
+        "https://www.youtube.com/watch?v=_YgsfOtG6IM"
+      ],
+      "todo": "Abstract reused from the NDC version of the talk; check it matches."
+    },
+    {
+      "title": "Uno Platform",
+      "event": ".NET Oxford",
+      "eventUrl": "https://www.meetup.com/dotnetoxford/events/275406780",
+      "date": "2021-01-19",
+      "isOnline": true,
+      "abstract": "Developing cross-platform applications is complex. What if there was a framework that let you write all your code in C# and XAML, with full styling and templating capabilities and a single API to access device hardware? Meet Uno Platform: your C#/XAML apps on Windows, Android, iOS, macOS, Linux and WebAssembly.",
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "recordingUrl": "https://www.youtube.com/watch?v=2fU8H_6_0mM",
+      "sources": [
+        "https://www.meetup.com/dotnetoxford/events/275406780",
+        "https://sessionize.com/MartinZikmund/",
+        "https://www.youtube.com/watch?v=2fU8H_6_0mM"
+      ],
+      "todo": "Abstract reused from the NDC version of the talk; check it matches."
+    },
+    {
+      "event": "Granite State Code Camp 2020",
+      "eventUrl": "https://www.granitestatecodecamp.org/",
+      "city": "Manchester",
+      "country": "United States",
+      "date": "2020-11-01",
+      "dateIsApproximate": true,
+      "topics": [],
+      "sources": [
+        "https://sessionize.com/MartinZikmund/"
+      ],
+      "todo": "Session title unknown: shown as an event-only appearance until filled in. Sessionize profile lists the event but not which session was given there; session title and exact day unknown; online status unverified (2020)."
+    },
+    {
+      "title": "Uno Platform: Your C#/XAML Apps on Mobile & WebAssembly",
+      "event": "DevReach 2019",
+      "eventUrl": "https://www.telerik.com/devreach/europe-2019/speakers/martin-zikmund",
+      "city": "Sofia",
+      "country": "Bulgaria",
+      "date": "2019-10-22",
+      "abstract": "Developing cross-platform applications is complex. What if there was a framework that let you write all your code in C# and XAML, with full styling and templating capabilities and a single API to access device hardware? Meet Uno Platform: your C#/XAML apps on Windows, Android, iOS, macOS, Linux and WebAssembly.",
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ],
+      "sources": [
+        "https://www.telerik.com/devreach/europe-2019/speakers/martin-zikmund",
+        "https://sessionize.com/MartinZikmund/"
+      ],
+      "todo": "City (Sofia) not stated on the speaker page; abstract reused from the NDC version."
+    }
+  ],
+  "sessions": [
+    {
+      "title": "Forging DOOM: Software Craft in the Dark Ages",
+      "summary": "How id Software shipped DOOM in 1993 on hardware that would feel hostile today, and the engineering tricks in its source code that still teach lessons about simplicity and constraints.",
+      "topics": [
+        "Software craft"
+      ]
+    },
+    {
+      "title": "The Ultimate C# Trivia",
+      "summary": "Rapid-fire multiple-choice questions on diabolical C# syntax and surprising .NET runtime behaviour, with the \"why\" behind every answer.",
+      "topics": [
+        "C#",
+        ".NET"
+      ]
+    },
+    {
+      "title": "C# Has Changed. Have You?",
+      "summary": "A speed-run through the latest C# language features and how they can improve your code.",
+      "topics": [
+        "C#",
+        ".NET"
+      ]
+    },
+    {
+      "title": "Stop adding AI to it!",
+      "summary": "A painfully accurate tour of the AI arms race, from apps with more Copilot buttons than features to AI slop, and when AI actually adds value.",
+      "topics": [
+        "AI"
+      ]
+    },
+    {
+      "title": "How We Build an Open-Source Cross-Platform Framework in .NET",
+      "summary": "The engineering behind Uno Platform: source generators, a custom MSBuild SDK, a CI pipeline with thousands of tests, and porting C++ to C#.",
+      "topics": [
+        "Uno Platform",
+        "Open source",
+        ".NET"
+      ]
+    },
+    {
+      "title": "Beautiful .NET Apps Everywhere with Uno Platform",
+      "summary": "Pixel-perfect C# apps on Android, iOS, macOS, Windows, Linux and the web, with Hot Reload, Figma integration and a single API for device features.",
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ]
+    },
+    {
+      "title": "Crafting Your First Cross-Platform App with Uno Platform",
+      "summary": "A hands-on workshop: build one app that runs on Android, iOS, macOS, Windows, Linux and the web, looks great and reaches device capabilities.",
+      "isWorkshop": true,
+      "topics": [
+        "Uno Platform",
+        "Cross-platform",
+        ".NET"
+      ]
+    },
+    {
+      "title": "From Windows Phone to WebAssembly: The Story of Uno Platform",
+      "summary": "How Uno Platform grew from the Windows Phone days into an open-source framework for desktop, mobile, web and IoT.",
+      "topics": [
+        "Uno Platform",
+        "Open source"
+      ]
+    },
+    {
+      "title": "Do not disturb",
+      "summary": "How notifications, multitasking and information overload wreck our ability to focus, and what we can do about it.",
+      "topics": [
+        "Wellbeing"
+      ]
+    },
+    {
+      "title": "Zzzzzzzzzzz",
+      "summary": "Why sleep matters, what skimping on it really costs you and the people around you, and practical tips to get more of it.",
+      "topics": [
+        "Wellbeing"
+      ]
+    }
+  ]
+}

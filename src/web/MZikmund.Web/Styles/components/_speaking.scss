@@ -1,0 +1,220 @@
+// =============================================================================
+// Speaking — topic chips, talk cards grouped by year, and the organiser kit.
+// Cards, tags and badges come from _card.scss and _controls.scss.
+// =============================================================================
+
+@use "../mixins" as mz;
+
+@layer components {
+
+  .speaking {
+    display: grid;
+    gap: var(--mz-space-6);
+  }
+
+  // --- Topic chips -----------------------------------------------------------
+  // .tag links; the active one is filled with the accent, like a selected
+  // WinUI ToggleButton.
+  .speaking__filter .tag[aria-current="true"] {
+    border-color: transparent;
+    background-color: var(--mz-accent-fill);
+    color: var(--mz-text-on-accent);
+
+    .tag__count {
+      color: inherit;
+      opacity: 0.8;
+    }
+
+    @include mz.hover {
+      background-color: var(--mz-accent-fill-hover);
+      color: var(--mz-text-on-accent);
+    }
+
+    @include mz.forced-colors {
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+
+  .speaking__status:empty {
+    display: none;
+  }
+
+  .speaking__status {
+    color: var(--mz-text-secondary);
+  }
+
+  .speaking__section,
+  .talk-year {
+    display: grid;
+    gap: var(--mz-space-4);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .speaking__section {
+    gap: var(--mz-space-6);
+  }
+
+  .speaking__heading {
+    @include mz.type(title);
+  }
+
+  .speaking__empty {
+    color: var(--mz-text-secondary);
+  }
+
+  // --- Talk card -------------------------------------------------------------
+  .talk-grid {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  // Not .card__body: that one moves aside for media on wide cards.
+  .talk-card__body,
+  .bio-card__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    gap: var(--mz-space-2);
+    min-width: 0;
+    padding: var(--mz-card-padding);
+  }
+
+  .talk-card__title {
+    margin-block-start: var(--mz-space-1);
+  }
+
+  .talk-card__event {
+    color: var(--mz-text-secondary);
+    @include mz.type(body-strong);
+  }
+
+  .talk-card__abstract {
+    margin-block-start: var(--mz-space-1);
+  }
+
+  .talk-card__topics {
+    margin-block-start: var(--mz-space-1);
+  }
+
+  .talk-card__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mz-space-1);
+    margin: auto 0 0 calc(-1 * var(--mz-space-2));
+    padding: var(--mz-space-2) 0 0;
+    list-style: none;
+  }
+
+  // --- Organiser kit ---------------------------------------------------------
+  .organiser-kit {
+    display: grid;
+    gap: var(--mz-space-6);
+    margin-block-start: var(--mz-space-9);
+    scroll-margin-block-start: var(--mz-space-8);
+  }
+
+  .organiser-kit .section-head {
+    margin-block-end: 0;
+  }
+
+  .organiser-kit__grid {
+    display: grid;
+    gap: var(--mz-grid-gap);
+    align-items: start;
+
+    @include mz.up(md) {
+      grid-template-columns: 2fr 3fr;
+    }
+  }
+
+  .organiser-kit__grid--wide {
+    @include mz.up(md) {
+      grid-template-columns: 1fr 2fr;
+    }
+  }
+
+  .organiser-kit__block {
+    display: grid;
+    gap: var(--mz-space-3);
+    align-content: start;
+  }
+
+  .organiser-kit__heading {
+    @include mz.type(subtitle);
+  }
+
+  .bio-card {
+    height: auto;
+  }
+
+  .bio-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mz-space-2);
+    min-height: var(--mz-control-height-sm);
+  }
+
+  .bio-card__title {
+    @include mz.type(subtitle);
+  }
+
+  .bio-card__text {
+    color: var(--mz-text-secondary);
+  }
+
+  .headshots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mz-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .headshot {
+    display: grid;
+    justify-items: start;
+    gap: var(--mz-space-3);
+  }
+
+  .headshot__image {
+    width: 10rem;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: var(--mz-radius-card);
+    background-color: var(--mz-bg-secondary);
+  }
+
+  .session-list {
+    gap: 0;
+    padding: var(--mz-space-2) var(--mz-card-padding);
+  }
+
+  .session {
+    display: grid;
+    gap: var(--mz-space-1);
+    padding-block: var(--mz-space-3);
+
+    & + & {
+      border-block-start: 1px solid var(--mz-stroke-divider);
+    }
+  }
+
+  .session__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mz-space-2);
+    @include mz.type(body-strong);
+  }
+
+  .session__summary {
+    color: var(--mz-text-secondary);
+  }
+}

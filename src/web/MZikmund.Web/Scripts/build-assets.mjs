@@ -58,6 +58,8 @@ const ICONS = [
 	'search',
 	// About and open source.
 	'person', 'award', 'mic', 'star', 'download', 'git',
+	// Speaking page.
+	'geo-alt', 'globe', 'easel',
 ];
 
 const iconDir = join(NM, 'bootstrap-icons', 'icons');

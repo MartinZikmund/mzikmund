@@ -1,0 +1,276 @@
+@page "/speaking"
+@model SpeakingModel
+@using System.Globalization
+@using MZikmund.Web.Core.Content
+@using MZikmund.Web.Core.Features.Speaking
+@{
+	MetaTags.Title = "Speaking";
+	MetaTags.Description = "Conference talks by Martin Zikmund on Uno Platform, cross-platform .NET and C#, with recordings, plus bios and photos for event organisers.";
+
+	var overview = Model.Overview;
+	var selected = overview.SelectedTopic;
+	var english = CultureInfo.GetCultureInfo("en-GB");
+	const string SessionizeUrl = "https://sessionize.com/MartinZikmund/";
+
+	string StatusText() => selected is null
+		? ""
+		: $"Showing {overview.ShownTalks} of {overview.TotalTalks} talks about {selected.Name}.";
+
+	string TopicsAttribute(Talk talk) => string.Join(' ', talk.Topics.Select(SpeakingOverviewBuilder.ToSlug));
+}
+
+@section Head
+{
+	@if (Model.EventsJsonLd is not null)
+	{
+		<script type="application/ld+json">@Html.Raw(Model.EventsJsonLd)</script>
+	}
+}
+
+@functions {
+	private static string TopicUrl(string? slug) => slug is null ? "/speaking" : $"/speaking?topic={Uri.EscapeDataString(slug)}";
+}
+
+@{
+	void RenderTalk(Talk talk)
+	{
+		var dateText = talk.DateIsApproximate
+			? talk.Date.ToString("MMMM yyyy", english)
+			: talk.Date.ToString("d MMMM yyyy", english);
+		var dateValue = talk.DateIsApproximate ? talk.Date.ToString("yyyy-MM", CultureInfo.InvariantCulture) : talk.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+		var location = talk.Location;
+
+		<li class="talk" data-talk data-talk-topics="@TopicsAttribute(talk)" hidden="@(!overview.Matches(talk))">
+			<article class="card talk-card">
+				<div class="talk-card__body">
+					<p class="meta talk-card__meta">
+						<span class="meta__item">
+							<svg class="icon" aria-hidden="true"><use href="#i-calendar3"></use></svg>
+							<time datetime="@dateValue">@dateText</time>
+						</span>
+						@if (!string.IsNullOrEmpty(location))
+						{
+							<span class="meta__item">
+								<svg class="icon" aria-hidden="true"><use href="@(talk.IsOnline ? "#i-globe" : "#i-geo-alt")"></use></svg>
+								@location
+							</span>
+						}
+					</p>
+
+					<h3 class="card__title talk-card__title">@(talk.Title ?? talk.Event)</h3>
+					@if (talk.EventUrl is not null)
+					{
+						<p class="talk-card__event">
+							<a href="@talk.EventUrl" target="_blank" rel="noopener">@(talk.Title is null ? "Event website" : talk.Event)<span class="visually-hidden"> (opens in a new tab)</span></a>
+						</p>
+					}
+					else if (talk.Title is not null)
+					{
+						<p class="talk-card__event">@talk.Event</p>
+					}
+
+					@if (!string.IsNullOrWhiteSpace(talk.Abstract))
+					{
+						<p class="card__excerpt talk-card__abstract">@talk.Abstract</p>
+					}
+
+					@if (talk.Topics.Count > 0)
+					{
+						<ul class="tag-list talk-card__topics" aria-label="Topics">
+							@foreach (var topic in talk.Topics)
+							{
+								var slug = SpeakingOverviewBuilder.ToSlug(topic);
+								<li><a class="badge" href="@TopicUrl(slug)" data-topic="@slug">@topic</a></li>
+							}
+						</ul>
+					}
+
+					@if (talk.SlidesUrl is not null || talk.RecordingUrl is not null || talk.CodeUrl is not null)
+					{
+						<ul class="talk-card__links">
+							@if (talk.RecordingUrl is not null)
+							{
+								<li>
+									<a class="btn btn--subtle btn--sm" href="@talk.RecordingUrl" target="_blank" rel="noopener">
+										<svg class="icon" aria-hidden="true"><use href="#i-play-circle"></use></svg>Video<span class="visually-hidden"> of @talk.DisplayTitle (opens in a new tab)</span>
+									</a>
+								</li>
+							}
+							@if (talk.SlidesUrl is not null)
+							{
+								<li>
+									<a class="btn btn--subtle btn--sm" href="@talk.SlidesUrl" target="_blank" rel="noopener">
+										<svg class="icon" aria-hidden="true"><use href="#i-easel"></use></svg>Slides<span class="visually-hidden"> for @talk.DisplayTitle (opens in a new tab)</span>
+									</a>
+								</li>
+							}
+							@if (talk.CodeUrl is not null)
+							{
+								<li>
+									<a class="btn btn--subtle btn--sm" href="@talk.CodeUrl" target="_blank" rel="noopener">
+										<svg class="icon" aria-hidden="true"><use href="#i-code-slash"></use></svg>Code<span class="visually-hidden"> for @talk.DisplayTitle (opens in a new tab)</span>
+									</a>
+								</li>
+							}
+						</ul>
+					}
+				</div>
+			</article>
+		</li>
+	}
+}
+
+<div class="page-header">
+	<h1 class="page-header__title">Speaking</h1>
+	<p class="page-header__lead">I speak at developer conferences and user groups about Uno Platform, cross-platform .NET and modern C#, with the occasional detour into AI and keeping your focus. Organising an event? Everything you need is in the organiser kit.</p>
+	<div class="page-header__actions">
+		<a asp-page="/Contact" class="btn btn--accent">
+			<svg class="icon" aria-hidden="true"><use href="#i-mic"></use></svg>Invite me to speak
+		</a>
+		<a href="#organiser-kit" class="btn btn--standard">Organiser kit</a>
+	</div>
+</div>
+
+<div class="speaking" data-talk-filter data-talk-total="@overview.TotalTalks">
+	@if (overview.Topics.Count > 0)
+	{
+		<nav class="speaking__filter" aria-label="Filter talks by topic">
+			<ul class="tag-list">
+				<li>
+					<a class="tag" href="@TopicUrl(null)" data-topic="" aria-current="@(selected is null ? "true" : null)">
+						All<span class="tag__count">@overview.TotalTalks</span>
+					</a>
+				</li>
+				@foreach (var topic in overview.Topics)
+				{
+					<li>
+						<a class="tag" href="@TopicUrl(topic.Slug)" data-topic="@topic.Slug" data-topic-name="@topic.Name" aria-current="@(topic == selected ? "true" : null)">
+							@topic.Name<span class="tag__count">@topic.Count</span>
+						</a>
+					</li>
+				}
+			</ul>
+		</nav>
+	}
+	<p class="speaking__status" role="status" data-talk-status>@StatusText()</p>
+
+	<section class="speaking__section" aria-labelledby="speaking-upcoming" data-talk-group data-talk-group-keep>
+		<h2 class="speaking__heading" id="speaking-upcoming">Upcoming</h2>
+		<p class="speaking__empty" data-talk-empty hidden="@(overview.VisibleUpcoming.Count > 0)">
+			Nothing announced right now. Want me at your event? <a asp-page="/Contact">Get in touch</a>.
+		</p>
+		@if (overview.Upcoming.Count > 0)
+		{
+			<ul class="card-grid talk-grid" role="list">
+				@foreach (var talk in overview.Upcoming)
+				{
+					RenderTalk(talk);
+				}
+			</ul>
+		}
+	</section>
+
+	@if (overview.PastByYear.Count > 0)
+	{
+		<div class="speaking__section">
+			@foreach (var year in overview.PastByYear)
+			{
+				<section class="talk-year" aria-labelledby="talks-@year.Year" data-talk-group hidden="@(!year.Talks.Any(overview.Matches))">
+					<h2 class="speaking__heading" id="talks-@year.Year">@year.Year</h2>
+					<ul class="card-grid talk-grid" role="list">
+						@foreach (var talk in year.Talks)
+						{
+							RenderTalk(talk);
+						}
+					</ul>
+				</section>
+			}
+		</div>
+	}
+</div>
+
+<section class="organiser-kit" id="organiser-kit" aria-labelledby="organiser-kit-title">
+	<div class="section-head">
+		<div class="section-head__text">
+			<h2 class="section-head__title" id="organiser-kit-title">Organiser kit</h2>
+			<p class="section-head__subtitle">Bios, photos and sessions for your programme. Use them as they are, no need to ask.</p>
+		</div>
+	</div>
+
+	<div class="organiser-kit__grid">
+		<article class="card bio-card">
+			<div class="bio-card__body">
+				<div class="bio-card__head">
+					<h3 class="bio-card__title">Short bio</h3>
+					<button class="btn btn--subtle btn--sm" type="button" data-copy-source="bio-short" hidden>
+						<svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg><span data-copy-label>Copy</span><span class="visually-hidden"> short bio</span>
+					</button>
+				</div>
+				<p class="bio-card__text" id="bio-short">@SpeakerProfile.ShortBio</p>
+			</div>
+		</article>
+
+		<article class="card bio-card">
+			<div class="bio-card__body">
+				<div class="bio-card__head">
+					<h3 class="bio-card__title">Long bio</h3>
+					<button class="btn btn--subtle btn--sm" type="button" data-copy-source="bio-long" hidden>
+						<svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg><span data-copy-label>Copy</span><span class="visually-hidden"> long bio</span>
+					</button>
+				</div>
+				<p class="bio-card__text" id="bio-long">@SpeakerProfile.LongBio</p>
+			</div>
+		</article>
+	</div>
+
+	<div class="organiser-kit__grid organiser-kit__grid--wide">
+		<section class="organiser-kit__block" aria-labelledby="organiser-kit-photos">
+			<h3 class="organiser-kit__heading" id="organiser-kit-photos">Headshots</h3>
+			<ul class="headshots" role="list">
+				@foreach (var headshot in SpeakerProfile.Headshots)
+				{
+					<li class="headshot">
+						<img class="headshot__image" src="@headshot.Path" width="@headshot.Width" height="@headshot.Height" alt="@SpeakerProfile.Name, @headshot.Label.ToLowerInvariant()" loading="lazy" asp-append-version="true" />
+						<a class="btn btn--standard btn--sm" href="@headshot.Path" download="martin-zikmund-@(headshot.Width)x@(headshot.Height).jpg">
+							<svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>Download<span class="visually-hidden"> @headshot.Label.ToLowerInvariant()</span> (JPG, @headshot.Width×@headshot.Height)
+						</a>
+					</li>
+				}
+			</ul>
+		</section>
+
+		<section class="organiser-kit__block" aria-labelledby="organiser-kit-sessions">
+			<h3 class="organiser-kit__heading" id="organiser-kit-sessions">Sessions I offer</h3>
+			<ul class="link-list session-list" role="list">
+				@foreach (var session in overview.Sessions)
+				{
+					<li class="session">
+						<p class="session__title">
+							@session.Title
+							@if (session.IsWorkshop)
+							{
+								<span class="badge badge--subtle">Workshop</span>
+							}
+						</p>
+						@if (!string.IsNullOrWhiteSpace(session.Summary))
+						{
+							<p class="session__summary">@session.Summary</p>
+						}
+					</li>
+				}
+			</ul>
+			<p class="page-note">Full abstracts are on my <a href="@SessionizeUrl" target="_blank" rel="noopener">Sessionize profile<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
+		</section>
+	</div>
+
+	<div class="contact-card organiser-kit__cta">
+		<span class="contact-card__icon" aria-hidden="true">
+			<svg class="icon"><use href="#i-mic"></use></svg>
+		</span>
+		<div class="contact-card__text">
+			<h3 class="contact-card__title">Invite me to your event</h3>
+			<p class="contact-card__description">Conference, meetup or company event, in person or online. Tell me the date, the audience and what you have in mind.</p>
+		</div>
+		<a class="btn btn--accent" asp-page="/Contact">Get in touch</a>
+	</div>
+</section>
