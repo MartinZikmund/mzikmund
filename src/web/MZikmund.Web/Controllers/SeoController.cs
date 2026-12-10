@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using MZikmund.Web.Apps;
+using MZikmund.Web.Core.Features.LlmsTxt;
 using MZikmund.Web.Core.Features.Sitemap;
 
 namespace MZikmund.Web.Controllers;
@@ -15,6 +16,7 @@ public class SeoController : ControllerBase
 		.. AppCatalog.All.Select(app => $"/apps/{app.Slug}"),
 		"/speaking",
 		"/contact",
+		"/colophon",
 		"/privacy",
 	];
 
@@ -44,5 +46,13 @@ public class SeoController : ControllerBase
 	{
 		var xml = await _mediator.Send(new GetSitemapQuery(Request.GetBaseUrl()!, StaticPaths));
 		return Content(xml, "application/xml; charset=utf-8");
+	}
+
+	[HttpGet("llms.txt")]
+	[ResponseCache(Duration = 3600)]
+	public async Task<IActionResult> LlmsTxt()
+	{
+		var text = await _mediator.Send(new GetLlmsTxtQuery(Request.GetBaseUrl()!));
+		return Content(text, "text/plain; charset=utf-8");
 	}
 }
