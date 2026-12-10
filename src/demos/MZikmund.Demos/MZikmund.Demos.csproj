@@ -1,0 +1,36 @@
+<Project Sdk="Uno.Sdk">
+	<PropertyGroup>
+		<!-- Embedded in blog posts only, so WebAssembly is the one head. -->
+		<TargetFrameworks>net10.0-browserwasm</TargetFrameworks>
+
+		<OutputType>Exe</OutputType>
+		<UnoSingleProject>true</UnoSingleProject>
+
+		<ApplicationTitle>Uno Platform demos · Martin Zikmund</ApplicationTitle>
+		<ApplicationId>dev.mzikmund.Demos</ApplicationId>
+		<ApplicationPublisher>Martin Zikmund</ApplicationPublisher>
+		<Description>Interactive Uno Platform demos embedded in mzikmund.dev blog posts.</Description>
+
+		<!-- No Hosting, DI or networking: plain WinUI controls are the whole point. -->
+		<UnoFeatures></UnoFeatures>
+
+		<!-- Payload diet. The demos never parse culture-specific input, and exception messages are for us, not readers. -->
+		<UnoXamlResourcesTrimming>true</UnoXamlResourcesTrimming>
+		<InvariantGlobalization>true</InvariantGlobalization>
+		<!-- Uno creates CultureInfo("en-US") at startup, which throws in invariant mode unless this is off. -->
+		<PredefinedCulturesOnly>false</PredefinedCulturesOnly>
+		<UseSystemResourceKeys>true</UseSystemResourceKeys>
+
+		<!-- Served from cdn.mzikmund.dev/demos/<version>/, not from a domain root. -->
+		<WasmShellWebAppBasePath>./</WasmShellWebAppBasePath>
+
+		<!-- Browser-only app; the analyzer can't tell Uno's BrowserWasm platform from "browser". -->
+		<NoWarn>$(NoWarn);CA1416</NoWarn>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- Uno.Sdk only embeds AppManifest.js from WasmScripts by default. -->
+		<EmbeddedResource Include="Platforms\WebAssembly\WasmScripts\DemoHost.js" />
+		<Compile Include="..\..\shared\MZikmund.Shared\Demos\DemoCatalog.cs" Link="Demos\DemoCatalog.cs" />
+	</ItemGroup>
+</Project>

@@ -27,6 +27,12 @@
       <Deploy />
     </Project>
   </Folder>
+  <Folder Name="/Demos/">
+    <!-- Built and published by demos-publish.yml only, to keep the main build fast. -->
+    <Project Path="src/demos/MZikmund.Demos/MZikmund.Demos.csproj">
+      <Build Solution="*|*" Project="false" />
+    </Project>
+  </Folder>
   <Folder Name="/Shared/">
     <Project Path="src/app/MZikmund.DataContracts/MZikmund.DataContracts.csproj">
       <BuildType Solution="Ad-Hoc|*" Project="Debug" />

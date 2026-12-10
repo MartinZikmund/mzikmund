@@ -1,0 +1,98 @@
+<UserControl
+	x:Class="MZikmund.Demos.Demos.ThemingDemo"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+	<ScrollViewer>
+		<Grid x:Name="Layout" Padding="20" ColumnSpacing="20" RowSpacing="16" MaxWidth="900">
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition x:Name="OptionsColumn" Width="220" />
+				<ColumnDefinition x:Name="ContentColumn" Width="*" />
+			</Grid.ColumnDefinitions>
+			<Grid.RowDefinitions>
+				<RowDefinition Height="Auto" />
+				<RowDefinition Height="Auto" />
+			</Grid.RowDefinitions>
+
+			<VisualStateManager.VisualStateGroups>
+				<VisualStateGroup>
+					<VisualState x:Name="Wide">
+						<VisualState.StateTriggers>
+							<AdaptiveTrigger MinWindowWidth="600" />
+						</VisualState.StateTriggers>
+					</VisualState>
+					<VisualState x:Name="Narrow">
+						<VisualState.StateTriggers>
+							<AdaptiveTrigger MinWindowWidth="0" />
+						</VisualState.StateTriggers>
+						<VisualState.Setters>
+							<Setter Target="OptionsColumn.Width" Value="*" />
+							<Setter Target="ContentColumn.Width" Value="0" />
+							<Setter Target="Layout.ColumnSpacing" Value="0" />
+							<Setter Target="Sample.(Grid.Column)" Value="0" />
+							<Setter Target="Sample.(Grid.Row)" Value="1" />
+						</VisualState.Setters>
+					</VisualState>
+				</VisualStateGroup>
+			</VisualStateManager.VisualStateGroups>
+
+			<StackPanel Spacing="16">
+				<RadioButtons x:Name="ThemeChoice" Header="Theme of the sample" SelectedIndex="0" SelectionChanged="OnThemeChanged">
+					<x:String>Follow the page</x:String>
+					<x:String>Light</x:String>
+					<x:String>Dark</x:String>
+				</RadioButtons>
+
+				<Slider
+					x:Name="RadiusSlider"
+					Header="Corner radius"
+					Minimum="0"
+					Maximum="20"
+					StepFrequency="1"
+					Value="4"
+					ValueChanged="OnRadiusChanged" />
+
+				<TextBlock Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap">
+					These are WinUI controls with their Fluent styles, rendered by Uno Platform on WebAssembly. Same XAML as on Windows.
+				</TextBlock>
+			</StackPanel>
+
+			<!-- Dark card brushes are translucent, so the sample carries its own solid backdrop. -->
+			<Grid x:Name="Sample" Grid.Column="1" Background="{ThemeResource SolidBackgroundFillColorBaseBrush}" CornerRadius="8">
+				<Border x:Name="SampleCard" Style="{StaticResource DemoCardStyle}" Padding="20">
+					<StackPanel Spacing="14">
+						<TextBlock Text="Profile" Style="{StaticResource SubtitleTextBlockStyle}" />
+	
+						<TextBox x:Name="NameBox" Header="Display name" PlaceholderText="Ada Lovelace" />
+	
+						<ComboBox Header="Density" SelectedIndex="1" HorizontalAlignment="Stretch">
+							<x:String>Compact</x:String>
+							<x:String>Standard</x:String>
+							<x:String>Comfortable</x:String>
+						</ComboBox>
+	
+						<Slider x:Name="VolumeSlider" Header="Notification volume" Value="60" />
+						<ProgressBar Value="{x:Bind VolumeSlider.Value, Mode=OneWay}" />
+	
+						<Grid ColumnSpacing="12">
+							<Grid.ColumnDefinitions>
+								<ColumnDefinition Width="*" />
+								<ColumnDefinition Width="Auto" />
+							</Grid.ColumnDefinitions>
+							<CheckBox Content="Weekly digest" IsChecked="True" />
+							<ToggleSwitch Grid.Column="1" OnContent="Online" OffContent="Away" IsOn="True" MinWidth="0" />
+						</Grid>
+	
+						<InfoBar x:Name="SavedBar" Severity="Success" IsOpen="False" Title="Saved" />
+	
+						<StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+							<Button Content="Cancel" Click="OnCancel" />
+							<Button Content="Save" Style="{StaticResource AccentButtonStyle}" Click="OnSave" />
+						</StackPanel>
+					</StackPanel>
+				</Border>
+			</Grid>
+		</Grid>
+	</ScrollViewer>
+
+</UserControl>

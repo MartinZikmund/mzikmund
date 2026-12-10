@@ -1,0 +1,99 @@
+<UserControl
+	x:Class="MZikmund.Demos.Demos.EasingDemo"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+	<ScrollViewer>
+		<Grid x:Name="Layout" Padding="20" ColumnSpacing="20" RowSpacing="16" MaxWidth="900">
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition x:Name="OptionsColumn" Width="220" />
+				<ColumnDefinition x:Name="ContentColumn" Width="*" />
+			</Grid.ColumnDefinitions>
+			<Grid.RowDefinitions>
+				<RowDefinition Height="Auto" />
+				<RowDefinition Height="Auto" />
+			</Grid.RowDefinitions>
+
+			<VisualStateManager.VisualStateGroups>
+				<VisualStateGroup>
+					<VisualState x:Name="Wide">
+						<VisualState.StateTriggers>
+							<AdaptiveTrigger MinWindowWidth="600" />
+						</VisualState.StateTriggers>
+					</VisualState>
+					<VisualState x:Name="Narrow">
+						<VisualState.StateTriggers>
+							<AdaptiveTrigger MinWindowWidth="0" />
+						</VisualState.StateTriggers>
+						<VisualState.Setters>
+							<Setter Target="OptionsColumn.Width" Value="*" />
+							<Setter Target="ContentColumn.Width" Value="0" />
+							<Setter Target="Layout.ColumnSpacing" Value="0" />
+							<Setter Target="Stage.(Grid.Column)" Value="0" />
+							<Setter Target="Stage.(Grid.Row)" Value="1" />
+						</VisualState.Setters>
+					</VisualState>
+				</VisualStateGroup>
+			</VisualStateManager.VisualStateGroups>
+
+			<StackPanel Spacing="14">
+				<ComboBox x:Name="EasingChoice" Header="Easing function" HorizontalAlignment="Stretch" SelectionChanged="OnOptionChanged" />
+
+				<ComboBox x:Name="ModeChoice" Header="Easing mode" HorizontalAlignment="Stretch" SelectedIndex="1" SelectionChanged="OnOptionChanged">
+					<x:String>EaseIn</x:String>
+					<x:String>EaseOut</x:String>
+					<x:String>EaseInOut</x:String>
+				</ComboBox>
+
+				<Slider
+					x:Name="DurationSlider"
+					Header="Duration (ms)"
+					Minimum="200"
+					Maximum="3000"
+					StepFrequency="100"
+					Value="1200" />
+
+				<StackPanel Orientation="Horizontal" Spacing="8">
+					<Button Style="{StaticResource AccentButtonStyle}" Click="OnPlay">
+						<StackPanel Orientation="Horizontal" Spacing="8">
+							<FontIcon Glyph="&#xE768;" FontSize="14" />
+							<TextBlock Text="Play" />
+						</StackPanel>
+					</Button>
+					<ToggleSwitch x:Name="LoopSwitch" OnContent="Loop" OffContent="Once" MinWidth="0" Toggled="OnLoopToggled" />
+				</StackPanel>
+			</StackPanel>
+
+			<Border x:Name="Stage" Grid.Column="1" Style="{StaticResource DemoCardStyle}">
+				<StackPanel Spacing="16">
+					<!-- The ball travels the full track width with the chosen easing. -->
+					<Grid x:Name="Track" Height="48" SizeChanged="OnTrackSizeChanged">
+						<Rectangle Height="4" RadiusX="2" RadiusY="2" Fill="{ThemeResource ControlStrongFillColorDisabledBrush}" VerticalAlignment="Center" />
+						<Ellipse x:Name="Ball" Width="40" Height="40" HorizontalAlignment="Left" Fill="{ThemeResource AccentFillColorDefaultBrush}">
+							<Ellipse.RenderTransform>
+								<TranslateTransform x:Name="BallTransform" />
+							</Ellipse.RenderTransform>
+						</Ellipse>
+					</Grid>
+
+					<!-- Value (y) over time (x). A marker rides the curve while the animation runs. -->
+					<Grid HorizontalAlignment="Center">
+						<Canvas x:Name="Plot" Width="240" Height="200">
+							<Rectangle x:Name="ZeroLine" Width="240" Height="1" Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
+							<Rectangle x:Name="OneLine" Width="240" Height="1" Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
+							<Polyline x:Name="Curve" Stroke="{ThemeResource AccentFillColorDefaultBrush}" StrokeThickness="3" StrokeLineJoin="Round" />
+							<Ellipse x:Name="Marker" Width="14" Height="14" Fill="{ThemeResource TextFillColorPrimaryBrush}" Opacity="0">
+								<Ellipse.RenderTransform>
+									<TranslateTransform x:Name="MarkerTransform" />
+								</Ellipse.RenderTransform>
+							</Ellipse>
+						</Canvas>
+					</Grid>
+
+					<TextBlock x:Name="Snippet" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" HorizontalAlignment="Center" IsTextSelectionEnabled="True" />
+				</StackPanel>
+			</Border>
+		</Grid>
+	</ScrollViewer>
+
+</UserControl>

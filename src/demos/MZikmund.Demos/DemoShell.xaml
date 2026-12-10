@@ -1,0 +1,9 @@
+<UserControl
+	x:Class="MZikmund.Demos.DemoShell"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+	<!-- SolidBackgroundFillColorBase is the blog's page background, so the frame blends into the post. -->
+	<Grid x:Name="Root" Background="{ThemeResource SolidBackgroundFillColorBaseBrush}" />
+
+</UserControl>
