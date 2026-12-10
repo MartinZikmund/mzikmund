@@ -1,3 +1,6 @@
+@using Microsoft.Extensions.Options
+@using MZikmund.Web.Configuration
+@inject IOptions<AdsOptions> Ads
 @*
 	theme-init.js must stay a BLOCKING CLASSIC script in <head>: it applies the
 	stored colour theme before first paint. No type="module" (always deferred),
@@ -13,4 +16,9 @@
 *@
 <script src="~/js/theme-init.js" asp-append-version="true"></script>
 <script type="module" src="~/js/site.js" asp-append-version="true"></script>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7501232789626725" crossorigin="anonymous"></script>
+@if (Ads.Value is { Enabled: true, Client.Length: > 0 } ads)
+{
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=@ads.Client" crossorigin="anonymous"></script>
+    @* AdSlots.ts collapses a slot that stays empty; without script nothing would. *@
+    <noscript><style>.in-article-ad { display: none; }</style></noscript>
+}

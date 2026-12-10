@@ -11,6 +11,7 @@ using MZikmund.Web.Core.Features.Comments;
 using MZikmund.Web.Core.Features.Posts;
 using MZikmund.Web.Core.Services;
 using MZikmund.Web.Pages.Blog;
+using MZikmund.Web.Services;
 
 namespace MZikmund.Web.Tests.Pages;
 
@@ -90,6 +91,7 @@ public class PostModelTests
 			new Mock<IHostEnvironment>().Object,
 			mediator.Object,
 			processor.Object,
+			new InArticleAdInjector(Options.Create(new AdsOptions())),
 			new ReadingTimeProvider(new Cache(new MemoryCache(new MemoryCacheOptions()))),
 			Options.Create(new CommentsOptions { Enabled = true }),
 			Options.Create(new SupabaseOptions()),
