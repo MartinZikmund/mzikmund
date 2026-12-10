@@ -821,6 +821,74 @@
     color: var(--mz-accent-text);
   }
 
+  // --- Older / newer ---------------------------------------------------------
+  // Two controls side by side; stacked on phones. A lone link keeps its side.
+  .post-nav {
+    display: grid;
+    gap: var(--mz-space-3);
+
+    @include mz.up(sm) {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .post-nav__link {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mz-space-1);
+    min-width: 0;
+    padding: var(--mz-space-3) var(--mz-space-4);
+    color: var(--mz-text-primary);
+    text-decoration: none;
+    @include mz.surface-control;
+
+    @include mz.hover {
+      background-color: var(--mz-control-hover);
+    }
+
+    &:focus-visible {
+      @include mz.focus-ring;
+    }
+  }
+
+  .post-nav__link--newer {
+    grid-column: 2;
+    text-align: end;
+
+    .post-nav__label {
+      justify-content: flex-end;
+    }
+
+    @include mz.down(sm) {
+      grid-column: auto;
+    }
+  }
+
+  .post-nav__label {
+    display: flex;
+    align-items: center;
+    gap: var(--mz-space-1);
+    color: var(--mz-text-secondary);
+    @include mz.type(caption);
+  }
+
+  .post-nav__title {
+    @include mz.type(body-strong);
+    @include mz.line-clamp(2);
+  }
+
+  // --- Related posts ---------------------------------------------------------
+  .related-posts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mz-space-4);
+  }
+
+  .related-posts__title {
+    margin: 0;
+    @include mz.type(subtitle);
+  }
+
   // Only once AdSense has reported the slot unfilled: hiding it any earlier
   // gives the ad script a zero-width container to measure.
   .post-ad:has(ins[data-ad-status="unfilled"]) {

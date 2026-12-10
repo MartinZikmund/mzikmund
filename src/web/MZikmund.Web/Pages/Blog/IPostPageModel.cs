@@ -1,4 +1,5 @@
 using MZikmund.DataContracts.Blog;
+using MZikmund.Web.Core.Features.Posts;
 
 namespace MZikmund.Web.Pages.Blog;
 
@@ -10,4 +11,7 @@ public interface IPostPageModel
 	string? SafeHeroImageUrl { get; set; }
 
 	int ReadingTimeMinutes { get; }
+
+	/// <summary>Null when not shown, e.g. on the draft preview.</summary>
+	RelatedPostsResult? RelatedPosts { get; }
 }

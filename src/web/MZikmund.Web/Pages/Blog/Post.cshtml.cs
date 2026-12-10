@@ -53,6 +53,8 @@ public class PostModel : PageModel, IPostPageModel
 
 	public int ReadingTimeMinutes { get; private set; }
 
+	public RelatedPostsResult? RelatedPosts { get; private set; }
+
 	/// <summary>
 	/// Null when Comments:Enabled is false, in which case the section is not rendered at all.
 	/// </summary>
@@ -69,6 +71,8 @@ public class PostModel : PageModel, IPostPageModel
 		HtmlContent = await _postContentProcessor.ProcessAsync(BlogPost.Content);
 		MetaKeywords = string.Join(", ", BlogPost.Tags.Select(t => t.DisplayName));
 		ReadingTimeMinutes = await _readingTime.GetMinutesAsync(BlogPost.Id, BlogPost.LastModifiedDate, BlogPost.Content);
+
+		RelatedPosts = await _mediator.Send(new GetRelatedPostsQuery(BlogPost));
 
 		// Validate and sanitize hero image URL
 		// Only allow http:// and https:// URLs for security

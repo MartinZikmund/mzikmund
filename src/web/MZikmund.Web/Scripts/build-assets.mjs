@@ -40,7 +40,7 @@ console.log(`fonts: copied ${copied} files`);
 // for external <use href="sprite.svg#id"> is unreliable.
 const ICONS = [
 	'github', 'twitter-x', 'youtube', 'facebook', 'code-slash',
-	'calendar3', 'arrow-left', 'arrow-up', 'inbox',
+	'calendar3', 'arrow-left', 'arrow-right', 'arrow-up', 'inbox',
 	'circle-half', 'sun', 'moon-stars',
 	'play-circle', 'play-fill', 'file-earmark-pdf',
 	'list', 'link-45deg', 'check-lg', 'copy', 'image', 'rss', 'tag', 'folder2-open',

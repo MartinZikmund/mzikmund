@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MZikmund.DataContracts.Blog;
@@ -59,7 +59,7 @@ public class PostsAdminController : Controller
 	[HttpPost]
 	[Route("")]
 	public async Task<Post> Add([FromBody] Post newPost) =>
-		await _mediator.Send(new CreatePostCommand(newPost));
+		await AfterAsync(await _mediator.Send(new CreatePostCommand(newPost)));
 
 	/// <summary>
 	/// Updates a given blog post.
@@ -72,7 +72,7 @@ public class PostsAdminController : Controller
 	public async Task<IActionResult> Update(Guid postId, [FromBody] Post updatedPost)
 	{
 		var updated = await _mediator.Send(new UpdatePostCommand(postId, updatedPost));
-		await _cache.RemoveAsync(GetSitemapHandler.CacheKey);
+		await InvalidatePostCachesAsync();
 		return Ok(updated);
 	}
 
@@ -86,6 +86,19 @@ public class PostsAdminController : Controller
 	public async Task<IActionResult> Delete(Guid postId)
 	{
 		await _mediator.Send(new DeletePostCommand(postId, true));
+		await InvalidatePostCachesAsync();
 		return NoContent();
+	}
+
+	private async Task<Post> AfterAsync(Post created)
+	{
+		await InvalidatePostCachesAsync();
+		return created;
+	}
+
+	private async Task InvalidatePostCachesAsync()
+	{
+		await _cache.RemoveAsync(GetSitemapHandler.CacheKey);
+		await _cache.RemoveAsync(GetRelatedPostsHandler.CacheKey);
 	}
 }

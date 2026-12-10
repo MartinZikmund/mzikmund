@@ -33,6 +33,8 @@ public class PostPreviewModel : PageModel, IPostPageModel
 
 	public int ReadingTimeMinutes { get; private set; }
 
+	public RelatedPostsResult? RelatedPosts => null;
+
 	public async Task<IActionResult> OnGet(Guid previewToken)
 	{
 		try
