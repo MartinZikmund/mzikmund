@@ -1,0 +1,187 @@
+@page "/About"
+@model MZikmund.Web.Pages.AboutModel
+@using System.Globalization
+@using MZikmund.Web.Core.Content.About
+@{
+	MetaTags.Title = "About";
+	MetaTags.Description = "Martin Zikmund is a Prague-based freelance .NET engineer, Microsoft MVP, Uno Platform maintainer and conference speaker.";
+	var mergedPullRequests = Model.Stats.UnoMergedPullRequests.ToString("N0", CultureInfo.InvariantCulture);
+}
+
+<div class="about">
+	<header class="about-intro">
+		<img class="about-intro__photo" src="~/img/martin-zikmund.jpg" width="256" height="256" alt="Martin Zikmund" />
+		<div class="about-intro__text">
+			<p class="about-intro__greeting">About me</p>
+			<h1 class="about-intro__title">Hi, I'm Martin</h1>
+			<p class="about-intro__lead">A freelance .NET engineer from Prague. I build cross-platform apps and the open-source framework behind them.</p>
+		</div>
+	</header>
+
+	<div class="about-story">
+		<ul class="stat-strip" aria-label="Quick facts">
+			<li class="stat-strip__item">
+				<span class="stat-strip__value">@AboutContent.MvpYears</span>
+				<span class="stat-strip__label">years as a Microsoft MVP</span>
+			</li>
+			<li class="stat-strip__item">
+				<span class="stat-strip__value">@mergedPullRequests</span>
+				<span class="stat-strip__label">merged pull requests into Uno Platform</span>
+			</li>
+			<li class="stat-strip__item">
+				<span class="stat-strip__value">@AboutContent.ConferenceCount</span>
+				<span class="stat-strip__label">conferences spoken at</span>
+			</li>
+		</ul>
+
+		<div class="about-bio prose">
+			<p>
+				Most of my code these days goes into <a href="https://platform.uno" target="_blank" rel="noopener">Uno Platform</a>,
+				the open-source framework that takes one C# and XAML codebase to Windows, iOS, Android, macOS, Linux and the web.
+				I joined in 2020 and have since merged @mergedPullRequests pull requests into it, which makes me its most active contributor.
+				I port WinUI internals to C#, chase performance problems, send the occasional C++ fix upstream to WinUI, and lead a team of developers.
+			</p>
+			<p>
+				Before Uno, I spent about a decade on geospatial mobile apps, mapping and robotics software, and the cloud services that keep them fed with data.
+				That's where I learned that "works on my machine" is not a deployment strategy.
+			</p>
+			<p>
+				I've been a Microsoft MVP for @AboutContent.MvpYears years in a row, I speak at conferences like NDC, Techorama and CodeMash,
+				and I write and record what I learn here on the <a asp-page="/Blog/Index">blog</a> and on <a href="https://www.youtube.com/@@mzikmund" target="_blank" rel="noopener">YouTube</a>.
+				I take on consulting, development and speaking, so if you're building something with .NET or Uno Platform, <a asp-page="/Contact">say hi</a>.
+			</p>
+		</div>
+	</div>
+
+	<section class="section" aria-labelledby="about-roles">
+		<div class="section-head">
+			<div class="section-head__text">
+				<h2 class="section-head__title" id="about-roles">What I do</h2>
+			</div>
+		</div>
+		<ul class="about-roles">
+			<li class="about-role">
+				<span class="about-role__icon" aria-hidden="true"><svg class="icon"><use href="#i-code-slash"></use></svg></span>
+				<h3 class="about-role__title">Uno Platform maintainer</h3>
+				<p class="about-role__text">Contributor and maintainer of Uno Platform since 2020, and its most active contributor on GitHub.</p>
+				<a class="about-role__link" href="/open-source">Open-source work<svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></a>
+			</li>
+			<li class="about-role">
+				<span class="about-role__icon" aria-hidden="true"><svg class="icon"><use href="#i-award"></use></svg></span>
+				<h3 class="about-role__title">Microsoft MVP</h3>
+				@* TODO(Martin): the year of the first MVP award. *@
+				<p class="about-role__text">Recognised as a Microsoft Most Valuable Professional in Developer Technologies, @AboutContent.MvpYears years in a row.</p>
+			</li>
+			<li class="about-role">
+				<span class="about-role__icon" aria-hidden="true"><svg class="icon"><use href="#i-mic"></use></svg></span>
+				<h3 class="about-role__title">Conference speaker</h3>
+				<p class="about-role__text">Talks on Uno Platform, C# and building open source at NDC, Techorama, CodeMash, .NET Conf events and more.</p>
+			</li>
+			<li class="about-role">
+				<span class="about-role__icon" aria-hidden="true"><svg class="icon"><use href="#i-camera-video"></use></svg></span>
+				<h3 class="about-role__title">YouTube and blog</h3>
+				<p class="about-role__text">Videos and posts about .NET, C# and Uno Platform, plus the odd detour into whatever I'm tinkering with.</p>
+				<a class="about-role__link" asp-page="/Videos">Videos<svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></a>
+			</li>
+		</ul>
+	</section>
+
+	<section class="section" aria-labelledby="about-timeline">
+		<div class="section-head">
+			<div class="section-head__text">
+				<h2 class="section-head__title" id="about-timeline">Career</h2>
+				<p class="section-head__subtitle">The short version. The long one is on <a href="https://www.linkedin.com/in/mzikmund/" target="_blank" rel="noopener">LinkedIn</a>.</p>
+			</div>
+		</div>
+		<ol class="timeline">
+			@foreach (var entry in AboutContent.Timeline)
+			{
+				<li class="timeline__item">
+					<p class="timeline__period">@entry.Period</p>
+					<div class="timeline__body">
+						<h3 class="timeline__title">@entry.Title</h3>
+						<p class="timeline__org">@entry.Organization</p>
+						@if (entry.Description is not null)
+						{
+							<p class="timeline__text">@entry.Description</p>
+						}
+					</div>
+				</li>
+			}
+		</ol>
+	</section>
+
+	<section class="section" aria-labelledby="about-speaking">
+		<div class="section-head">
+			<div class="section-head__text">
+				<h2 class="section-head__title" id="about-speaking">Speaking highlights</h2>
+				<p class="section-head__subtitle">A few of the stages I've been lucky enough to stand on.</p>
+			</div>
+		</div>
+		<ul class="link-list">
+			@foreach (var highlight in AboutContent.SpeakingHighlights)
+			{
+				<li class="highlight-row">
+					<svg class="icon link-row__icon" aria-hidden="true"><use href="#i-mic"></use></svg>
+					<span class="highlight-row__event">@highlight.Event</span>
+					@if (!string.IsNullOrEmpty(highlight.When))
+					{
+						<span class="link-row__meta">@highlight.When</span>
+					}
+				</li>
+			}
+		</ul>
+	</section>
+
+	<section class="section" aria-labelledby="about-afk">
+		<div class="section-head">
+			<div class="section-head__text">
+				<h2 class="section-head__title" id="about-afk">Away from the keyboard</h2>
+			</div>
+		</div>
+		<p class="about-afk">
+			You'll find me on a climbing wall, out geocaching, reading, gaming, or building something out of LEGO.
+			Adult fan of LEGO is an official category, and I'm sticking with it.
+		</p>
+	</section>
+
+	<nav class="section" aria-labelledby="about-next">
+		<div class="section-head">
+			<div class="section-head__text">
+				<h2 class="section-head__title" id="about-next">Where next</h2>
+			</div>
+		</div>
+		<ul class="link-list link-list--columns">
+			<li>
+				<a class="link-row" asp-page="/Apps/Index">
+					<svg class="icon link-row__icon" aria-hidden="true"><use href="#i-grid"></use></svg>
+					<span class="link-row__text">
+						<span class="link-row__title">Apps</span>
+						<span class="link-row__description">Apps I build for Windows and beyond</span>
+					</span>
+					<svg class="icon link-row__chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+				</a>
+			</li>
+			<li>
+				<a class="link-row" href="/open-source">
+					<svg class="icon link-row__icon" aria-hidden="true"><use href="#i-github"></use></svg>
+					<span class="link-row__text">
+						<span class="link-row__title">Open source</span>
+						<span class="link-row__description">Uno Platform, libraries and side projects</span>
+					</span>
+					<svg class="icon link-row__chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+				</a>
+			</li>
+			<li>
+				<a class="link-row" asp-page="/Contact">
+					<svg class="icon link-row__icon" aria-hidden="true"><use href="#i-envelope"></use></svg>
+					<span class="link-row__text">
+						<span class="link-row__title">Contact</span>
+						<span class="link-row__description">Consulting, development or a talk at your event</span>
+					</span>
+					<svg class="icon link-row__chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+				</a>
+			</li>
+		</ul>
+	</nav>
+</div>

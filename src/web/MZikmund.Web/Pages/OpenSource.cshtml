@@ -1,0 +1,98 @@
+@page "/open-source"
+@model MZikmund.Web.Pages.OpenSourceModel
+@using MZikmund.Web.Core.Content.OpenSource
+@{
+	MetaTags.Title = "Open source";
+	MetaTags.Description = "Martin Zikmund's open-source work: Uno Platform contributions, .NET libraries on NuGet and cross-platform apps, with live GitHub and NuGet stats.";
+	var stats = Model.Stats;
+	var uno = OpenSourceCatalog.Uno;
+}
+
+<div class="page-header">
+	<h1 class="page-header__title">Open source</h1>
+	<p class="page-header__lead">Most of my code is public. Here's Uno Platform, where the bulk of it lives, plus the libraries and apps I keep around on the side.</p>
+	<div class="page-header__actions">
+		<a class="btn btn--standard" href="https://github.com/MartinZikmund" target="_blank" rel="noopener">
+			<svg class="icon" aria-hidden="true"><use href="#i-github"></use></svg>Follow me on GitHub
+		</a>
+	</div>
+</div>
+
+<ul class="stat-strip" aria-label="Open-source numbers">
+	<li class="stat-strip__item">
+		<span class="stat-strip__value">@OpenSourceModel.Format(stats.UnoMergedPullRequests)</span>
+		<span class="stat-strip__label">merged pull requests into Uno Platform</span>
+	</li>
+	<li class="stat-strip__item">
+		<span class="stat-strip__value">@OpenSourceModel.Format(stats.StarsFor(uno))</span>
+		<span class="stat-strip__label">stars on Uno Platform</span>
+	</li>
+	<li class="stat-strip__item">
+		<span class="stat-strip__value">@OpenSourceModel.Format(stats.TotalNuGetDownloads)</span>
+		<span class="stat-strip__label">NuGet downloads of my packages</span>
+	</li>
+</ul>
+
+<section class="section" aria-labelledby="oss-uno">
+	<article class="oss-feature">
+		<div class="oss-feature__text">
+			<p class="oss-feature__eyebrow">Where most of my code lives</p>
+			<h2 class="oss-feature__title" id="oss-uno">Uno Platform</h2>
+			<p class="oss-feature__role"><span class="badge badge--subtle">Role: Maintainer</span></p>
+			<p class="oss-feature__description">@uno.Description</p>
+			<p class="oss-feature__description">
+				I've been a contributor and maintainer since 2020 and I'm the project's most active contributor:
+				porting WinUI internals to C#, hunting down performance problems, reviewing pull requests and helping steer where the framework goes next.
+			</p>
+			<div class="oss-feature__actions">
+				<a class="btn btn--accent" href="@OpenSourceModel.MergedPullRequestsUrl" target="_blank" rel="noopener">
+					<svg class="icon" aria-hidden="true"><use href="#i-git"></use></svg>My merged pull requests
+				</a>
+				<a class="btn btn--standard" href="@uno.Url" target="_blank" rel="noopener">
+					<svg class="icon" aria-hidden="true"><use href="#i-github"></use></svg>unoplatform/uno
+				</a>
+			</div>
+		</div>
+	</article>
+</section>
+
+<section class="section" aria-labelledby="oss-libraries">
+	<div class="section-head">
+		<div class="section-head__text">
+			<h2 class="section-head__title" id="oss-libraries">Libraries</h2>
+			<p class="section-head__subtitle">Packages on NuGet, born from scratching my own itch.</p>
+		</div>
+	</div>
+	<ul class="card-grid oss-grid" role="list">
+		@foreach (var project in Model.Libraries)
+		{
+			<partial name="_OpenSourceCard" model="new OpenSourceCardModel(project, stats)" />
+		}
+	</ul>
+</section>
+
+<section class="section" aria-labelledby="oss-apps">
+	<div class="section-head">
+		<div class="section-head__text">
+			<h2 class="section-head__title" id="oss-apps">Apps and resources</h2>
+			<p class="section-head__subtitle">Things built with Uno Platform, and a list to help you build your own.</p>
+		</div>
+	</div>
+	<ul class="card-grid oss-grid" role="list">
+		@foreach (var project in Model.AppsAndResources)
+		{
+			<partial name="_OpenSourceCard" model="new OpenSourceCardModel(project, stats)" />
+		}
+	</ul>
+</section>
+
+<p class="page-note">
+	@if (stats.UpdatedAt is { } updatedAt)
+	{
+		<text>Stars, pull requests and downloads come live from GitHub and NuGet and refresh every few hours. Last updated <time datetime="@updatedAt.ToString("O")">@updatedAt.ToString("d MMMM yyyy, HH:mm 'UTC'", System.Globalization.CultureInfo.InvariantCulture)</time>.</text>
+	}
+	else
+	{
+		<text>GitHub and NuGet aren't answering right now, so these are the numbers from @OpenSourceCatalog.FallbackCapturedOn.ToString("d MMMM yyyy", System.Globalization.CultureInfo.InvariantCulture).</text>
+	}
+</p>

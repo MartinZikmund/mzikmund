@@ -1,0 +1,421 @@
+// =============================================================================
+// About and open-source pages — intro, stat strip, roles, timeline and the
+// project cards.
+// =============================================================================
+
+@use "../mixins" as mz;
+
+@layer components {
+
+  // --- About page shell --------------------------------------------------------
+  // One centered reading column, headings centered over it.
+  .about {
+    max-width: 47.5rem;
+    margin-inline: auto;
+
+    .section-head {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .section-head__subtitle {
+      margin-inline: auto;
+    }
+  }
+
+  // --- About intro -----------------------------------------------------------
+  .about-intro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--mz-space-5);
+    padding-block: var(--mz-space-7) var(--mz-space-6);
+    text-align: center;
+
+    @include mz.up(md) {
+      padding-block: var(--mz-space-8) var(--mz-space-6);
+    }
+  }
+
+  .about-intro__photo {
+    flex: none;
+    width: 8rem;
+    height: 8rem;
+    border-radius: var(--mz-radius-pill);
+    border: 1px solid var(--mz-stroke-card);
+    background-color: var(--mz-bg-secondary);
+    box-shadow: var(--mz-elev-card);
+    object-fit: cover;
+
+    @include mz.up(md) {
+      width: 10rem;
+      height: 10rem;
+    }
+  }
+
+  .about-intro__greeting {
+    @include mz.type(body-large);
+    color: var(--mz-text-secondary);
+    margin-block-end: var(--mz-space-1);
+  }
+
+  .about-intro__title {
+    @include mz.type(title-large);
+    margin-block-end: var(--mz-space-3);
+  }
+
+  .about-intro__lead {
+    @include mz.type(body-large);
+    color: var(--mz-text-secondary);
+    max-width: var(--mz-measure-narrow);
+    margin-inline: auto;
+  }
+
+  // Stats, then the bio.
+  .about-story {
+    display: grid;
+    gap: var(--mz-space-6);
+
+    > .stat-strip {
+      margin: 0;
+    }
+  }
+
+  .about-afk {
+    max-width: var(--mz-measure-narrow);
+    margin-inline: auto;
+    color: var(--mz-text-secondary);
+    text-align: center;
+    @include mz.type(body-large);
+  }
+
+  // --- Stat strip ------------------------------------------------------------
+  // Headline numbers on one layer, divided by hairlines.
+  .stat-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+    margin: var(--mz-space-6) 0 0;
+    padding: 0;
+    list-style: none;
+    @include mz.surface-card;
+    overflow: hidden;
+  }
+
+  .stat-strip__item {
+    display: grid;
+    gap: var(--mz-space-1);
+    align-content: start;
+    padding: var(--mz-card-padding);
+    // Hairlines between cells, whichever way the grid wraps.
+    box-shadow: -1px 0 0 var(--mz-stroke-divider), 0 -1px 0 var(--mz-stroke-divider);
+  }
+
+  .stat-strip__value {
+    @include mz.type(title-large);
+    color: var(--mz-accent-text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-strip__label {
+    @include mz.type(body-small);
+    color: var(--mz-text-secondary);
+  }
+
+  // --- Roles -----------------------------------------------------------------
+  .about-roles {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--mz-grid-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @include mz.up(sm) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .about-role {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mz-space-2);
+    padding: var(--mz-card-padding);
+    @include mz.surface-card;
+  }
+
+  .about-role__icon {
+    display: grid;
+    place-items: center;
+    width: var(--mz-space-8);
+    height: var(--mz-space-8);
+    margin-block-end: var(--mz-space-1);
+    border-radius: var(--mz-radius-card);
+    background-color: var(--mz-accent-subtle);
+    color: var(--mz-accent-text);
+
+    .icon {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+  }
+
+  .about-role__title {
+    @include mz.type(subtitle);
+  }
+
+  .about-role__text {
+    flex: 1;
+    color: var(--mz-text-secondary);
+  }
+
+  .about-role__link {
+    display: inline-flex;
+    align-items: center;
+    align-self: start;
+    gap: var(--mz-space-1);
+    min-height: var(--mz-touch-target);
+    font-weight: var(--mz-weight-semibold);
+  }
+
+  // --- Timeline --------------------------------------------------------------
+  // Narrow: a rail down the start edge with a dot per entry.
+  .timeline {
+    --timeline-dot: 0.75rem;
+
+    display: grid;
+    gap: var(--mz-space-5);
+    margin: 0;
+    padding: 0 0 0 var(--mz-space-5);
+    border-inline-start: 2px solid var(--mz-stroke-divider);
+    list-style: none;
+  }
+
+  .timeline__item {
+    position: relative;
+    display: grid;
+    gap: var(--mz-space-1);
+    min-width: 0;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block-start: 0.4rem;
+      inset-inline-start: calc(-1 * var(--mz-space-5) - 1px - var(--timeline-dot) / 2);
+      width: var(--timeline-dot);
+      height: var(--timeline-dot);
+      border: 2px solid var(--mz-accent-text);
+      border-radius: var(--mz-radius-pill);
+      background-color: var(--mz-bg-base);
+
+      @include mz.forced-colors {
+        border-color: CanvasText;
+        background-color: Canvas;
+      }
+    }
+
+    &:first-child::before {
+      background-color: var(--mz-accent-text);
+    }
+  }
+
+  .timeline__body {
+    display: grid;
+    gap: var(--mz-space-half);
+  }
+
+  .timeline__period {
+    @include mz.type(caption);
+    color: var(--mz-text-tertiary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .timeline__title {
+    @include mz.type(body-strong);
+    text-wrap: balance;
+  }
+
+  .timeline__org {
+    @include mz.type(body);
+    color: var(--mz-text-secondary);
+  }
+
+  .timeline__text {
+    margin-block-start: var(--mz-space-1);
+    color: var(--mz-text-secondary);
+    @include mz.type(body-small);
+  }
+
+  // Wide: a centered rail with entries alternating either side. Each entry
+  // spans two grid rows and the next one starts a row later, so the two sides
+  // interlock instead of each entry taking a full row.
+  $timeline-max-entries: 12;
+
+  @media (min-width: 45rem) {
+    .timeline {
+      position: relative;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0;
+      padding: 0;
+      border: 0;
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: calc(50% - 1px);
+        width: 2px;
+        background-color: var(--mz-stroke-divider);
+
+        @include mz.forced-colors {
+          background-color: CanvasText;
+        }
+      }
+    }
+
+    .timeline__item {
+      grid-column: 1;
+      align-self: start;
+      padding-block-end: var(--mz-space-5);
+      padding-inline-end: var(--mz-space-6);
+      text-align: end;
+
+      &::before {
+        inset-inline-start: auto;
+        inset-inline-end: calc(-1 * var(--timeline-dot) / 2);
+      }
+
+      &:nth-child(even) {
+        grid-column: 2;
+        padding-inline: var(--mz-space-6) 0;
+        text-align: start;
+
+        &::before {
+          inset-inline-start: calc(-1 * var(--timeline-dot) / 2);
+          inset-inline-end: auto;
+        }
+      }
+
+      @for $i from 1 through $timeline-max-entries {
+        &:nth-child(#{$i}) {
+          grid-row: #{$i} / span 2;
+        }
+      }
+    }
+  }
+
+  // --- Speaking highlights ---------------------------------------------------
+  // Static rows in a .link-list: the look of a .link-row without the link.
+  .highlight-row {
+    display: flex;
+    align-items: center;
+    gap: var(--mz-space-3);
+    min-height: var(--mz-touch-target);
+    padding: var(--mz-space-2) var(--mz-space-3);
+  }
+
+  .highlight-row__event {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  // --- Open source: featured project ----------------------------------------
+  .oss-feature {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    @include mz.surface-card;
+    background-image: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--mz-accent) 12%, transparent),
+      transparent 60%
+    );
+
+    @include mz.forced-colors {
+      background-image: none;
+    }
+  }
+
+  .oss-feature__text {
+    display: grid;
+    gap: var(--mz-space-3);
+    min-width: 0;
+  }
+
+  .oss-feature__eyebrow {
+    @include mz.type(caption);
+    color: var(--mz-accent-text);
+    font-weight: var(--mz-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .oss-feature__title {
+    @include mz.type(title);
+  }
+
+  .oss-feature__description {
+    max-width: var(--mz-measure);
+    color: var(--mz-text-secondary);
+  }
+
+  .oss-feature__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mz-space-2);
+    margin-block-start: var(--mz-space-2);
+  }
+
+  .oss-feature__role {
+    margin-block-start: calc(-1 * var(--mz-space-1));
+  }
+
+  // --- Open source: project cards -------------------------------------------
+  .oss-grid {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .oss-card__title {
+    margin: 0;
+  }
+
+  .oss-card__repo {
+    @include mz.type(caption);
+    margin-block-start: calc(-1 * var(--mz-space-2));
+    color: var(--mz-text-tertiary);
+    overflow-wrap: anywhere;
+  }
+
+  .oss-card__description {
+    flex: 1;
+    color: var(--mz-text-secondary);
+  }
+
+  .oss-card__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mz-space-2) var(--mz-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    @include mz.type(body-small);
+    color: var(--mz-text-secondary);
+  }
+
+  .oss-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mz-space-1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  // Real link, raised above the card's stretched link.
+  .oss-stat__link {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mz-space-1);
+    color: var(--mz-accent-text);
+  }
+}

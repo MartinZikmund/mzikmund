@@ -1,0 +1,28 @@
+@model OpenSourceCardModel
+@{
+	var project = Model.Project;
+}
+<li class="card oss-card">
+	<div class="card__body">
+		<h3 class="card__title oss-card__title">
+			<a class="card__link" href="@project.Url" target="_blank" rel="noopener">@project.Name<span class="visually-hidden"> on GitHub (opens in a new tab)</span></a>
+		</h3>
+		<p class="oss-card__repo">@project.Repository</p>
+		<p class="oss-card__description">@project.Description</p>
+		<ul class="oss-card__stats">
+			<li class="oss-stat">
+				<svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg>
+				<span>@OpenSourceModel.Format(Model.Stats.StarsFor(project))<span class="visually-hidden"> stars</span></span>
+			</li>
+			@foreach (var package in project.Packages)
+			{
+				<li class="oss-stat">
+					<a class="oss-stat__link" href="@package.Url" target="_blank" rel="noopener">
+						<svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+						<span>@OpenSourceModel.Format(Model.Stats.DownloadsFor(package)) NuGet downloads<span class="visually-hidden"> of @package.Id (opens in a new tab)</span></span>
+					</a>
+				</li>
+			}
+		</ul>
+	</div>
+</li>

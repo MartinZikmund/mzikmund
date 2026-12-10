@@ -13,6 +13,7 @@ using MZikmund.Web.Core.Properties;
 using MZikmund.Web.Core.Services;
 using MZikmund.Web.Core.Services.Blobs;
 using MZikmund.Web.Core.Services.Comments;
+using MZikmund.Web.Core.Services.OpenSource;
 using MZikmund.Web.Core.Syndication;
 using MZikmund.Web.Data;
 using MZikmund.Web.Data.Extensions;
@@ -42,6 +43,7 @@ void ConfigureServices(IServiceCollection services, IConfiguration configuration
 	services.Configure<CommentsOptions>(configuration.GetSection("Comments"));
 	services.Configure<SupabaseOptions>(configuration.GetSection("Supabase"));
 	services.Configure<TurnstileOptions>(configuration.GetSection("Turnstile"));
+	services.Configure<GitHubOptions>(configuration.GetSection("GitHub"));
 
 	services.AddSiteResponseCompression();
 	services.AddScoped<CommentsEnabledFilter>();
@@ -65,6 +67,12 @@ void ConfigureServices(IServiceCollection services, IConfiguration configuration
 		client.Timeout = TimeSpan.FromSeconds(10);
 	});
 	services.AddSingleton<ITurnstileVerifier, TurnstileVerifier>();
+	services.AddHttpClient(OpenSourceStatsService.HttpClientName, client =>
+	{
+		// A cold cache makes the visitor wait, so give up quickly and show the fallback.
+		client.Timeout = TimeSpan.FromSeconds(5);
+	});
+	services.AddSingleton<IOpenSourceStatsService, OpenSourceStatsService>();
 	services.AddScoped<YouTubeRssFeedParser>();
 	services.AddHttpContextAccessor();
 	services.AddScoped<MetaTagsInfo>();
