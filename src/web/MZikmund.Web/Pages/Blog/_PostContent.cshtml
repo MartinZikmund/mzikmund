@@ -69,6 +69,11 @@
             </div>
         </div>
 
+        @if (Model.RelatedPosts is { } more)
+        {
+            <partial name="_PostNavigation" model="more" />
+        }
+
         <div>
             <a asp-page="/Blog/Index" class="btn btn--subtle btn--sm">
                 <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>Back to Blog
