@@ -6,6 +6,7 @@ using Markdig.Renderers;
 using Markdig.Renderers.Html;
 using Markdig.Syntax;
 using Markdown.ColorCode;
+using MZikmund.Shared.Demos;
 
 namespace MZikmund.Web.Core.Services;
 
@@ -14,8 +15,15 @@ public class MarkdownConverter : IMarkdownConverter
 	private readonly MarkdownPipeline _pipeline;
 
 	public MarkdownConverter()
+		: this(new DemoEmbedOptions())
 	{
-		_pipeline = new MarkdownPipelineBuilder()
+	}
+
+	public MarkdownConverter(DemoEmbedOptions demos)
+	{
+		MarkdownPipelineBuilder builder = new();
+		builder.Extensions.Add(new DemoMarkdownExtension(demos));
+		_pipeline = builder
 			.UseAbbreviations()
 			.UseAutoIdentifiers()
 			.UseCitations()

@@ -1,0 +1,211 @@
+using System.Globalization;
+using System.Net;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace MZikmund.Shared.Demos;
+
+/// <summary>
+/// A resolved embed, ready to render.
+/// </summary>
+public sealed record DemoEmbed(string Source, string Title, string? Description, int Height, bool PassesTheme, double DownloadSizeMb);
+
+/// <summary>
+/// Parses, validates and renders the <c>[demo name="theming" height="480"]</c> shortcode.
+/// </summary>
+public static partial class DemoShortcode
+{
+	public const int MinHeight = 200;
+	public const int MaxHeight = 1200;
+
+	private const string DefaultSourceTitle = "Interactive demo";
+
+	private static readonly HashSet<string> KnownAttributes = new(StringComparer.Ordinal)
+	{
+		"name", "src", "title", "description", "height", "size",
+	};
+
+	/// <summary>
+	/// Recognizes a line that is a demo shortcode. A recognized but malformed shortcode still returns true, with
+	/// <paramref name="error"/> set, so the author sees what went wrong instead of the raw text.
+	/// </summary>
+	public static bool TryParse(string line, out IReadOnlyDictionary<string, string> attributes, out string? error)
+	{
+		attributes = new Dictionary<string, string>();
+		error = null;
+
+		var match = ShortcodeRegex().Match(line);
+		if (!match.Success)
+		{
+			return false;
+		}
+
+		var body = match.Groups["body"].Value;
+		Dictionary<string, string> parsed = new(StringComparer.Ordinal);
+		var position = 0;
+		foreach (Match attribute in AttributeRegex().Matches(body))
+		{
+			if (attribute.Index != position)
+			{
+				break;
+			}
+
+			position = attribute.Index + attribute.Length;
+			var key = attribute.Groups["key"].Value;
+			if (!KnownAttributes.Contains(key))
+			{
+				error = $"Unknown attribute \"{key}\".";
+				return true;
+			}
+
+			if (!parsed.TryAdd(key, attribute.Groups["value"].Value))
+			{
+				error = $"Attribute \"{key}\" is set twice.";
+				return true;
+			}
+		}
+
+		if (!string.IsNullOrWhiteSpace(body[position..]))
+		{
+			error = "Attributes must look like name=\"value\".";
+			return true;
+		}
+
+		attributes = parsed;
+		return true;
+	}
+
+	public static DemoEmbed Resolve(IReadOnlyDictionary<string, string> attributes, DemoEmbedOptions options)
+	{
+		attributes.TryGetValue("name", out var name);
+		attributes.TryGetValue("src", out var src);
+		if (string.IsNullOrWhiteSpace(name) == string.IsNullOrWhiteSpace(src))
+		{
+			throw new DemoShortcodeException("Set exactly one of name=\"…\" or src=\"…\".");
+		}
+
+		var height = ParseHeight(attributes);
+		var size = ParseSize(attributes, options);
+		attributes.TryGetValue("title", out var title);
+		attributes.TryGetValue("description", out var description);
+
+		if (!string.IsNullOrWhiteSpace(name))
+		{
+			var demo = DemoCatalog.Find(name.Trim())
+				?? throw new DemoShortcodeException($"Unknown demo \"{name}\".");
+			if (!TryGetBaseUri(options, out var baseUri))
+			{
+				throw new DemoShortcodeException("Demos:BaseUrl is not configured.");
+			}
+
+			var source = $"{baseUri.AbsoluteUri.TrimEnd('/')}/?demo={Uri.EscapeDataString(demo.Name)}";
+			return new(source, NonEmpty(title) ?? demo.Title, NonEmpty(description) ?? demo.Description, height ?? demo.Height, true, size);
+		}
+
+		var uri = ValidateSource(src!, options);
+		return new(uri.AbsoluteUri, NonEmpty(title) ?? DefaultSourceTitle, NonEmpty(description), height ?? 480, false, size);
+	}
+
+	public static string Render(DemoEmbed embed, string? extraAttributes = null)
+	{
+		var source = Encode(embed.Source);
+		StringBuilder html = new();
+		html.Append("<figure").Append(extraAttributes)
+			.Append(" class=\"demo-embed\" data-demo-src=\"").Append(source)
+			.Append("\" data-demo-title=\"").Append(Encode(embed.Title))
+			.Append("\" data-demo-theme=\"").Append(embed.PassesTheme ? "true" : "false")
+			.Append("\" style=\"--demo-height: ").Append(embed.Height.ToString(CultureInfo.InvariantCulture)).Append("px\">")
+			.Append("<div class=\"demo-embed__poster\">")
+			.Append("<p class=\"demo-embed__eyebrow\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-lightning-charge\"></use></svg>")
+			.Append("Interactive demo · Uno Platform WebAssembly</p>")
+			.Append("<p class=\"demo-embed__title\">").Append(Encode(embed.Title)).Append("</p>");
+
+		if (embed.Description is { } description)
+		{
+			html.Append("<p class=\"demo-embed__description\">").Append(Encode(description)).Append("</p>");
+		}
+
+		html.Append("<div class=\"demo-embed__actions\">")
+			.Append("<button type=\"button\" class=\"btn btn--accent demo-embed__run\" hidden>")
+			.Append("<svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-play-fill\"></use></svg><span>Run interactive demo</span></button>")
+			.Append("<a class=\"btn btn--standard demo-embed__open\" href=\"").Append(source).Append("\" target=\"_blank\" rel=\"noopener\">")
+			.Append("<svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-box-arrow-up-right\"></use></svg><span>Open in new tab</span></a>")
+			.Append("</div>")
+			.Append("<p class=\"demo-embed__note\">").Append(Encode(SizeNote(embed.DownloadSizeMb))).Append("</p>")
+			.Append("</div></figure>");
+		return html.ToString();
+	}
+
+	public static string RenderError(string message, string? extraAttributes = null) =>
+		$"<div{extraAttributes} class=\"demo-embed demo-embed--error\" role=\"note\"><strong>Demo unavailable.</strong> {Encode(message)}</div>";
+
+	private static Uri ValidateSource(string src, DemoEmbedOptions options)
+	{
+		if (!Uri.TryCreate(src.Trim(), UriKind.Absolute, out var uri)
+			|| !(uri.Scheme == Uri.UriSchemeHttps || (uri.Scheme == Uri.UriSchemeHttp && uri.IsLoopback)))
+		{
+			throw new DemoShortcodeException("The demo source must be an absolute https URL.");
+		}
+
+		var allowed = options.AllowedHosts.Any(host => string.Equals(host, uri.Host, StringComparison.OrdinalIgnoreCase))
+			|| (TryGetBaseUri(options, out var baseUri) && string.Equals(baseUri.Host, uri.Host, StringComparison.OrdinalIgnoreCase));
+		if (!allowed)
+		{
+			throw new DemoShortcodeException($"Demos from \"{uri.Host}\" are not allowed. Add the host to Demos:AllowedHosts.");
+		}
+
+		return uri;
+	}
+
+	private static bool TryGetBaseUri(DemoEmbedOptions options, out Uri baseUri) =>
+		Uri.TryCreate(options.BaseUrl, UriKind.Absolute, out baseUri!)
+		&& (baseUri.Scheme == Uri.UriSchemeHttps || baseUri.Scheme == Uri.UriSchemeHttp);
+
+	private static int? ParseHeight(IReadOnlyDictionary<string, string> attributes)
+	{
+		if (!attributes.TryGetValue("height", out var value))
+		{
+			return null;
+		}
+
+		if (!int.TryParse(value.Trim().TrimEnd('p', 'x'), NumberStyles.None, CultureInfo.InvariantCulture, out var height))
+		{
+			throw new DemoShortcodeException($"Height \"{value}\" is not a number of pixels.");
+		}
+
+		return Math.Clamp(height, MinHeight, MaxHeight);
+	}
+
+	private static double ParseSize(IReadOnlyDictionary<string, string> attributes, DemoEmbedOptions options)
+	{
+		if (!attributes.TryGetValue("size", out var value))
+		{
+			return options.DownloadSizeMb;
+		}
+
+		if (!double.TryParse(value.Trim(), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var size))
+		{
+			throw new DemoShortcodeException($"Size \"{value}\" is not a number of megabytes.");
+		}
+
+		return size;
+	}
+
+	private static string SizeNote(double sizeMb) =>
+		sizeMb > 0
+			? $"Nothing loads until you click. The demo then downloads about {sizeMb.ToString("0.#", CultureInfo.InvariantCulture)} MB."
+			: "Nothing loads until you click.";
+
+	private static string? NonEmpty(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+	private static string Encode(string value) => WebUtility.HtmlEncode(value);
+
+	// The body allows "]" inside quoted values, so a title like "a [b]" still works.
+	[GeneratedRegex("""^\[demo(?<body>(?:\s(?:[^\]"']|"[^"]*"|'[^']*')*)?)\]\s*$""", RegexOptions.CultureInvariant)]
+	private static partial Regex ShortcodeRegex();
+
+	[GeneratedRegex("""\s*(?<key>[A-Za-z][\w-]*)\s*=\s*(?:"(?<value>[^"]*)"|'(?<value>[^']*)')""", RegexOptions.CultureInvariant)]
+	private static partial Regex AttributeRegex();
+}
+
+public sealed class DemoShortcodeException(string message) : Exception(message);
