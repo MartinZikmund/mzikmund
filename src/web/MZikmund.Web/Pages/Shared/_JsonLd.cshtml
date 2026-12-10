@@ -1,0 +1,25 @@
+@using MZikmund.Web.Core.Content
+@using MZikmund.Web.Core.Content.Meta
+@inject IHttpContextAccessor HttpContextAccessor
+@functions {
+	// Raw tag: the script tag helper would re-encode the "+" in the type attribute. The payload is safe, see JsonLdBuilder.Serialize.
+	private Microsoft.AspNetCore.Html.IHtmlContent Block(System.Text.Json.Nodes.JsonNode document) =>
+		Html.Raw("<script type=\"application/ld+json\">" + JsonLdBuilder.Serialize(document) + "</script>");
+}
+@{
+	var baseUrl = HttpContextAccessor.HttpContext?.Request.GetBaseUrl();
+}
+@if (JsonLd.ArticlePublished is { } published)
+{
+	<meta property="article:published_time" content="@JsonLdBuilder.Iso(published)" />
+	<meta property="article:modified_time" content="@JsonLdBuilder.Iso(JsonLd.ArticleModified ?? published)" />
+}
+@if (baseUrl is not null)
+{
+	@Block(JsonLdBuilder.WebSite(baseUrl))
+	@Block(JsonLdBuilder.Person(baseUrl, SocialLinks.Urls))
+	@foreach (var document in JsonLd.Documents)
+	{
+		@Block(document)
+	}
+}

@@ -8,6 +8,7 @@
 
 	MetaTags.Title = app.Name;
 	MetaTags.Description = app.Tagline;
+	JsonLd.AddApp(app, Request.GetBaseUrl(), MetaTags.Description, isFree: true);
 	ViewData[ViewDataProperties.FullBleed] = true;
 }
 

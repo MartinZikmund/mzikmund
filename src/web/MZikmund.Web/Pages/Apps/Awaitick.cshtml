@@ -4,6 +4,7 @@
 	var app = AppCatalog.Find("Awaitick")!;
 	MetaTags.Title = app.Name;
 	MetaTags.Description = app.Tagline;
+	JsonLd.AddApp(app, Request.GetBaseUrl(), MetaTags.Description, isFree: true);
 	ViewData[ViewDataProperties.FullBleed] = true;
 
 	var storeUrl = app.StoreLinks.First(link => link.Store == AppStore.Microsoft).Url;

@@ -8,6 +8,7 @@
 	var app = Model.App;
 	MetaTags.Title = app.Name;
 	MetaTags.Description = app.Tagline;
+	JsonLd.AddApp(app, Request.GetBaseUrl(), MetaTags.Description);
 }
 
 <div class="app-fallback" style="--app-accent: @app.AccentColor">
