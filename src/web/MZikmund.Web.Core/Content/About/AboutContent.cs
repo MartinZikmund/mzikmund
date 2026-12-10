@@ -29,7 +29,7 @@ public static class AboutContent
 
 	public static IReadOnlyList<SpeakingHighlight> SpeakingHighlights { get; } = new SpeakingHighlight[]
 	{
-		new("NDC London, Oslo, Porto, Copenhagen and Melbourne", "2021 – 2023"),
+		new("NDC London, Oslo, Porto and Copenhagen", "2021 – 2023"),
 		new("Techorama Belgium and Netherlands", "2022 – 2023"),
 		new("WeAreDevelopers World Congress, Berlin", "2022, 2024"),
 		new(".NET Conference Italia and .NET Conf Bulgaria", "2024"),
