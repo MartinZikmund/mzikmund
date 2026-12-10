@@ -105,6 +105,7 @@ public class UpdatePostCommandHandler : IRequestHandler<UpdatePostCommand, Post>
 			{
 				await _tagRepository.AddAsync(new()
 				{
+					Id = Guid.NewGuid(),
 					DisplayName = tag.DisplayName,
 					RouteName = string.IsNullOrEmpty(tag.RouteName) ? tag.DisplayName.GenerateRouteName() : tag.RouteName,
 				}, ct);
