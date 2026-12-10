@@ -48,6 +48,10 @@
   .talk-year {
     display: grid;
     gap: var(--mz-space-4);
+
+    &[hidden] {
+      display: none;
+    }
   }
 
   .speaking__section {
