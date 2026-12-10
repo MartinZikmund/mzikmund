@@ -75,7 +75,7 @@ Copy `solution-config.props.sample` to `solution-config.props` and uncomment ove
 Vertical slice architecture organized by feature domain:
 
 - `MZikmund.Web`: ASP.NET Core host, Razor Pages, controllers, middleware
-- `MZikmund.Web.Core`: Business logic in `Features/` (Posts, Categories, Tags, Files, Images)
+- `MZikmund.Web.Core`: Business logic in `Features/` (Posts, Categories, Tags, Files, Images, Search)
 - `MZikmund.Web.Data`: Entity Framework Core with SQL Server
 - `MZikmund.Web.Configuration`: Configuration POCO classes
 - `MZikmund.Web.Core.Tests`: xUnit tests with Moq
@@ -86,12 +86,14 @@ Vertical slice architecture organized by feature domain:
 - Handlers registered automatically via MediatR assembly scanning
 
 **Controllers** are split into public and admin:
-- `Controllers/`: Public endpoints (PostsController, CategoriesController, TagsController, SyndicationController)
+- `Controllers/`: Public endpoints (PostsController, CategoriesController, TagsController, SearchController, SyndicationController)
 - `Controllers/Admin/`: Admin endpoints with `[Authorize(Policy = "AdminPolicy")]` (PostsAdminController, CategoriesAdminController, TagsAdminController, FilesAdminController, ImagesAdminController)
 
 **Data layer entities**: `PostEntity`, `CategoryEntity`, `TagEntity`, `PostCategoryEntity`, `PostTagEntity`, `PostRevisionEntity`. Post statuses: `Draft`, `Published`, `Deleted`. A `Published` post with a future `PublishedDate` is scheduled: public queries hide it through `IsPublishedAndVisible` until the date passes, with no background job involved. EF Core Fluent API configurations in `Entities/Configurations/`.
 
 **Key services**: `IMarkdownConverter` (Markdig), `IPostContentProcessor` (image optimization, link handling), `IFeedGenerator` (RSS/Atom/OPML via `Syndication/`), `IBlobStorage` (Azure Blob Storage), `ICache` (in-memory), `IDateProvider` (testable DateTime abstraction).
+
+**Search** (`Features/Search/`): a hand-written in-memory inverted index over published posts, the apps in `AppCatalog`, tags and categories — no search library and no SQL full-text. `SearchIndexStore` holds an immutable `SearchIndex` snapshot; `SearchIndexHostedService` builds it at startup and rebuilds after any command marked `IInvalidatesSearchIndex`. Scheduled posts are indexed and filtered by date at query time. Code (fenced, inline, gist embeds) is deliberately not indexed. Served by `GET api/v1/search`, the `/search` page and the Ctrl+K palette (`Scripts/SearchPalette.ts`).
 
 **Middleware**: `ReallySimpleDiscoveryMiddleware` (RSD endpoint), `LegacyUrlRedirectRule` (URL rewriting for old blog URLs).
 
