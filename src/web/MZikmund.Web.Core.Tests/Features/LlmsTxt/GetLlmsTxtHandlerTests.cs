@@ -101,6 +101,17 @@ public class GetLlmsTxtHandlerTests
 	}
 
 	[Fact]
+	public async Task Handle_DecodesHtmlEntitiesAndStripsTags()
+	{
+		List<PostEntity> context = new();
+		AddPost(context, "html", PostStatus.Published, Now.AddDays(-1), "UWP &amp; WinUI", "A <b>bold</b> &quot;claim&quot;.");
+
+		var text = await CreateHandler(context).Handle(new("https://example.com"), CancellationToken.None);
+
+		Assert.Contains("- [UWP & WinUI](https://example.com/blog/html): A bold \"claim\".", text);
+	}
+
+	[Fact]
 	public async Task Handle_TruncatesLongAbstracts()
 	{
 		List<PostEntity> context = new();
