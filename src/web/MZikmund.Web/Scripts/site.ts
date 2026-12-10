@@ -9,6 +9,7 @@ import { HeadingLinks } from "./HeadingLinks";
 import { CodeBlocks } from "./CodeBlocks";
 import { ShareButtons } from "./ShareButtons";
 import { ListFilter } from "./ListFilter";
+import { SearchPalette } from "./SearchPalette";
 
 // Wires up the theme flyout. The theme itself was already applied by
 // theme-init.js, render-blocking, before first paint.
@@ -33,6 +34,9 @@ new HeadingLinks().init();
 
 // Filter box on long lists (the tag index).
 new ListFilter().init();
+
+// Ctrl+K / "/" command palette over the search API.
+new SearchPalette().init();
 
 // Language label and copy button on each code block.
 new CodeBlocks().init();

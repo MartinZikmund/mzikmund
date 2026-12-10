@@ -1,0 +1,165 @@
+@page "/search"
+@model MZikmund.Web.Pages.SearchModel
+@using MZikmund.DataContracts.Search
+@using MZikmund.Web.Core.Features.Search
+@using MZikmund.Web.Helpers
+@{
+    var response = Model.Response;
+    MetaTags.Title = string.IsNullOrEmpty(Model.Query) ? "Search" : $"Search: {Model.Query}";
+}
+
+@section Head {
+    @* Result pages are infinite and thin; keep them out of search engines. *@
+    <meta name="robots" content="noindex, follow" />
+}
+
+<div class="page-header">
+    <h1 class="page-header__title">Search</h1>
+    <p class="page-header__lead">Find posts, apps and topics across the site.</p>
+</div>
+
+<div class="search-page">
+    @* A plain GET form: works without JavaScript and makes every result page shareable. *@
+    <form class="search-page__form" action="/search" method="get" role="search">
+        <label class="input-group search-page__field">
+            <span class="visually-hidden">Search the site</span>
+            <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+            <input class="input" type="search" name="q" value="@Model.Query" maxlength="@SearchIndex.MaxQueryLength"
+                   placeholder="Search posts, apps and topics" autocomplete="off" spellcheck="false"
+                   enterkeyhint="search" autofocus="@(response is null)">
+        </label>
+        <button class="btn btn--accent" type="submit">Search</button>
+    </form>
+
+    @if (response is null)
+    {
+        <div class="empty-state">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+            <h2 class="empty-state__title">What are you looking for?</h2>
+            <p>Type a few words: titles, tags and post text are all searched, and a small typo is forgiven.</p>
+        </div>
+    }
+    else
+    {
+        <p class="search-page__status" role="status">
+            @if (response.TotalCount == 0)
+            {
+                <text>No results for <strong>&ldquo;@response.Query&rdquo;</strong></text>
+            }
+            else
+            {
+                <text>@response.TotalCount @(response.TotalCount == 1 ? "result" : "results") for <strong>&ldquo;@response.Query&rdquo;</strong></text>
+            }
+        </p>
+
+        @if (response.Topics.Count > 0)
+        {
+            <nav class="search-page__topics" aria-label="Matching tags and categories">
+                <ul class="tag-list">
+                    @foreach (var topic in response.Topics)
+                    {
+                        <li>
+                            <a class="tag" href="@topic.Url">
+                                <svg class="icon" aria-hidden="true"><use href="#@(topic.Kind == SearchTopicKind.Tag ? "i-tag" : "i-folder2-open")"></use></svg>
+                                <span class="visually-hidden">@(topic.Kind == SearchTopicKind.Tag ? "Tag:" : "Category:")</span>
+                                @topic.DisplayName
+                                <span class="tag__count">@topic.PostCount<span class="visually-hidden"> @(topic.PostCount == 1 ? "post" : "posts")</span></span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+
+        @if (response.TotalCount == 0)
+        {
+            <div class="empty-state">
+                <svg class="icon" aria-hidden="true"><use href="#i-inbox"></use></svg>
+                <h2 class="empty-state__title">Nothing found</h2>
+                <p>Every word has to match, so try fewer or more general words.</p>
+                <a class="btn btn--standard" asp-page="/Blog/Index">Browse all posts</a>
+            </div>
+        }
+        else
+        {
+            <h2 class="visually-hidden">Results</h2>
+            <ol class="search-results" start="@((Model.PageNumber - 1) * SearchModel.PageSize + 1)">
+                @foreach (var result in response.Results)
+                {
+                    <li class="search-result">
+                        <h3 class="search-result__title">
+                            <a class="search-result__link" href="@result.Url">@SearchHtml.Highlight(result.TitleSegments)</a>
+                        </h3>
+                        @if (result.Excerpt.Count > 0)
+                        {
+                            <p class="search-result__excerpt">@SearchHtml.Highlight(result.Excerpt)</p>
+                        }
+                        <div class="meta search-result__meta">
+                            @if (result.Kind == SearchResultKind.App)
+                            {
+                                <span class="meta__item">
+                                    <svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg>App
+                                </span>
+                            }
+                            @if (result.PublishedDate is { } published)
+                            {
+                                <span class="meta__item">
+                                    <svg class="icon" aria-hidden="true"><use href="#i-calendar3"></use></svg>
+                                    <time datetime="@published.ToString("yyyy-MM-dd")">@published.ToString("MMM d, yyyy")</time>
+                                </span>
+                            }
+                            @if (result.Category is not null && result.CategoryUrl is not null)
+                            {
+                                <a class="badge badge--subtle" href="@result.CategoryUrl">@result.Category</a>
+                            }
+                        </div>
+                    </li>
+                }
+            </ol>
+
+            @if (Model.PageCount > 1)
+            {
+                <nav class="pagination" aria-label="Pagination">
+                    @if (Model.PageNumber > 1)
+                    {
+                        <a class="pagination__link pagination__link--prev" href="@Model.PageUrl(Model.PageNumber - 1)" rel="prev">
+                            <svg class="icon icon--flip" aria-hidden="true"><use href="#i-chevron-right"></use></svg>Previous
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="pagination__link pagination__link--prev is-disabled">
+                            <svg class="icon icon--flip" aria-hidden="true"><use href="#i-chevron-right"></use></svg>Previous
+                        </span>
+                    }
+
+                    <ol class="pagination__pages">
+                        @for (var pageNumber = 1; pageNumber <= Model.PageCount; pageNumber++)
+                        {
+                            <li>
+                                <a class="pagination__link" href="@Model.PageUrl(pageNumber)" aria-current="@(pageNumber == Model.PageNumber ? "page" : null)">
+                                    <span class="visually-hidden">Page </span>@pageNumber
+                                </a>
+                            </li>
+                        }
+                    </ol>
+
+                    <p class="pagination__status">Page @Model.PageNumber of @Model.PageCount</p>
+
+                    @if (Model.PageNumber < Model.PageCount)
+                    {
+                        <a class="pagination__link pagination__link--next" href="@Model.PageUrl(Model.PageNumber + 1)" rel="next">
+                            Next<svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="pagination__link pagination__link--next is-disabled">
+                            Next<svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                        </span>
+                    }
+                </nav>
+            }
+        }
+    }
+</div>

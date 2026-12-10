@@ -1,0 +1,454 @@
+// =============================================================================
+// Site search — the command palette opened from the header, and /search.
+//
+// The palette is the web's take on a WinUI AutoSuggestBox grown to a dialog:
+// a modal <dialog> (focus trap, Escape and top layer for free) on acrylic,
+// with the query on top and a listbox of suggestions below. Markup is in
+// _Layout.cshtml; rows are built by Scripts/SearchPalette.ts.
+// =============================================================================
+
+@use "../mixins" as mz;
+
+// A matched word. Tinted rather than the yellow article <mark>: there can be
+// several per line, and they must not shout over the title.
+@mixin search-mark {
+  mark {
+    padding: 0 0.1em;
+    margin: 0 -0.1em;
+    border-radius: 2px;
+    background-color: var(--mz-accent-subtle-strong);
+    color: inherit;
+    font-weight: var(--mz-weight-semibold);
+
+    @include mz.forced-colors {
+      background-color: Mark;
+      color: MarkText;
+    }
+  }
+}
+
+@layer components {
+
+  // The one header action that stays on a phone besides the theme switch.
+  .site-header__search {
+    @include mz.down(md) {
+      @include mz.touch-target;
+    }
+  }
+
+  // --- Palette ---------------------------------------------------------------
+  html:has(.search-palette[open]) {
+    overflow: hidden;
+  }
+
+  .search-palette {
+    position: fixed;
+    inset-block: min(12vh, 6rem) auto;
+    inset-inline: 0;
+    width: min(40rem, calc(100% - var(--mz-space-6)));
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    // The global reset zeroes margins, which would pin the dialog to the corner.
+    margin: 0 auto;
+    overflow: hidden;
+    color: var(--mz-text-primary);
+    @include mz.surface-acrylic;
+    -webkit-backdrop-filter: var(--mz-acrylic-blur);
+    box-shadow: var(--mz-elev-dialog);
+
+    &::backdrop {
+      background-color: var(--mz-smoke);
+    }
+
+    // A phone has no room to float: sit under the status bar and leave the
+    // lower half to the on-screen keyboard.
+    @include mz.down(sm) {
+      inset-block-start: max(var(--mz-space-2), env(safe-area-inset-top));
+      width: calc(100% - var(--mz-space-4));
+    }
+  }
+
+  // Fills the dialog edge to edge, so a click that lands on the <dialog>
+  // element itself can only be a click on the scrim.
+  .search-palette__pane {
+    display: flex;
+    flex-direction: column;
+    max-height: min(34rem, calc(100dvh - min(12vh, 6rem) - var(--mz-space-5)));
+
+    @include mz.down(sm) {
+      max-height: min(34rem, calc(100dvh - var(--mz-space-6)));
+    }
+  }
+
+  .search-palette__form {
+    display: flex;
+    align-items: center;
+    gap: var(--mz-space-3);
+    flex-shrink: 0;
+    padding-inline: var(--mz-space-4) var(--mz-space-3);
+    border-block-end: 1px solid var(--mz-stroke-divider);
+    transition: border-color var(--mz-duration-fast) var(--mz-ease-standard);
+
+    // The accent underline of a focused TextBox, drawn on the whole row.
+    &:focus-within {
+      border-block-end-color: var(--mz-accent-fill);
+      box-shadow: inset 0 -1px 0 var(--mz-accent-fill);
+    }
+  }
+
+  .search-palette__icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    color: var(--mz-text-tertiary);
+  }
+
+  .search-palette__input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 3.25rem;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--mz-text-primary);
+    font-family: var(--mz-font-sans);
+    @include mz.type(body-large); // above 16px, so iOS does not zoom on focus
+    appearance: none;
+
+    // The row carries the focus cue (see __form:focus-within).
+    &:focus,
+    &:focus-visible {
+      outline: 2px solid transparent;
+      box-shadow: none;
+    }
+
+    &::-webkit-search-cancel-button {
+      display: none;
+    }
+  }
+
+  .search-palette__close {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    min-width: var(--mz-control-height);
+    min-height: var(--mz-control-height);
+    border-radius: var(--mz-radius-control);
+    transition: background-color var(--mz-duration-fast) var(--mz-ease-standard);
+
+    @include mz.hover {
+      background-color: var(--mz-subtle-hover);
+    }
+
+    &:active {
+      background-color: var(--mz-subtle-pressed);
+    }
+  }
+
+  .search-palette kbd {
+    display: inline-block;
+    min-width: 1.5rem;
+    padding: 0.1em 0.4em;
+    border: 1px solid var(--mz-stroke-control);
+    border-block-end-color: var(--mz-stroke-control-strong);
+    border-radius: var(--mz-radius-control);
+    background-color: var(--mz-control);
+    color: var(--mz-text-secondary);
+    font-family: var(--mz-font-sans);
+    @include mz.type(caption);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .search-palette__results {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: var(--mz-space-2);
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .search-palette__group {
+    padding: var(--mz-space-2);
+
+    & + & {
+      border-block-start: 1px solid var(--mz-stroke-divider);
+    }
+  }
+
+  .search-palette__group-label {
+    padding: var(--mz-space-1) var(--mz-space-2) var(--mz-space-2);
+    color: var(--mz-text-tertiary);
+    @include mz.type(caption);
+    font-weight: var(--mz-weight-semibold);
+  }
+
+  .search-palette__topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mz-space-2);
+    padding: 0 var(--mz-space-2) var(--mz-space-1);
+  }
+
+  // A .tag chip that can also be the listbox's active option.
+  .search-palette__topic {
+    &[aria-selected="true"] {
+      border-color: var(--mz-accent-fill);
+      background-color: var(--mz-accent-subtle);
+      color: var(--mz-accent-text);
+
+      @include mz.forced-colors {
+        outline: 2px solid Highlight;
+      }
+    }
+  }
+
+  .search-palette__list {
+    display: grid;
+    gap: var(--mz-space-half);
+  }
+
+  .search-palette__option {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--mz-space-3);
+    padding: var(--mz-space-2) var(--mz-space-3);
+    border-radius: var(--mz-radius-control);
+    color: var(--mz-text-primary);
+    text-decoration: none;
+
+    > .icon {
+      width: 1rem;
+      height: 1rem;
+      // Centres the icon on the first text line.
+      margin-block-start: calc((1em * var(--mz-leading-normal) - 1rem) / 2);
+      color: var(--mz-text-tertiary);
+    }
+
+    &:active {
+      background-color: var(--mz-subtle-pressed);
+    }
+
+    // Keyboard and pointer share one highlight: the active option.
+    &[aria-selected="true"] {
+      background-color: var(--mz-subtle-hover);
+
+      > .icon {
+        color: var(--mz-accent-text);
+      }
+
+      @include mz.forced-colors {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+      }
+    }
+
+    // ListView's selection pill.
+    &[aria-selected="true"]::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0;
+      inset-block-start: calc(50% - var(--mz-space-4) / 2);
+      width: 3px;
+      height: var(--mz-space-4);
+      border-radius: var(--mz-radius-pill);
+      background-color: var(--mz-accent-fill);
+    }
+  }
+
+  .search-palette__option--all {
+    align-items: center;
+    color: var(--mz-accent-text);
+    @include mz.type(body-small);
+
+    > .icon {
+      margin-block-start: 0;
+      color: inherit;
+    }
+  }
+
+  .search-palette__option-body {
+    display: grid;
+    gap: var(--mz-space-half);
+    min-width: 0;
+  }
+
+  .search-palette__option-title {
+    @include mz.type(body-strong);
+    @include mz.line-clamp(2);
+  }
+
+  .search-palette__option-excerpt {
+    color: var(--mz-text-secondary);
+    @include mz.type(body-small);
+    @include mz.line-clamp(2);
+  }
+
+  .search-palette__option-meta {
+    color: var(--mz-text-tertiary);
+    @include mz.type(caption);
+  }
+
+  .search-palette__option-title,
+  .search-palette__option-excerpt {
+    @include search-mark;
+  }
+
+  .search-palette__status {
+    padding: var(--mz-space-5) var(--mz-space-4);
+    color: var(--mz-text-secondary);
+    @include mz.type(body-small);
+    text-align: center;
+  }
+
+  .search-palette__footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mz-space-2) var(--mz-space-4);
+    flex-shrink: 0;
+    padding: var(--mz-space-2) var(--mz-space-4);
+    border-block-start: 1px solid var(--mz-stroke-divider);
+    color: var(--mz-text-tertiary);
+    @include mz.type(caption);
+
+    kbd + kbd {
+      margin-inline-start: var(--mz-space-half);
+    }
+
+    // Key hints are noise where there are no keys.
+    @media (pointer: coarse) {
+      display: none;
+    }
+  }
+
+  // --- /search ---------------------------------------------------------------
+  .search-page {
+    display: grid;
+    gap: var(--mz-space-5);
+    max-width: var(--mz-container-narrow);
+    padding-block-end: var(--mz-space-8);
+  }
+
+  .search-page__form {
+    display: flex;
+    gap: var(--mz-space-2);
+  }
+
+  .search-page__field {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .search-page__status {
+    color: var(--mz-text-secondary);
+    @include mz.type(body-small);
+
+    strong {
+      color: var(--mz-text-primary);
+      font-weight: var(--mz-weight-semibold);
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .search-results {
+    display: grid;
+    gap: var(--mz-space-3);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .search-result {
+    position: relative;
+    display: grid;
+    gap: var(--mz-space-2);
+    padding: var(--mz-card-padding);
+    @include mz.surface-card;
+    transition: background-color var(--mz-duration-fast) var(--mz-ease-standard);
+
+    @include mz.hover {
+      background-color: var(--mz-card-secondary);
+    }
+
+    // Stretched link: the ring belongs on the card, not on the title text.
+    &:has(.search-result__link:focus-visible) {
+      @include mz.focus-ring($shadow: var(--mz-elev-layer));
+    }
+  }
+
+  .search-result__title {
+    @include mz.type(subtitle);
+    overflow-wrap: anywhere;
+  }
+
+  .search-result__link {
+    color: var(--mz-text-primary);
+    text-decoration: none;
+
+    // The whole card is the target; the category chip sits above it.
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: none;
+    }
+
+    @include mz.hover {
+      color: var(--mz-accent-text);
+    }
+  }
+
+  .search-result__excerpt {
+    max-width: var(--mz-measure);
+    color: var(--mz-text-secondary);
+    @include mz.type(body);
+    overflow-wrap: anywhere;
+  }
+
+  .search-result__meta a {
+    position: relative;
+    z-index: 1;
+  }
+
+  .search-result__title,
+  .search-result__excerpt {
+    @include search-mark;
+  }
+}
+
+// --- Motion ------------------------------------------------------------------
+@layer components {
+
+  @include mz.motion-safe {
+    .search-palette[open] {
+      animation: search-palette-in var(--mz-duration-normal) var(--mz-ease-entrance);
+
+      &::backdrop {
+        animation: search-smoke-in var(--mz-duration-fast) var(--mz-ease-standard);
+      }
+    }
+  }
+
+  @keyframes search-palette-in {
+    from {
+      opacity: 0;
+      translate: 0 calc(var(--mz-space-2) * -1);
+    }
+  }
+
+  @keyframes search-smoke-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
