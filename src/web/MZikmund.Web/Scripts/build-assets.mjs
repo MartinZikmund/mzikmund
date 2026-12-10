@@ -54,6 +54,8 @@ const ICONS = [
 	'microsoft', 'google-play', 'grid', 'shield-check', 'box-arrow-up-right',
 	// Post share row.
 	'linkedin', 'bluesky', 'mastodon', 'share',
+	// Site search.
+	'search',
 ];
 
 const iconDir = join(NM, 'bootstrap-icons', 'icons');

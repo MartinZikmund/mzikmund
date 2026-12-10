@@ -82,6 +82,11 @@
             </nav>
 
             <div class="site-header__actions">
+                @* A real link, so search works without JS; SearchPalette.ts opens the palette instead. *@
+                <a class="site-header__action site-header__search" href="/search" data-search-open
+                   aria-label="@Localizer["Search"]" title="@Localizer["Search"] (Ctrl+K)" aria-keyshortcuts="Control+K Meta+K">
+                    <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+                </a>
                 <a class="site-header__action hide-sm" href="/rss" aria-label="@Localizer["RSS feed"]" title="@Localizer["RSS feed"]">
                     <svg class="icon" aria-hidden="true"><use href="#i-rss"></use></svg>
                 </a>
@@ -148,6 +153,11 @@
             </nav>
             <ul class="site-drawer__list site-drawer__list--secondary">
                 <li>
+                    <a class="site-drawer__link" href="/search" data-search-open>
+                        <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>@Localizer["Search"]
+                    </a>
+                </li>
+                <li>
                     <a class="site-drawer__link" href="/rss">
                         <svg class="icon" aria-hidden="true"><use href="#i-rss"></use></svg>@Localizer["RSS feed"]
                     </a>
@@ -158,6 +168,35 @@
                     </a>
                 </li>
             </ul>
+        </div>
+    </dialog>
+
+    @*
+        Search palette. A modal <dialog> like the drawer, so focus is trapped and
+        Escape closes it for free. The form is a plain GET to /search: Enter on
+        the query needs no script, and results are filled in by SearchPalette.ts.
+    *@
+    <dialog class="search-palette" id="search-palette" aria-label="@Localizer["Search"]">
+        <div class="search-palette__pane">
+            <form class="search-palette__form" action="/search" method="get" role="search">
+                <svg class="icon search-palette__icon" aria-hidden="true"><use href="#i-search"></use></svg>
+                <input class="search-palette__input" type="search" name="q" maxlength="100"
+                       placeholder="@Localizer["Search posts, apps and topics"]" aria-label="@Localizer["Search the site"]"
+                       autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"
+                       role="combobox" aria-expanded="false" aria-autocomplete="list" aria-haspopup="listbox"
+                       aria-controls="search-palette-results" data-search-input>
+                <button class="search-palette__close" type="button" data-search-close aria-label="@Localizer["Close search"]">
+                    <kbd aria-hidden="true">Esc</kbd>
+                </button>
+            </form>
+            <div class="search-palette__results" id="search-palette-results" role="listbox"
+                 aria-label="@Localizer["Search results"]" data-search-results></div>
+            <p class="search-palette__status" role="status" data-search-status>@Localizer["Type to search posts, apps, tags and categories."]</p>
+            <div class="search-palette__footer" aria-hidden="true">
+                <span><kbd>&uarr;</kbd><kbd>&darr;</kbd> @Localizer["to navigate"]</span>
+                <span><kbd>Enter</kbd> @Localizer["to open"]</span>
+                <span><kbd>Esc</kbd> @Localizer["to close"]</span>
+            </div>
         </div>
     </dialog>
 

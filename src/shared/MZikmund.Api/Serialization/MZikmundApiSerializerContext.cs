@@ -4,6 +4,7 @@ using MZikmund.DataContracts;
 using MZikmund.DataContracts.Blobs;
 using MZikmund.DataContracts.Blog;
 using MZikmund.DataContracts.Blog.Comments;
+using MZikmund.DataContracts.Search;
 using MZikmund.DataContracts.Storage;
 using MZikmund.DataContracts.Videos;
 using Refit;
@@ -90,6 +91,12 @@ namespace MZikmund.Api.Serialization;
 [JsonSerializable(typeof(ImmutableList<VideoDto>))]
 [JsonSerializable(typeof(List<VideoDto>))]
 [JsonSerializable(typeof(ApiResponse<List<VideoDto>>))]
+
+// Search types
+[JsonSerializable(typeof(SearchResponse))]
+[JsonSerializable(typeof(ApiResponse<SearchResponse>))]
+[JsonSerializable(typeof(SearchResultKind))]
+[JsonSerializable(typeof(SearchTopicKind))]
 
 // Comment types
 [JsonSerializable(typeof(CommentDto))]

@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using MZikmund.Web.Configuration;
 using MZikmund.Web.Configuration.Connections;
 using MZikmund.Web.Core.Content.Meta;
+using MZikmund.Web.Core.Features.Search;
 using MZikmund.Web.Core.Features.Videos.RssParsing;
 using MZikmund.Web.Core.Infrastructure;
 using MZikmund.Web.Core.Middleware;
@@ -50,6 +51,7 @@ void ConfigureServices(IServiceCollection services, IConfiguration configuration
 	services.AddAutoMapper(c => c.AddMaps(typeof(CoreAssemblyMarker)));
 	services.AddSingleton<ICache, Cache>();
 	services.AddSingleton<ReadingTimeProvider>();
+	services.AddSiteSearch();
 	services.AddSingleton<IConnectionStringProvider, ConnectionStringProvider>();
 	services.AddSingleton<IMarkdownConverter, MarkdownConverter>();
 	services.AddSingleton<IPostContentProcessor, PostContentProcessor>();
@@ -113,6 +115,9 @@ void ConfigureServices(IServiceCollection services, IConfiguration configuration
 		// Upserts the comment author and rejects banned authors for every IAuthoredRequest.
 		// The DI container honours the generic constraint, so unmarked requests are unaffected.
 		config.AddOpenBehavior(typeof(AuthoredRequestBehavior<,>));
+
+		// Rebuilds the search index after every command marked IInvalidatesSearchIndex.
+		config.AddOpenBehavior(typeof(SearchIndexInvalidationBehavior<,>));
 	});
 
 	services.AddSingleton<IDateProvider, DateProvider>();
