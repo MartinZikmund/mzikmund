@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.Json.Serialization;
 using AutoMapper;
 using Microsoft.AspNetCore.Rewrite;
@@ -16,6 +17,7 @@ using MZikmund.Web.Core.Services;
 using MZikmund.Web.Core.Services.Blobs;
 using MZikmund.Web.Core.Services.Comments;
 using MZikmund.Web.Core.Services.OpenSource;
+using MZikmund.Web.Core.Services.Demos;
 using MZikmund.Web.Core.Syndication;
 using MZikmund.Web.Data;
 using MZikmund.Web.Data.Extensions;
@@ -58,8 +60,7 @@ void ConfigureServices(IServiceCollection services, IConfiguration configuration
 	services.AddSingleton<ReadingTimeProvider>();
 	services.AddSiteSearch();
 	services.AddSingleton<IConnectionStringProvider, ConnectionStringProvider>();
-	services.AddSingleton<IMarkdownConverter>(new MarkdownConverter(
-		configuration.GetSection("Demos").Get<DemoEmbedOptions>() ?? new DemoEmbedOptions()));
+	AddDemos(services, configuration);
 	services.AddSingleton<IPostContentProcessor, PostContentProcessor>();
 	services.AddSingleton<IInArticleAdInjector, InArticleAdInjector>();
 	services.AddSingleton<ICommentContentRenderer, CommentContentRenderer>();
@@ -197,6 +198,23 @@ async Task Configure(WebApplication app)
 	app.MapRazorPages();
 
 	app.Run();
+}
+
+void AddDemos(IServiceCollection services, IConfiguration configuration)
+{
+	var options = configuration.GetSection("Demos").Get<DemoEmbedOptions>() ?? new DemoEmbedOptions();
+	services.AddSingleton(options);
+	services.AddHttpClient<DemoManifestClient>(client => client.Timeout = TimeSpan.FromSeconds(10))
+		// The provider is a singleton holding this client, so recycle connections to pick up DNS changes.
+		.ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+		{
+			AutomaticDecompression = DecompressionMethods.All,
+			PooledConnectionLifetime = TimeSpan.FromMinutes(15),
+		});
+	services.AddSingleton<DemoCatalogProvider>();
+	services.AddSingleton<IDemoCatalogProvider>(sp => sp.GetRequiredService<DemoCatalogProvider>());
+	services.AddHostedService<DemoCatalogRefresher>();
+	services.AddSingleton<IMarkdownConverter>(sp => new MarkdownConverter(options, sp.GetRequiredService<IDemoCatalogProvider>()));
 }
 
 void ValidateYouTubeOptions(IConfigurationSection section)

@@ -8,7 +8,7 @@ namespace MZikmund.Shared.Demos;
 /// <summary>
 /// A resolved embed, ready to render.
 /// </summary>
-public sealed record DemoEmbed(string Source, string Title, string? Description, int Height, bool PassesTheme, double DownloadSizeMb);
+public sealed record DemoEmbed(string Source, string Title, string? Description, int Height, bool PassesTheme, double DownloadSizeMb, string? SourceCodeUrl = null);
 
 /// <summary>
 /// Parses, validates and renders the <c>[demo name="theming" height="480"]</c> shortcode.
@@ -17,12 +17,13 @@ public static partial class DemoShortcode
 {
 	public const int MinHeight = 200;
 	public const int MaxHeight = 1200;
+	public const int DefaultHeight = 480;
 
 	private const string DefaultSourceTitle = "Interactive demo";
 
 	private static readonly HashSet<string> KnownAttributes = new(StringComparer.Ordinal)
 	{
-		"name", "src", "title", "description", "height", "size",
+		"name", "src", "title", "description", "height", "size", "source",
 	};
 
 	/// <summary>
@@ -75,7 +76,8 @@ public static partial class DemoShortcode
 		return true;
 	}
 
-	public static DemoEmbed Resolve(IReadOnlyDictionary<string, string> attributes, DemoEmbedOptions options)
+	/// <param name="catalog">The demo host's <c>demos.json</c>, or <c>null</c> when it couldn't be loaded.</param>
+	public static DemoEmbed Resolve(IReadOnlyDictionary<string, string> attributes, DemoEmbedOptions options, DemoCatalog? catalog)
 	{
 		attributes.TryGetValue("name", out var name);
 		attributes.TryGetValue("src", out var src);
@@ -85,36 +87,57 @@ public static partial class DemoShortcode
 		}
 
 		var height = ParseHeight(attributes);
-		var size = ParseSize(attributes, options);
+		var size = ParseSize(attributes);
+		var sourceCode = ParseSourceCode(attributes);
 		attributes.TryGetValue("title", out var title);
 		attributes.TryGetValue("description", out var description);
 
 		if (!string.IsNullOrWhiteSpace(name))
 		{
-			var demo = DemoCatalog.Find(name.Trim())
-				?? throw new DemoShortcodeException($"Unknown demo \"{name}\".");
 			if (!TryGetBaseUri(options, out var baseUri))
 			{
 				throw new DemoShortcodeException("Demos:BaseUrl is not configured.");
 			}
 
+			if (catalog is null)
+			{
+				throw new DemoShortcodeException("The demo catalog (demos.json) couldn't be loaded.");
+			}
+
+			var demo = catalog.Find(name.Trim())
+				?? throw new DemoShortcodeException($"Unknown demo \"{name}\".");
+
 			var source = $"{baseUri.AbsoluteUri.TrimEnd('/')}/?demo={Uri.EscapeDataString(demo.Name)}";
-			return new(source, NonEmpty(title) ?? demo.Title, NonEmpty(description) ?? demo.Description, height ?? demo.Height, true, size);
+			return new(
+				source,
+				NonEmpty(title) ?? demo.Title,
+				NonEmpty(description) ?? NonEmpty(demo.Description),
+				height ?? Math.Clamp(demo.Height, MinHeight, MaxHeight),
+				true,
+				size ?? demo.DownloadSizeMb ?? options.DownloadSizeMb,
+				sourceCode ?? (TryParseHttpsLink(demo.SourceUrl, out var manifestSource) ? manifestSource.AbsoluteUri : null));
 		}
 
 		var uri = ValidateSource(src!, options);
-		return new(uri.AbsoluteUri, NonEmpty(title) ?? DefaultSourceTitle, NonEmpty(description), height ?? 480, false, size);
+		return new(uri.AbsoluteUri, NonEmpty(title) ?? DefaultSourceTitle, NonEmpty(description), height ?? DefaultHeight, false, size ?? options.DownloadSizeMb, sourceCode);
 	}
 
 	public static string Render(DemoEmbed embed, string? extraAttributes = null)
 	{
 		var source = Encode(embed.Source);
+		var sourceCode = embed.SourceCodeUrl is { } url ? Encode(url) : null;
 		StringBuilder html = new();
 		html.Append("<figure").Append(extraAttributes)
 			.Append(" class=\"demo-embed\" data-demo-src=\"").Append(source)
 			.Append("\" data-demo-title=\"").Append(Encode(embed.Title))
-			.Append("\" data-demo-theme=\"").Append(embed.PassesTheme ? "true" : "false")
-			.Append("\" style=\"--demo-height: ").Append(embed.Height.ToString(CultureInfo.InvariantCulture)).Append("px\">")
+			.Append("\" data-demo-theme=\"").Append(embed.PassesTheme ? "true" : "false").Append('"');
+
+		if (sourceCode is not null)
+		{
+			html.Append(" data-demo-source=\"").Append(sourceCode).Append('"');
+		}
+
+		html.Append(" style=\"--demo-height: ").Append(embed.Height.ToString(CultureInfo.InvariantCulture)).Append("px\">")
 			.Append("<div class=\"demo-embed__poster\">")
 			.Append("<p class=\"demo-embed__eyebrow\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-lightning-charge\"></use></svg>")
 			.Append("Interactive demo · Uno Platform WebAssembly</p>")
@@ -129,8 +152,15 @@ public static partial class DemoShortcode
 			.Append("<button type=\"button\" class=\"btn btn--accent demo-embed__run\" hidden>")
 			.Append("<svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-play-fill\"></use></svg><span>Run interactive demo</span></button>")
 			.Append("<a class=\"btn btn--standard demo-embed__open\" href=\"").Append(source).Append("\" target=\"_blank\" rel=\"noopener\">")
-			.Append("<svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-box-arrow-up-right\"></use></svg><span>Open in new tab</span></a>")
-			.Append("</div>")
+			.Append("<svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-box-arrow-up-right\"></use></svg><span>Open in new tab</span></a>");
+
+		if (sourceCode is not null)
+		{
+			html.Append("<a class=\"btn btn--standard demo-embed__source\" href=\"").Append(sourceCode).Append("\" target=\"_blank\" rel=\"noopener\">")
+				.Append("<svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-code-slash\"></use></svg><span>View source</span></a>");
+		}
+
+		html.Append("</div>")
 			.Append("<p class=\"demo-embed__note\">").Append(Encode(SizeNote(embed.DownloadSizeMb))).Append("</p>")
 			.Append("</div></figure>");
 		return html.ToString();
@@ -157,6 +187,22 @@ public static partial class DemoShortcode
 		return uri;
 	}
 
+	// Only a link, so no allow-list: it just has to be a real https address.
+	private static string? ParseSourceCode(IReadOnlyDictionary<string, string> attributes)
+	{
+		if (!attributes.TryGetValue("source", out var value))
+		{
+			return null;
+		}
+
+		return TryParseHttpsLink(value, out var uri)
+			? uri.AbsoluteUri
+			: throw new DemoShortcodeException("The source link must be an absolute https URL.");
+	}
+
+	private static bool TryParseHttpsLink(string? value, out Uri uri) =>
+		Uri.TryCreate(value?.Trim(), UriKind.Absolute, out uri!) && uri.Scheme == Uri.UriSchemeHttps;
+
 	private static bool TryGetBaseUri(DemoEmbedOptions options, out Uri baseUri) =>
 		Uri.TryCreate(options.BaseUrl, UriKind.Absolute, out baseUri!)
 		&& (baseUri.Scheme == Uri.UriSchemeHttps || baseUri.Scheme == Uri.UriSchemeHttp);
@@ -176,11 +222,11 @@ public static partial class DemoShortcode
 		return Math.Clamp(height, MinHeight, MaxHeight);
 	}
 
-	private static double ParseSize(IReadOnlyDictionary<string, string> attributes, DemoEmbedOptions options)
+	private static double? ParseSize(IReadOnlyDictionary<string, string> attributes)
 	{
 		if (!attributes.TryGetValue("size", out var value))
 		{
-			return options.DownloadSizeMb;
+			return null;
 		}
 
 		if (!double.TryParse(value.Trim(), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var size))

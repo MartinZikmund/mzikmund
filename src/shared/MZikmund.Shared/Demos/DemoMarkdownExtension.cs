@@ -11,7 +11,7 @@ namespace MZikmund.Shared.Demos;
 /// Turns a line holding only <c>[demo …]</c> into a click-to-load demo placeholder. Being a block parser,
 /// it leaves shortcodes inside code blocks, code spans and running text alone.
 /// </summary>
-public sealed class DemoMarkdownExtension(DemoEmbedOptions options) : IMarkdownExtension
+public sealed class DemoMarkdownExtension(DemoEmbedOptions options, IDemoCatalogProvider catalog) : IMarkdownExtension
 {
 	public void Setup(MarkdownPipelineBuilder pipeline)
 	{
@@ -25,7 +25,7 @@ public sealed class DemoMarkdownExtension(DemoEmbedOptions options) : IMarkdownE
 	{
 		if (renderer is HtmlRenderer html && !html.ObjectRenderers.Contains<DemoBlockRenderer>())
 		{
-			html.ObjectRenderers.Insert(0, new DemoBlockRenderer(options));
+			html.ObjectRenderers.Insert(0, new DemoBlockRenderer(options, catalog));
 		}
 	}
 }
@@ -69,7 +69,7 @@ public sealed class DemoBlockParser : BlockParser
 	}
 }
 
-public sealed class DemoBlockRenderer(DemoEmbedOptions options) : HtmlObjectRenderer<DemoBlock>
+public sealed class DemoBlockRenderer(DemoEmbedOptions options, IDemoCatalogProvider catalog) : HtmlObjectRenderer<DemoBlock>
 {
 	protected override void Write(HtmlRenderer renderer, DemoBlock block)
 	{
@@ -79,7 +79,7 @@ public sealed class DemoBlockRenderer(DemoEmbedOptions options) : HtmlObjectRend
 		{
 			try
 			{
-				embed = DemoShortcode.Resolve(block.ShortcodeAttributes, options);
+				embed = DemoShortcode.Resolve(block.ShortcodeAttributes, options, catalog.Current);
 			}
 			catch (DemoShortcodeException ex)
 			{

@@ -15,14 +15,14 @@ public class MarkdownConverter : IMarkdownConverter
 	private readonly MarkdownPipeline _pipeline;
 
 	public MarkdownConverter()
-		: this(new DemoEmbedOptions())
+		: this(new DemoEmbedOptions(), NoDemoCatalogProvider.Instance)
 	{
 	}
 
-	public MarkdownConverter(DemoEmbedOptions demos)
+	public MarkdownConverter(DemoEmbedOptions demos, IDemoCatalogProvider demoCatalog)
 	{
 		MarkdownPipelineBuilder builder = new();
-		builder.Extensions.Add(new DemoMarkdownExtension(demos));
+		builder.Extensions.Add(new DemoMarkdownExtension(demos, demoCatalog));
 		_pipeline = builder
 			.UseAbbreviations()
 			.UseAutoIdentifiers()
