@@ -2,6 +2,7 @@ using System.Text.Json;
 using MZikmund.Api.Serialization;
 using MZikmund.DataContracts;
 using MZikmund.DataContracts.Blog.Comments;
+using MZikmund.DataContracts.Search;
 using Refit;
 
 namespace MZikmund.Web.Tests.Serialization;
@@ -73,6 +74,41 @@ public class MZikmundApiSerializerContextTests
 
 		// Assert
 		Assert.DoesNotContain("authorId", json, StringComparison.OrdinalIgnoreCase);
+	}
+
+	[Theory]
+	[InlineData(typeof(SearchResponse))]
+	[InlineData(typeof(ApiResponse<SearchResponse>))]
+	[InlineData(typeof(SearchResultItem))]
+	[InlineData(typeof(SearchTopic))]
+	[InlineData(typeof(SearchTextSegment))]
+	[InlineData(typeof(SearchResultKind))]
+	[InlineData(typeof(SearchTopicKind))]
+	public void Default_HasTypeInfoForEverySearchTypeCrossingRefit(Type type) =>
+		Assert.NotNull(MZikmundApiSerializerContext.Default.GetTypeInfo(type));
+
+	[Fact]
+	public void SearchResponse_RoundTripsTheShapeTheWebApiSends()
+	{
+		// What ASP.NET Core emits: camelCase with enums as strings.
+		const string json = """
+			{"query":"uno","totalCount":1,
+			 "results":[{"kind":"Post","id":"8a2f0c0e-6a4e-4f0e-9a43-0d6f0c1d2e3f","title":"Uno tips",
+			   "titleSegments":[{"text":"Uno","isMatch":true},{"text":" tips","isMatch":false}],
+			   "url":"/blog/uno-tips","publishedDate":"2026-12-01T10:00:00+00:00","category":"Uno Platform",
+			   "categoryUrl":"/blog/categories/uno-platform","excerpt":[{"text":"All about ","isMatch":false}]}],
+			 "topics":[{"kind":"Category","displayName":"Uno Platform","routeName":"uno-platform","url":"/blog/categories/uno-platform","postCount":3}]}
+			""";
+
+		var response = JsonSerializer.Deserialize(json, MZikmundApiSerializerContext.Default.SearchResponse)!;
+
+		var result = Assert.Single(response.Results);
+		Assert.Equal(SearchResultKind.Post, result.Kind);
+		Assert.Equal(new SearchTextSegment("Uno", true), result.TitleSegments[0]);
+		Assert.Equal("Uno Platform", result.Category);
+		var topic = Assert.Single(response.Topics);
+		Assert.Equal(SearchTopicKind.Category, topic.Kind);
+		Assert.Equal(3, topic.PostCount);
 	}
 
 	private static CommentDto CreateDto() => new()
