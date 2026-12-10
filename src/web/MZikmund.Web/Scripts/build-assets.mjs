@@ -56,6 +56,8 @@ const ICONS = [
 	'linkedin', 'bluesky', 'mastodon', 'share',
 	// Site search.
 	'search',
+	// About and open source.
+	'person', 'award', 'mic', 'star', 'download', 'git',
 ];
 
 const iconDir = join(NM, 'bootstrap-icons', 'icons');

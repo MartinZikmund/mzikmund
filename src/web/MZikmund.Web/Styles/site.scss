@@ -25,6 +25,7 @@
 @use "components/comments";
 @use "components/apps";
 @use "components/search";
+@use "components/about";
 
 // Global motion only (page transitions, shared keyframes). Each component
 // applies its own motion at the end of its own file.
