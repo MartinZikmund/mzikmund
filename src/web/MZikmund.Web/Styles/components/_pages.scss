@@ -65,6 +65,68 @@
     color: var(--mz-text-secondary);
   }
 
+  // --- Colophon --------------------------------------------------------------
+  .colophon {
+    display: grid;
+    gap: var(--mz-space-6);
+    max-width: var(--mz-container-narrow);
+  }
+
+  .colophon__list {
+    display: grid;
+    gap: var(--mz-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .colophon-card {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--mz-space-4);
+    padding: var(--mz-card-padding);
+    @include mz.surface-card;
+  }
+
+  .colophon-card__icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: var(--mz-space-8);
+    height: var(--mz-space-8);
+    border-radius: var(--mz-radius-card);
+    background-color: var(--mz-accent-subtle);
+    color: var(--mz-accent-text);
+
+    .icon {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+  }
+
+  .colophon-card__body {
+    display: grid;
+    gap: var(--mz-space-2);
+    min-width: 0;
+  }
+
+  .colophon-card__title {
+    @include mz.type(subtitle);
+  }
+
+  .colophon-card__text {
+    color: var(--mz-text-secondary);
+  }
+
+  .colophon-card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mz-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
   // --- Error -----------------------------------------------------------------
   .error-page {
     display: grid;

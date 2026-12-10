@@ -60,6 +60,8 @@ const ICONS = [
 	'person', 'award', 'mic', 'star', 'download', 'git',
 	// Speaking page.
 	'geo-alt', 'globe', 'easel',
+	// Colophon.
+	'braces', 'database', 'markdown', 'palette', 'lightning-charge', 'fonts', 'cloud', 'phone', 'gem',
 ];
 
 const iconDir = join(NM, 'bootstrap-icons', 'icons');
