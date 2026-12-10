@@ -42,6 +42,7 @@ void ConfigureServices(IServiceCollection services, IConfiguration configuration
 	ValidateYouTubeOptions(youtubeConfig);
 
 	services.Configure<CommentsOptions>(configuration.GetSection("Comments"));
+	services.Configure<AdsOptions>(configuration.GetSection("Ads"));
 	services.Configure<SupabaseOptions>(configuration.GetSection("Supabase"));
 	services.Configure<TurnstileOptions>(configuration.GetSection("Turnstile"));
 	services.Configure<GitHubOptions>(configuration.GetSection("GitHub"));
@@ -58,6 +59,7 @@ void ConfigureServices(IServiceCollection services, IConfiguration configuration
 	services.AddSingleton<IConnectionStringProvider, ConnectionStringProvider>();
 	services.AddSingleton<IMarkdownConverter, MarkdownConverter>();
 	services.AddSingleton<IPostContentProcessor, PostContentProcessor>();
+	services.AddSingleton<IInArticleAdInjector, InArticleAdInjector>();
 	services.AddSingleton<ICommentContentRenderer, CommentContentRenderer>();
 	services.AddSingleton<IBlobUrlProvider, BlobUrlProvider>();
 	services.AddSingleton<IFeedGenerator, FeedGenerator>();

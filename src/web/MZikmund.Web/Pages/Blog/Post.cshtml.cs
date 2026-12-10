@@ -9,6 +9,7 @@ using MZikmund.Web.Configuration;
 using MZikmund.Web.Core.Features.Comments;
 using MZikmund.Web.Core.Features.Posts;
 using MZikmund.Web.Core.Services;
+using MZikmund.Web.Services;
 
 namespace MZikmund.Web.Pages.Blog;
 
@@ -17,6 +18,7 @@ public class PostModel : PageModel, IPostPageModel
 	private readonly IHostEnvironment _host;
 	private readonly IMediator _mediator;
 	private readonly IPostContentProcessor _postContentProcessor;
+	private readonly IInArticleAdInjector _inArticleAds;
 	private readonly ReadingTimeProvider _readingTime;
 	private readonly CommentsOptions _commentsOptions;
 	private readonly SupabaseOptions _supabaseOptions;
@@ -27,6 +29,7 @@ public class PostModel : PageModel, IPostPageModel
 		IHostEnvironment host,
 		IMediator mediator,
 		IPostContentProcessor postContentProcessor,
+		IInArticleAdInjector inArticleAds,
 		ReadingTimeProvider readingTime,
 		IOptions<CommentsOptions> commentsOptions,
 		IOptions<SupabaseOptions> supabaseOptions,
@@ -36,6 +39,7 @@ public class PostModel : PageModel, IPostPageModel
 		_host = host;
 		_mediator = mediator;
 		_postContentProcessor = postContentProcessor;
+		_inArticleAds = inArticleAds;
 		_readingTime = readingTime;
 		_commentsOptions = commentsOptions.Value;
 		_supabaseOptions = supabaseOptions.Value;
@@ -68,7 +72,8 @@ public class PostModel : PageModel, IPostPageModel
 		}
 
 		BlogPost = post;
-		HtmlContent = await _postContentProcessor.ProcessAsync(BlogPost.Content);
+		// Only here: the draft preview, embeds and feeds render the same content without in-article ads.
+		HtmlContent = _inArticleAds.Inject(await _postContentProcessor.ProcessAsync(BlogPost.Content));
 		MetaKeywords = string.Join(", ", BlogPost.Tags.Select(t => t.DisplayName));
 		ReadingTimeMinutes = await _readingTime.GetMinutesAsync(BlogPost.Id, BlogPost.LastModifiedDate, BlogPost.Content);
 

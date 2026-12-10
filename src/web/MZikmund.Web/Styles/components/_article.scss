@@ -894,6 +894,65 @@
   .post-ad:has(ins[data-ad-status="unfilled"]) {
     display: none;
   }
+
+  // --- In-article ad ---------------------------------------------------------
+  // Placed by InArticleAdInjector, requested by AdSlots.ts. Hairlines and a
+  // label set it apart from the article, and deliberately nothing else does:
+  // no card, no accent, no motion. An ad must neither pass for content nor
+  // shout for attention.
+  .in-article-ad {
+    // Room for a 250px-tall creative, held from first paint so the text below
+    // doesn't jump when the ad arrives.
+    --in-article-ad-reserve: 250px;
+
+    clear: both;
+    margin-block: var(--mz-space-8);
+    padding-block: var(--mz-space-3) var(--mz-space-5);
+    border-block: 1px solid var(--mz-stroke-divider);
+    min-block-size: calc(var(--in-article-ad-reserve) + var(--mz-space-9));
+    overflow: hidden;
+    text-align: center;
+    font-family: var(--mz-font-sans);
+
+    > * + * {
+      margin-block-start: var(--mz-space-3);
+    }
+
+    > ins {
+      inline-size: 100%;
+      text-decoration: none;
+    }
+
+    // Unfilled, blocked or too narrow: give the space back.
+    &.is-collapsed,
+    &:has(ins[data-ad-status="unfilled"]) {
+      display: none;
+    }
+
+    @media print {
+      display: none;
+    }
+  }
+
+  // The space above a heading already separates sections; don't stack both.
+  .prose > .in-article-ad + :where(h1, h2, h3, h4) {
+    margin-block-start: var(--mz-space-8);
+  }
+
+  // Set by AdSlots.ts while an ad passes under the floating buttons.
+  .has-ad-under-floating-controls :is(.back-to-top, .toc-button:not([aria-expanded="true"])) {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .in-article-ad__label {
+    color: var(--mz-text-tertiary);
+    @include mz.type(caption);
+    letter-spacing: var(--mz-tracking-wide);
+    text-transform: uppercase;
+    user-select: none;
+  }
 }
 
 // --- Motion ------------------------------------------------------------------

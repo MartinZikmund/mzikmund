@@ -12,6 +12,7 @@ import { ListFilter } from "./ListFilter";
 import { SearchPalette } from "./SearchPalette";
 import { TalkFilter } from "./TalkFilter";
 import { CopyText } from "./CopyText";
+import { AdSlots } from "./AdSlots";
 
 // Wires up the theme flyout. The theme itself was already applied by
 // theme-init.js, render-blocking, before first paint.
@@ -48,3 +49,6 @@ new CodeBlocks().init();
 
 // Copy link and native share sheet on the post share row.
 new ShareButtons().init();
+
+// In-article ad slots: requested just before they scroll into view.
+new AdSlots().init();

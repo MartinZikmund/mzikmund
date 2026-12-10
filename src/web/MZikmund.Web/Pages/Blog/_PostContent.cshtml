@@ -1,5 +1,8 @@
 @model MZikmund.Web.Pages.Blog.IPostPageModel
 @using System.Linq
+@using Microsoft.Extensions.Options
+@using MZikmund.Web.Configuration
+@inject IOptions<AdsOptions> Ads
 
 <article class="blog-post">
     <div class="post-content prose">
@@ -7,18 +10,21 @@
     </div>
 
     <footer class="post-footer">
-        <div class="post-ad">
-            <!-- ArticleBottom -->
-            <ins class="adsbygoogle"
-                 style="display:block"
-                 data-ad-client="ca-pub-7501232789626725"
-                 data-ad-slot="4418669923"
-                 data-ad-format="auto"
-                 data-full-width-responsive="true"></ins>
-            <script>
-                 (adsbygoogle = window.adsbygoogle || []).push({});
-            </script>
-        </div>
+        @if (Ads.Value is { Enabled: true, Client.Length: > 0, ArticleBottomSlot.Length: > 0 } ads)
+        {
+            <div class="post-ad">
+                <!-- ArticleBottom -->
+                <ins class="adsbygoogle"
+                     style="display:block"
+                     data-ad-client="@ads.Client"
+                     data-ad-slot="@ads.ArticleBottomSlot"
+                     data-ad-format="auto"
+                     data-full-width-responsive="true"></ins>
+                <script>
+                     (adsbygoogle = window.adsbygoogle || []).push({});
+                </script>
+            </div>
+        }
 
         @if (Model.BlogPost!.Tags.Length > 0)
         {
