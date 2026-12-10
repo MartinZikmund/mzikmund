@@ -42,6 +42,7 @@ void ConfigureServices(IServiceCollection services, IConfiguration configuration
 	services.Configure<SupabaseOptions>(configuration.GetSection("Supabase"));
 	services.Configure<TurnstileOptions>(configuration.GetSection("Turnstile"));
 
+	services.AddSiteResponseCompression();
 	services.AddScoped<CommentsEnabledFilter>();
 	services.AddCommentRateLimiting(
 		configuration.GetSection("RateLimits").Get<RateLimitOptions>() ?? new RateLimitOptions());
@@ -151,10 +152,12 @@ async Task Configure(WebApplication app)
 		app.UseSwaggerUI();
 	}
 
+	app.UseResponseCompression();
+
 	app.UseSiteStatusCodePages();
 
 	app.UseHttpsRedirection();
-	app.UseStaticFiles();
+	app.UseSiteStaticFiles();
 
 	app.UseMiddleware<ReallySimpleDiscoveryMiddleware>();
 
