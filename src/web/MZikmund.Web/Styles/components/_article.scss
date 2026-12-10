@@ -794,6 +794,33 @@
     border-block-start: 1px solid var(--mz-stroke-divider);
   }
 
+  // --- Share row -------------------------------------------------------------
+  .share-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mz-space-2) var(--mz-space-4);
+  }
+
+  .share-row__label {
+    margin: 0;
+    color: var(--mz-text-secondary);
+    @include mz.type(body-small);
+  }
+
+  .share-row__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mz-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .share-row .is-copied {
+    color: var(--mz-accent-text);
+  }
+
   // Only once AdSense has reported the slot unfilled: hiding it any earlier
   // gives the ad script a zero-width container to measure.
   .post-ad:has(ins[data-ad-status="unfilled"]) {
