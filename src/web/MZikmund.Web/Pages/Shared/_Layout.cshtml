@@ -1,4 +1,5 @@
 @using System.Runtime.InteropServices
+@using MZikmund.Web.Core.Content
 @using MZikmund.Web.Core.Services
 @inject IVersionInfoProvider VersionInfo
 @*
@@ -202,26 +203,14 @@
                 </nav>
 
                 <ul class="site-footer__social">
-                    <li>
-                        <a href="https://github.com/MartinZikmund/" class="site-footer__social-link" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener">
-                            <svg class="icon" aria-hidden="true"><use href="#i-github"></use></svg>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="https://x.com/mzikmunddev/" class="site-footer__social-link" title="X" aria-label="X" target="_blank" rel="noopener">
-                            <svg class="icon" aria-hidden="true"><use href="#i-twitter-x"></use></svg>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="https://www.youtube.com/@@mzikmund" class="site-footer__social-link" title="YouTube" aria-label="YouTube" target="_blank" rel="noopener">
-                            <svg class="icon" aria-hidden="true"><use href="#i-youtube"></use></svg>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="https://facebook.com/mzikmunddev/" class="site-footer__social-link" title="Facebook" aria-label="Facebook" target="_blank" rel="noopener">
-                            <svg class="icon" aria-hidden="true"><use href="#i-facebook"></use></svg>
-                        </a>
-                    </li>
+                    @foreach (var link in SocialLinks.All)
+                    {
+                        <li>
+                            <a href="@link.Url" class="site-footer__social-link" title="@link.Name" aria-label="@link.Name" target="_blank" rel="me noopener">
+                                <svg class="icon" aria-hidden="true"><use href="#@link.IconId"></use></svg>
+                            </a>
+                        </li>
+                    }
                     <li>
                         <a href="https://github.com/MartinZikmund/mzikmund" class="site-footer__social-link" title="Contribute" aria-label="Contribute to this site" target="_blank" rel="noopener">
                             <svg class="icon" aria-hidden="true"><use href="#i-code-slash"></use></svg>

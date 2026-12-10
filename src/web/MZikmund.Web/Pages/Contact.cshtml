@@ -1,5 +1,6 @@
 @page "/Contact"
 @model MZikmund.Web.Pages.ContactModel
+@using MZikmund.Web.Core.Content
 @{
 	MetaTags.Title = "Contact";
 }
@@ -26,50 +27,20 @@
 	<section class="contact__section" aria-labelledby="contact-elsewhere">
 		<h2 class="contact__heading" id="contact-elsewhere">Elsewhere</h2>
 		<ul class="link-list">
-			<li>
-				<a class="link-row" href="https://github.com/MartinZikmund/" target="_blank" rel="noopener">
-					<svg class="icon link-row__icon" aria-hidden="true"><use href="#i-github"></use></svg>
-					<span class="link-row__text">
-						<span class="link-row__title">GitHub<span class="visually-hidden"> (opens in a new tab)</span></span>
-						<span class="link-row__description">Open-source work, Uno Platform and the source of this site</span>
-					</span>
-					<span class="link-row__meta">MartinZikmund</span>
-					<svg class="icon link-row__chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
-				</a>
-			</li>
-			<li>
-				<a class="link-row" href="https://x.com/mzikmunddev/" target="_blank" rel="noopener">
-					<svg class="icon link-row__icon" aria-hidden="true"><use href="#i-twitter-x"></use></svg>
-					<span class="link-row__text">
-						<span class="link-row__title">X<span class="visually-hidden"> (opens in a new tab)</span></span>
-						<span class="link-row__description">Short updates and conference notes</span>
-					</span>
-					<span class="link-row__meta">@@mzikmunddev</span>
-					<svg class="icon link-row__chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
-				</a>
-			</li>
-			<li>
-				<a class="link-row" href="https://www.youtube.com/@@mzikmund" target="_blank" rel="noopener">
-					<svg class="icon link-row__icon" aria-hidden="true"><use href="#i-youtube"></use></svg>
-					<span class="link-row__text">
-						<span class="link-row__title">YouTube<span class="visually-hidden"> (opens in a new tab)</span></span>
-						<span class="link-row__description">Videos about .NET, C# and Uno Platform</span>
-					</span>
-					<span class="link-row__meta">@@mzikmund</span>
-					<svg class="icon link-row__chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
-				</a>
-			</li>
-			<li>
-				<a class="link-row" href="https://facebook.com/mzikmunddev/" target="_blank" rel="noopener">
-					<svg class="icon link-row__icon" aria-hidden="true"><use href="#i-facebook"></use></svg>
-					<span class="link-row__text">
-						<span class="link-row__title">Facebook<span class="visually-hidden"> (opens in a new tab)</span></span>
-						<span class="link-row__description">New posts and videos as they come out</span>
-					</span>
-					<span class="link-row__meta">mzikmunddev</span>
-					<svg class="icon link-row__chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
-				</a>
-			</li>
+			@foreach (var link in SocialLinks.All)
+			{
+				<li>
+					<a class="link-row" href="@link.Url" target="_blank" rel="me noopener">
+						<svg class="icon link-row__icon" aria-hidden="true"><use href="#@link.IconId"></use></svg>
+						<span class="link-row__text">
+							<span class="link-row__title">@link.Name<span class="visually-hidden"> (opens in a new tab)</span></span>
+							<span class="link-row__description">@link.Description</span>
+						</span>
+						<span class="link-row__meta">@link.Handle</span>
+						<svg class="icon link-row__chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+					</a>
+				</li>
+			}
 		</ul>
 	</section>
 
