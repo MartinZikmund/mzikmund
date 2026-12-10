@@ -41,6 +41,17 @@ public class MetaTagsInfo
 
 	public string Keywords { get; set; }
 
+	/// <summary>
+	/// Open Graph object type: "website" by default, "article" for blog posts.
+	/// </summary>
+	public string OgType { get; set; } = "website";
+
+	/// <summary>
+	/// Appends the page number to paged list titles, so page 2+ does not duplicate page 1.
+	/// </summary>
+	public static string WithPageNumber(string title, int pageNumber) =>
+		pageNumber > 1 ? string.Format(CultureInfo.InvariantCulture, "{0} – Page {1}", title, pageNumber) : title;
+
 	public string Image { get; set; } = "https://cdn.mzikmund.dev/assets/socialbannermd.jpg";
 
 	public string ImageAlt { get; set; } = "Author giving a talk at a tech conference.";

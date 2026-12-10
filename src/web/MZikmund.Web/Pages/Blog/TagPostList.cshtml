@@ -2,7 +2,10 @@
 @model MZikmund.Web.Pages.Blog.TagPostListModel
 
 @{
-    MetaTags.Title = Model.Tag.DisplayName;
+    MetaTags.Title = MetaTagsInfo.WithPageNumber($"Posts tagged #{Model.Tag.DisplayName}", Model.BlogPosts.PageNumber);
+    MetaTags.Description = string.IsNullOrWhiteSpace(Model.Tag.Description) ?
+        $"Blog posts by Martin Zikmund tagged #{Model.Tag.DisplayName}." :
+        Model.Tag.Description;
 }
 
 @{

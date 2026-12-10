@@ -1,6 +1,10 @@
 @page
 @model MZikmund.Web.Pages.Blog.IndexModel
 @{
+    MetaTags.Title = MetaTagsInfo.WithPageNumber("Blog", Model.BlogPosts.PageNumber);
+    MetaTags.Description = "Thoughts, ideas, and tutorials on software development, .NET, Uno Platform and WinUI by Martin Zikmund.";
+}
+@{
     <div class="page-header">
         <h1 class="page-header__title">@Localizer["Blog"]</h1>
         <p class="page-header__lead">@Localizer["Thoughts, ideas, and tutorials on software development"]</p>

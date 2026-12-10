@@ -7,6 +7,7 @@
 	MetaTags.Title = Model.BlogPost?.Title ?? "";
 	MetaTags.Description = Model.BlogPost?.Abstract ?? "";
 	MetaTags.Keywords = Model.MetaKeywords;
+	MetaTags.OgType = "article";
 	if (Model.BlogPost?.HeroImageUrl is { } url)
 	{
 		MetaTags.Image = url;

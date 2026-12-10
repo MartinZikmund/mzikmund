@@ -1,7 +1,8 @@
 ﻿@using MZikmund.Web.Core.Content.Meta;
-@using Microsoft.AspNetCore.Http.Extensions
+@using MZikmund.Web.Configuration
 @inject MetaTagsInfo MetaTags
 @inject IHttpContextAccessor HttpContextAccessor
+@inject ISiteConfiguration SiteConfiguration
 
 <meta name="description" content="@MetaTags.Description" />
 <meta property="og:title" content="@MetaTags.MetaTitle" />
@@ -13,15 +14,19 @@
 <meta property="twitter:description" content="@MetaTags.Description" />
 <meta property="twitter:image" content="@MetaTags.Image" />
 
-@if (HttpContextAccessor.HttpContext is not null)
+@if (HttpContextAccessor.HttpContext is { } httpContext)
 {
-    <meta property="og:url" content="@HttpContextAccessor.HttpContext?.Request.GetDisplayUrl()" />
+    var canonicalUrl = CanonicalUrlBuilder.Build(SiteConfiguration.General.Url, httpContext.Request.Path, httpContext.Request.Query);
+    <meta property="og:url" content="@canonicalUrl" />
+    @* Error and not-found pages render at the failing URL, which is not canonical. *@
+    @if (httpContext.Response.StatusCode == StatusCodes.Status200OK)
+    {
+        <link rel="canonical" href="@canonicalUrl" />
+    }
 }
-<meta property="og:type" content="article" />
+<meta property="og:type" content="@MetaTags.OgType" />
 
-@* TODO: Add missing metas <meta property="og:type" content="" />
-<meta property="og:type" content="article" />
-<meta property="og:url" content" />
-<meta property="twitter:image:height" content="378" /> <!--TODO-->
+@* TODO: Add missing metas
+<meta property="twitter:image:height" content="378" />
 <meta property="twitter:image:width" content="832" />
 *@
