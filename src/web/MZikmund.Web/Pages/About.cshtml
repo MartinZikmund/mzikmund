@@ -18,38 +18,40 @@
 		</div>
 	</header>
 
-	<div class="about-bio prose">
-		<p>
-			Most of my code these days goes into <a href="https://platform.uno" target="_blank" rel="noopener">Uno Platform</a>,
-			the open-source framework that takes one C# and XAML codebase to Windows, iOS, Android, macOS, Linux and the web.
-			I joined in 2020 and have since merged @mergedPullRequests pull requests into it, which makes me its most active contributor.
-			I port WinUI internals to C#, chase performance problems, send the occasional C++ fix upstream to WinUI, and lead a team of developers.
-		</p>
-		<p>
-			Before Uno, I spent about a decade on geospatial mobile apps, mapping and robotics software, and the cloud services that keep them fed with data.
-			That's where I learned that "works on my machine" is not a deployment strategy.
-		</p>
-		<p>
-			I've been a Microsoft MVP for @AboutContent.MvpYears years in a row, I speak at conferences like NDC, Techorama and CodeMash,
-			and I write and record what I learn here on the <a asp-page="/Blog/Index">blog</a> and on <a href="https://www.youtube.com/@@mzikmund" target="_blank" rel="noopener">YouTube</a>.
-			I take on consulting, development and speaking, so if you're building something with .NET or Uno Platform, <a asp-page="/Contact">say hi</a>.
-		</p>
-	</div>
+	<div class="about-story">
+		<ul class="stat-strip" aria-label="Quick facts">
+			<li class="stat-strip__item">
+				<span class="stat-strip__value">@AboutContent.MvpYears</span>
+				<span class="stat-strip__label">years as a Microsoft MVP</span>
+			</li>
+			<li class="stat-strip__item">
+				<span class="stat-strip__value">@mergedPullRequests</span>
+				<span class="stat-strip__label">merged pull requests into Uno Platform</span>
+			</li>
+			<li class="stat-strip__item">
+				<span class="stat-strip__value">@AboutContent.ConferenceCount</span>
+				<span class="stat-strip__label">conferences spoken at</span>
+			</li>
+		</ul>
 
-	<ul class="stat-strip" aria-label="Quick facts">
-		<li class="stat-strip__item">
-			<span class="stat-strip__value">@AboutContent.MvpYears</span>
-			<span class="stat-strip__label">years as a Microsoft MVP</span>
-		</li>
-		<li class="stat-strip__item">
-			<span class="stat-strip__value">@mergedPullRequests</span>
-			<span class="stat-strip__label">merged pull requests into Uno Platform</span>
-		</li>
-		<li class="stat-strip__item">
-			<span class="stat-strip__value">@AboutContent.ConferenceCount</span>
-			<span class="stat-strip__label">conferences spoken at</span>
-		</li>
-	</ul>
+		<div class="about-bio prose">
+			<p>
+				Most of my code these days goes into <a href="https://platform.uno" target="_blank" rel="noopener">Uno Platform</a>,
+				the open-source framework that takes one C# and XAML codebase to Windows, iOS, Android, macOS, Linux and the web.
+				I joined in 2020 and have since merged @mergedPullRequests pull requests into it, which makes me its most active contributor.
+				I port WinUI internals to C#, chase performance problems, send the occasional C++ fix upstream to WinUI, and lead a team of developers.
+			</p>
+			<p>
+				Before Uno, I spent about a decade on geospatial mobile apps, mapping and robotics software, and the cloud services that keep them fed with data.
+				That's where I learned that "works on my machine" is not a deployment strategy.
+			</p>
+			<p>
+				I've been a Microsoft MVP for @AboutContent.MvpYears years in a row, I speak at conferences like NDC, Techorama and CodeMash,
+				and I write and record what I learn here on the <a asp-page="/Blog/Index">blog</a> and on <a href="https://www.youtube.com/@@mzikmund" target="_blank" rel="noopener">YouTube</a>.
+				I take on consulting, development and speaking, so if you're building something with .NET or Uno Platform, <a asp-page="/Contact">say hi</a>.
+			</p>
+		</div>
+	</div>
 
 	<section class="section" aria-labelledby="about-roles">
 		<div class="section-head">
@@ -97,11 +99,14 @@
 			{
 				<li class="timeline__item">
 					<p class="timeline__period">@entry.Period</p>
-					<h3 class="timeline__title">@entry.Title <span class="timeline__org">· @entry.Organization</span></h3>
-					@if (entry.Description is not null)
-					{
-						<p class="timeline__text">@entry.Description</p>
-					}
+					<div class="timeline__body">
+						<h3 class="timeline__title">@entry.Title</h3>
+						<p class="timeline__org">@entry.Organization</p>
+						@if (entry.Description is not null)
+						{
+							<p class="timeline__text">@entry.Description</p>
+						}
+					</div>
 				</li>
 			}
 		</ol>

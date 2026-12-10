@@ -7,13 +7,31 @@
 
 @layer components {
 
+  // --- About page shell --------------------------------------------------------
+  // One centered reading column, headings centered over it.
+  .about {
+    max-width: 47.5rem;
+    margin-inline: auto;
+
+    .section-head {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .section-head__subtitle {
+      margin-inline: auto;
+    }
+  }
+
   // --- About intro -----------------------------------------------------------
   .about-intro {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
     align-items: center;
-    gap: var(--mz-space-5) var(--mz-space-6);
+    gap: var(--mz-space-5);
     padding-block: var(--mz-space-7) var(--mz-space-6);
+    text-align: center;
 
     @include mz.up(md) {
       padding-block: var(--mz-space-8) var(--mz-space-6);
@@ -36,11 +54,6 @@
     }
   }
 
-  .about-intro__text {
-    flex: 1 1 18rem;
-    min-width: 0;
-  }
-
   .about-intro__greeting {
     @include mz.type(body-large);
     color: var(--mz-text-secondary);
@@ -56,15 +69,24 @@
     @include mz.type(body-large);
     color: var(--mz-text-secondary);
     max-width: var(--mz-measure-narrow);
+    margin-inline: auto;
   }
 
-  .about-bio {
-    max-width: var(--mz-measure);
+  // Stats, then the bio.
+  .about-story {
+    display: grid;
+    gap: var(--mz-space-6);
+
+    > .stat-strip {
+      margin: 0;
+    }
   }
 
   .about-afk {
-    max-width: var(--mz-measure);
+    max-width: var(--mz-measure-narrow);
+    margin-inline: auto;
     color: var(--mz-text-secondary);
+    text-align: center;
     @include mz.type(body-large);
   }
 
@@ -103,11 +125,15 @@
   // --- Roles -----------------------------------------------------------------
   .about-roles {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--mz-grid-gap);
     margin: 0;
     padding: 0;
     list-style: none;
+
+    @include mz.up(sm) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .about-role {
@@ -153,11 +179,12 @@
   }
 
   // --- Timeline --------------------------------------------------------------
-  // A rail down the start edge with a dot per entry.
+  // Narrow: a rail down the start edge with a dot per entry.
   .timeline {
+    --timeline-dot: 0.75rem;
+
     display: grid;
     gap: var(--mz-space-5);
-    max-width: var(--mz-measure);
     margin: 0;
     padding: 0 0 0 var(--mz-space-5);
     border-inline-start: 2px solid var(--mz-stroke-divider);
@@ -168,14 +195,15 @@
     position: relative;
     display: grid;
     gap: var(--mz-space-1);
+    min-width: 0;
 
     &::before {
       content: "";
       position: absolute;
       inset-block-start: 0.4rem;
-      inset-inline-start: calc(-1 * var(--mz-space-5) - 2px - 0.375rem + 1px);
-      width: 0.75rem;
-      height: 0.75rem;
+      inset-inline-start: calc(-1 * var(--mz-space-5) - 1px - var(--timeline-dot) / 2);
+      width: var(--timeline-dot);
+      height: var(--timeline-dot);
       border: 2px solid var(--mz-accent-text);
       border-radius: var(--mz-radius-pill);
       background-color: var(--mz-bg-base);
@@ -191,6 +219,11 @@
     }
   }
 
+  .timeline__body {
+    display: grid;
+    gap: var(--mz-space-half);
+  }
+
   .timeline__period {
     @include mz.type(caption);
     color: var(--mz-text-tertiary);
@@ -199,15 +232,76 @@
 
   .timeline__title {
     @include mz.type(body-strong);
+    text-wrap: balance;
   }
 
   .timeline__org {
-    font-weight: var(--mz-weight-regular);
+    @include mz.type(body);
     color: var(--mz-text-secondary);
   }
 
   .timeline__text {
+    margin-block-start: var(--mz-space-1);
     color: var(--mz-text-secondary);
+    @include mz.type(body-small);
+  }
+
+  // Wide: a centered rail with entries alternating either side. Each entry
+  // spans two grid rows and the next one starts a row later, so the two sides
+  // interlock instead of each entry taking a full row.
+  $timeline-max-entries: 12;
+
+  @media (min-width: 45rem) {
+    .timeline {
+      position: relative;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0;
+      padding: 0;
+      border: 0;
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: calc(50% - 1px);
+        width: 2px;
+        background-color: var(--mz-stroke-divider);
+
+        @include mz.forced-colors {
+          background-color: CanvasText;
+        }
+      }
+    }
+
+    .timeline__item {
+      grid-column: 1;
+      align-self: start;
+      padding-block-end: var(--mz-space-5);
+      padding-inline-end: var(--mz-space-6);
+      text-align: end;
+
+      &::before {
+        inset-inline-start: auto;
+        inset-inline-end: calc(-1 * var(--timeline-dot) / 2);
+      }
+
+      &:nth-child(even) {
+        grid-column: 2;
+        padding-inline: var(--mz-space-6) 0;
+        text-align: start;
+
+        &::before {
+          inset-inline-start: calc(-1 * var(--timeline-dot) / 2);
+          inset-inline-end: auto;
+        }
+      }
+
+      @for $i from 1 through $timeline-max-entries {
+        &:nth-child(#{$i}) {
+          grid-row: #{$i} / span 2;
+        }
+      }
+    }
   }
 
   // --- Speaking highlights ---------------------------------------------------
@@ -227,8 +321,6 @@
 
   // --- Open source: featured project ----------------------------------------
   .oss-feature {
-    display: grid;
-    gap: var(--mz-space-6);
     padding: clamp(1.25rem, 3vw, 2rem);
     @include mz.surface-card;
     background-image: linear-gradient(
@@ -236,11 +328,6 @@
       color-mix(in srgb, var(--mz-accent) 12%, transparent),
       transparent 60%
     );
-
-    @include mz.up(lg) {
-      grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
-      align-items: center;
-    }
 
     @include mz.forced-colors {
       background-image: none;
@@ -277,32 +364,8 @@
     margin-block-start: var(--mz-space-2);
   }
 
-  .oss-feature__stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
-    gap: var(--mz-space-4);
-    margin: 0;
-
-    @include mz.up(lg) {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .oss-feature__stat {
-    display: flex;
-    flex-direction: column-reverse;
-    gap: var(--mz-space-half);
-
-    dt {
-      @include mz.type(caption);
-      color: var(--mz-text-secondary);
-    }
-
-    dd {
-      margin: 0;
-      @include mz.type(title);
-      font-variant-numeric: tabular-nums;
-    }
+  .oss-feature__role {
+    margin-block-start: calc(-1 * var(--mz-space-1));
   }
 
   // --- Open source: project cards -------------------------------------------
