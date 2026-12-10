@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -72,11 +73,15 @@ public static partial class LlmsTxtBuilder
 
 	private static string EscapeUrl(string url) => url.Replace(" ", "%20").Replace("(", "%28").Replace(")", "%29");
 
+	// Stored titles and abstracts may carry HTML entities or tags; plain text is what agents want.
 	private static string CollapseWhitespace(string? text) =>
-		string.IsNullOrWhiteSpace(text) ? "" : WhitespaceRegex().Replace(text, " ").Trim();
+		string.IsNullOrWhiteSpace(text) ? "" : WhitespaceRegex().Replace(WebUtility.HtmlDecode(TagRegex().Replace(text, "")), " ").Trim();
 
 	private static string Truncate(string text) =>
 		text.Length <= MaxAbstractLength ? text : text[..(MaxAbstractLength - 1)].TrimEnd() + "…";
+
+	[GeneratedRegex("<[^>]+>")]
+	private static partial Regex TagRegex();
 
 	[GeneratedRegex(@"\s+")]
 	private static partial Regex WhitespaceRegex();
