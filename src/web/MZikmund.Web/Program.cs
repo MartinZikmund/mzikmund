@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using AutoMapper;
 using Microsoft.AspNetCore.Rewrite;
 using Microsoft.EntityFrameworkCore;
+using MZikmund.Shared.Demos;
 using MZikmund.Web.Configuration;
 using MZikmund.Web.Configuration.Connections;
 using MZikmund.Web.Core.Content.Meta;
@@ -57,7 +58,8 @@ void ConfigureServices(IServiceCollection services, IConfiguration configuration
 	services.AddSingleton<ReadingTimeProvider>();
 	services.AddSiteSearch();
 	services.AddSingleton<IConnectionStringProvider, ConnectionStringProvider>();
-	services.AddSingleton<IMarkdownConverter, MarkdownConverter>();
+	services.AddSingleton<IMarkdownConverter>(new MarkdownConverter(
+		configuration.GetSection("Demos").Get<DemoEmbedOptions>() ?? new DemoEmbedOptions()));
 	services.AddSingleton<IPostContentProcessor, PostContentProcessor>();
 	services.AddSingleton<IInArticleAdInjector, InArticleAdInjector>();
 	services.AddSingleton<ICommentContentRenderer, CommentContentRenderer>();

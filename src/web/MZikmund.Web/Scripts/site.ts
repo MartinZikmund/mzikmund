@@ -13,6 +13,7 @@ import { SearchPalette } from "./SearchPalette";
 import { TalkFilter } from "./TalkFilter";
 import { CopyText } from "./CopyText";
 import { AdSlots } from "./AdSlots";
+import { DemoEmbeds } from "./DemoEmbeds";
 
 // Wires up the theme flyout. The theme itself was already applied by
 // theme-init.js, render-blocking, before first paint.
@@ -52,3 +53,6 @@ new ShareButtons().init();
 
 // In-article ad slots: requested just before they scroll into view.
 new AdSlots().init();
+
+// Click-to-load Uno Platform WebAssembly demos in posts.
+new DemoEmbeds().init();

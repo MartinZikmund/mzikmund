@@ -51,7 +51,7 @@ const ICONS = [
 	'chat-left-text', 'hand-thumbs-up', 'hand-thumbs-up-fill', 'reply', 'flag',
 	'trash3', 'person-circle', 'google', 'apple', 'envelope', 'x-lg', 'pencil',
 	// Apps showcase.
-	'microsoft', 'google-play', 'grid', 'shield-check', 'box-arrow-up-right',
+	'microsoft', 'google-play', 'grid', 'shield-check',
 	// Post share row.
 	'linkedin', 'bluesky', 'mastodon', 'share',
 	// Site search.
@@ -62,6 +62,8 @@ const ICONS = [
 	'geo-alt', 'globe', 'easel',
 	// Colophon.
 	'braces', 'database', 'markdown', 'palette', 'lightning-charge', 'fonts', 'cloud', 'phone', 'gem',
+	// Interactive demos in posts.
+	'arrows-fullscreen',
 ];
 
 const iconDir = join(NM, 'bootstrap-icons', 'icons');

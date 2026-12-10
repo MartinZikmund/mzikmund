@@ -1,0 +1,145 @@
+// =============================================================================
+// Interactive demos: the [demo …] shortcode (DemoShortcode.cs, DemoEmbeds.ts).
+//
+// A poster first, so posts stay light; the Uno Platform WebAssembly app only
+// loads into an iframe on click. The frame keeps the poster's height, so the
+// page does not jump when it swaps in.
+// =============================================================================
+
+@use "../mixins" as mz;
+
+@layer components {
+  .prose > .demo-embed {
+    width: var(--prose-breakout);
+    margin-inline: calc((100% - var(--prose-breakout)) / 2);
+    margin-block: var(--mz-space-6);
+    text-align: start;
+
+    + * {
+      margin-block-start: 0;
+    }
+
+    // The prose flow spaces a figure's children; poster, toolbar and frame sit flush.
+    > * {
+      margin-block-start: 0;
+    }
+  }
+
+  .demo-embed {
+    --demo-frame-height: min(var(--demo-height, 480px), 85svh);
+
+    @include mz.surface-card;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  // Dot grid: a nod to a XAML designer surface, washed with the accent.
+  .demo-embed__poster {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: var(--mz-space-2);
+    min-height: var(--demo-frame-height);
+    padding: var(--mz-space-6) var(--mz-space-5);
+    background:
+      radial-gradient(40rem 22rem at 100% 0%, var(--mz-accent-subtle-strong), transparent 70%),
+      radial-gradient(circle at 1px 1px, var(--mz-stroke-divider) 1px, transparent 0) 0 0 / 20px 20px,
+      var(--mz-card);
+
+    @include mz.up(sm) {
+      padding-inline: var(--mz-space-8);
+    }
+  }
+
+  .demo-embed__eyebrow {
+    @include mz.type(caption);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mz-space-1);
+    margin: 0;
+    color: var(--mz-accent-text);
+    font-weight: var(--mz-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .demo-embed__title {
+    @include mz.type(title);
+    margin: 0;
+    color: var(--mz-text-primary);
+    text-wrap: balance;
+  }
+
+  .demo-embed__description {
+    @include mz.type(body-large);
+    max-width: var(--mz-measure-narrow);
+    margin: 0;
+    color: var(--mz-text-secondary);
+  }
+
+  .demo-embed__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mz-space-2);
+    margin-block-start: var(--mz-space-4);
+  }
+
+  .demo-embed__note {
+    @include mz.type(caption);
+    margin: 0;
+    color: var(--mz-text-tertiary);
+  }
+
+  // --- Loaded ----------------------------------------------------------------
+  .demo-embed__toolbar {
+    display: flex;
+    align-items: center;
+    gap: var(--mz-space-1);
+    padding: var(--mz-space-1) var(--mz-space-1) var(--mz-space-1) var(--mz-space-4);
+    border-block-end: 1px solid var(--mz-stroke-divider);
+    background-color: var(--mz-card);
+  }
+
+  .demo-embed__toolbar-title {
+    @include mz.type(body-strong);
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // Icon-only buttons on narrow screens; the aria-label still names them.
+  .demo-embed__toolbar .btn span {
+    @include mz.down(sm) {
+      display: none;
+    }
+  }
+
+  // Outranks the generic `.prose iframe` rule in _article.scss.
+  .prose .demo-embed__frame,
+  .demo-embed__frame {
+    display: block;
+    width: 100%;
+    height: var(--demo-frame-height);
+    border: 0;
+    border-radius: 0;
+    background-color: var(--mz-bg-base);
+  }
+
+  // --- Misconfigured shortcode -------------------------------------------------
+  .demo-embed--error {
+    padding: var(--mz-space-3) var(--mz-space-4);
+    border-color: var(--mz-critical);
+    background-color: var(--mz-critical-bg);
+    color: var(--mz-text-primary);
+  }
+
+  @include mz.forced-colors {
+    .demo-embed__poster {
+      background: Canvas;
+    }
+  }
+}
