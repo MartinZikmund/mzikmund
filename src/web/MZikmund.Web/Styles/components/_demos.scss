@@ -92,29 +92,87 @@
     color: var(--mz-text-tertiary);
   }
 
-  // --- Loaded ----------------------------------------------------------------
-  .demo-embed__toolbar {
+  // --- Loaded: Fluent CommandBar over the frame --------------------------------
+  .demo-embed__commandbar {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
     display: flex;
     align-items: center;
-    gap: var(--mz-space-1);
+    gap: var(--mz-space-2);
+    min-height: var(--mz-control-height-lg);
     padding: var(--mz-space-1) var(--mz-space-1) var(--mz-space-1) var(--mz-space-4);
     border-block-end: 1px solid var(--mz-stroke-divider);
     background-color: var(--mz-card);
   }
 
-  .demo-embed__toolbar-title {
+  .demo-embed__commandbar-title {
     @include mz.type(body-strong);
+    @include mz.truncate;
     flex: 1;
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
-  // Icon-only buttons on narrow screens; the aria-label still names them.
-  .demo-embed__toolbar .btn span {
+  .demo-embed__commands {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--mz-space-1);
+  }
+
+  // AppBarButton with the label on the right: subtle until hovered.
+  .demo-embed__command {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--mz-space-2);
+    min-width: var(--mz-control-height);
+    min-height: var(--mz-control-height);
+    padding: var(--mz-space-1) var(--mz-space-3);
+    border: 1px solid transparent;
+    border-radius: var(--mz-radius-control);
+    background-color: transparent;
+    color: var(--mz-text-primary);
+    font-family: var(--mz-font-sans);
+    @include mz.type(body-small);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--mz-duration-fast) var(--mz-ease-standard);
+
+    @include mz.hover {
+      background-color: var(--mz-subtle-hover);
+      color: var(--mz-text-primary);
+    }
+
+    &:active {
+      transition-duration: 0s;
+      background-color: var(--mz-subtle-pressed);
+      color: var(--mz-text-secondary);
+    }
+
+    &:focus-visible {
+      @include mz.focus-ring;
+    }
+
+    &[aria-pressed="true"] {
+      background-color: var(--mz-accent-subtle);
+      color: var(--mz-accent-text);
+    }
+
+    .icon {
+      width: 1rem;
+      height: 1rem;
+      flex-shrink: 0;
+    }
+
+    // Icon-only on phones; title and aria-label still name each command.
     @include mz.down(sm) {
-      display: none;
+      padding-inline: 0;
+
+      span {
+        @include mz.visually-hidden;
+      }
     }
   }
 
@@ -127,6 +185,39 @@
     border: 0;
     border-radius: 0;
     background-color: var(--mz-bg-base);
+  }
+
+  // --- Full screen -------------------------------------------------------------
+  // Native fullscreen on the figure, or the overlay fallback where the
+  // Fullscreen API is missing (iPhone Safari). The bar stays on top either way.
+  .demo-embed:fullscreen,
+  .prose > .demo-embed.is-expanded,
+  .demo-embed.is-expanded {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background-color: var(--mz-bg-base);
+
+    .demo-embed__frame {
+      flex: 1 1 auto;
+      height: auto;
+      min-height: 0;
+    }
+  }
+
+  .prose > .demo-embed.is-expanded,
+  .demo-embed.is-expanded {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    width: auto;
+    height: 100dvh;
+    margin: 0;
+  }
+
+  .has-expanded-demo,
+  .has-expanded-demo body {
+    overflow: hidden;
   }
 
   // --- Misconfigured shortcode -------------------------------------------------

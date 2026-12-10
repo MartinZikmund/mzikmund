@@ -64,6 +64,7 @@ const ICONS = [
 	'braces', 'database', 'markdown', 'palette', 'lightning-charge', 'fonts', 'cloud', 'phone', 'gem',
 	// Interactive demos in posts.
 	'arrows-fullscreen',
+	'fullscreen', 'fullscreen-exit',
 ];
 
 const iconDir = join(NM, 'bootstrap-icons', 'icons');
