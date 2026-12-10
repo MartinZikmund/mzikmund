@@ -95,6 +95,8 @@ Vertical slice architecture organized by feature domain:
 
 **Search** (`Features/Search/`): a hand-written in-memory inverted index over published posts, the apps in `AppCatalog`, tags and categories — no search library and no SQL full-text. `SearchIndexStore` holds an immutable `SearchIndex` snapshot; `SearchIndexHostedService` builds it at startup and rebuilds after any command marked `IInvalidatesSearchIndex`. Scheduled posts are indexed and filtered by date at query time. Code (fenced, inline, gist embeds) is deliberately not indexed. Served by `GET api/v1/search`, the `/search` page and the Ctrl+K palette (`Scripts/SearchPalette.ts`).
 
+**Ads** (`Services/Ads/` in Web.Core, `[Ads]` in appsettings): Google AdSense. `InArticleAdPlacer` weaves up to `Ads:InArticle:MaxAds` slots into the rendered post HTML, only between a full paragraph and a heading or another paragraph, never next to code, embeds, images, lists, tables or quotes, and spaced by prose word counts. Only `Post.cshtml.cs` calls it, so previews, embeds and feeds stay ad-free. In post Markdown, `<!-- no-ads -->` opts a post out and `<!-- ad -->` on its own line picks the spot by hand (same safety rules, and it turns automatic placement off for that post). `Scripts/AdSlots.ts` requests each slot just before it scrolls into view and collapses ones that cannot fill. The label must stay "Advertisements": AdSense allows only that or "Sponsored Links".
+
 **Middleware**: `ReallySimpleDiscoveryMiddleware` (RSD endpoint), `LegacyUrlRedirectRule` (URL rewriting for old blog URLs).
 
 **Startup** (`Program.cs`): Auto-migrates database, configures CORS policy `"WasmAppPolicy"` for WASM app, JWT Bearer auth with Auth0, Swagger in Development mode.
