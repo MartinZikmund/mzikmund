@@ -423,6 +423,14 @@ html[data-theme="dark"] .fsw {
 	padding-block: clamp(3rem, 7vw, 5.5rem);
 }
 
+.fsw .fsw-try {
+	padding-block-start: clamp(1.5rem, 4vw, 3rem);
+}
+
+.fsw .fsw-try .demo-embed {
+	margin-block-start: 1.75rem;
+}
+
 .fsw .fsw-section--tinted {
 	border-block: 1px solid var(--fsw-stroke);
 	background: var(--fsw-tint);

@@ -7,6 +7,28 @@
 
 @use "../mixins" as mz;
 
+// Re-derives the site accent tokens from --app-accent, so .btn--accent and
+// accent text follow the app. Text primary is near black in light theme and
+// white in dark, so mixing towards it darkens or lightens the accent; the
+// ratios pass AA for every accent in AppCatalog. High contrast keeps the
+// system colours.
+@mixin app-accent-tokens {
+  @media (forced-colors: none) {
+    --mz-accent-fill: light-dark(
+      color-mix(in oklab, var(--app-accent) 85%, var(--mz-text-primary)),
+      color-mix(in oklab, var(--app-accent) 60%, var(--mz-text-primary))
+    );
+    --mz-accent-fill-hover: color-mix(in oklab, var(--mz-accent-fill) 92%, var(--mz-card));
+    --mz-accent-fill-active: color-mix(in oklab, var(--mz-accent-fill) 85%, var(--mz-card));
+    --mz-accent-text: light-dark(
+      color-mix(in oklab, var(--app-accent) 85%, var(--mz-text-primary)),
+      color-mix(in oklab, var(--app-accent) 55%, var(--mz-text-primary))
+    );
+    --mz-accent-subtle: color-mix(in srgb, var(--app-accent) 10%, transparent);
+    --mz-accent-subtle-strong: color-mix(in srgb, var(--app-accent) 20%, transparent);
+  }
+}
+
 @layer components {
 
   .site-main--bleed {
@@ -195,5 +217,154 @@
 
   .app-fallback__links {
     margin: 0;
+  }
+
+  .app-fallback__try {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mz-space-4);
+    align-self: stretch;
+
+    h2 {
+      @include mz.type(subtitle);
+      margin: 0;
+    }
+  }
+
+  // --- Live demo tile (AppLiveDemoTile.cs) -------------------------------------
+  // A .demo-embed, so DemoEmbeds.ts swaps it for the running app. Until then it
+  // is the app's splash screen in a window frame: icon on an accent glow.
+  //
+  .app-demo {
+    @include app-accent-tokens;
+  }
+
+  .app-demo .demo-embed__poster {
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0;
+    padding: 0;
+    background:
+      radial-gradient(closest-side at 50% 36%, color-mix(in oklab, var(--app-accent) 24%, transparent), transparent),
+      linear-gradient(to bottom, color-mix(in oklab, var(--app-accent) 10%, var(--mz-card)), var(--mz-card));
+
+    @include mz.forced-colors {
+      background: Canvas;
+    }
+  }
+
+  // Decorative, like the Stopwatch showcase's miniature: Windows caption buttons are 46 × 32.
+  .app-demo__titlebar {
+    display: flex;
+    align-items: center;
+    gap: var(--mz-space-2);
+    min-height: 2rem;
+    padding-inline-start: var(--mz-space-3);
+    color: var(--mz-text-secondary);
+    @include mz.type(caption);
+
+    img {
+      width: 1rem;
+      height: 1rem;
+    }
+  }
+
+  .app-demo__window-title {
+    @include mz.truncate;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .app-demo__caption {
+    display: flex;
+    flex-shrink: 0;
+
+    // Margins, not padding: host pages may reset box-sizing outside the layers.
+    svg {
+      width: 0.625rem;
+      height: 0.625rem;
+      margin: 0.6875rem 1.125rem;
+      fill: none;
+      stroke: currentcolor;
+      stroke-width: 1;
+    }
+  }
+
+  .app-demo__splash {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--mz-space-2);
+    padding: var(--mz-space-5) var(--mz-space-4) var(--mz-space-7);
+    text-align: center;
+  }
+
+  .app-demo__icon {
+    width: 7.5rem;
+    height: 7.5rem;
+    margin-block-end: var(--mz-space-4);
+    filter: drop-shadow(0 0.75rem 1.5rem color-mix(in oklab, var(--app-accent) 40%, transparent));
+
+    &.app-icon--monogram {
+      font-size: 3.5rem;
+      filter: none;
+    }
+
+    @include mz.down(sm) {
+      width: 5.5rem;
+      height: 5.5rem;
+    }
+  }
+
+  .app-demo__name {
+    @include mz.type(title);
+    margin: 0;
+    color: var(--mz-text-primary);
+    text-wrap: balance;
+  }
+
+  .app-demo__tagline {
+    @include mz.type(body-large);
+    max-width: var(--mz-measure-narrow);
+    margin: 0;
+    color: var(--mz-text-secondary);
+    text-wrap: pretty;
+  }
+
+  .app-demo__actions {
+    justify-content: center;
+    margin-block-end: var(--mz-space-2);
+
+    .btn {
+      min-height: var(--mz-control-height-lg);
+    }
+  }
+
+  .app-card__badge {
+    @include app-accent-tokens;
+    @include mz.type(caption);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mz-space-1);
+    padding: var(--mz-space-half) var(--mz-space-2);
+    border-radius: var(--mz-radius-pill);
+    background-color: var(--mz-accent-subtle);
+    color: var(--mz-accent-text);
+    font-weight: var(--mz-weight-semibold);
+
+    .icon {
+      width: 0.75rem;
+      height: 0.75rem;
+    }
+  }
+
+  .app-card__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mz-space-2);
   }
 }

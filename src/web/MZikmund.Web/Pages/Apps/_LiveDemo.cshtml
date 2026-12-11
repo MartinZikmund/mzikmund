@@ -1,0 +1,5 @@
+@using MZikmund.Web.Apps
+@model AppInfo
+@* Renders nothing for apps without AppInfo.LiveDemo. *@
+
+@Html.Raw(AppLiveDemoTile.Render(Model, Model.IconPath is null ? null : Url.Content(Model.IconPath)))

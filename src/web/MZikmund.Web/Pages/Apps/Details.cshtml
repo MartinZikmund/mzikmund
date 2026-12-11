@@ -29,6 +29,13 @@
 	</header>
 	<p class="page-header__lead">@app.Tagline</p>
 	<partial name="_StoreButtons" model="app.StoreLinks" />
+	@if (app.LiveDemo is not null)
+	{
+		<section class="app-fallback__try" aria-labelledby="try-it">
+			<h2 id="try-it">Try it in your browser</h2>
+			<partial name="_LiveDemo" model="app" />
+		</section>
+	}
 	@if (app.PrivacyPolicyPath is not null)
 	{
 		<p class="app-fallback__links">

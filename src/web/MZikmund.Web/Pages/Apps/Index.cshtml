@@ -28,7 +28,13 @@
 					</div>
 				</div>
 				<p class="app-card__tagline">@app.Tagline</p>
-				<span class="app-card__more" aria-hidden="true">Learn more<svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></span>
+				<div class="app-card__footer">
+					<span class="app-card__more" aria-hidden="true">Learn more<svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></span>
+					@if (app.LiveDemo is not null)
+					{
+						<span class="app-card__badge"><svg class="icon" aria-hidden="true"><use href="#i-play-fill"></use></svg>Try in browser</span>
+					}
+				</div>
 			</div>
 		</li>
 	}
