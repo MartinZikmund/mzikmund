@@ -9,7 +9,6 @@ public class DemoShortcodeTests
 	private static readonly DemoEmbedOptions Options = new()
 	{
 		BaseUrl = "https://cdn.mzikmund.dev/demos/",
-		AllowedHosts = ["apps.example.com"],
 		DownloadSizeMb = 4,
 	};
 
@@ -98,21 +97,25 @@ public class DemoShortcodeTests
 		Assert.Contains("Calculator", html, StringComparison.Ordinal);
 	}
 
-	[Fact]
-	public void DemosBaseHostIsAllowedImplicitly()
+	[Theory]
+	[InlineData("https://cdn.mzikmund.dev/other-app/")]
+	[InlineData("https://unexpectedapis.uno/")]
+	[InlineData("https://any.example.org/app/")]
+	public void AnyHttpsSourceIsEmbedded(string src)
 	{
-		var html = _converter.ToHtml("[demo src=\"https://cdn.mzikmund.dev/other-app/\"]");
+		var html = _converter.ToHtml($"[demo src=\"{src}\"]");
 
-		Assert.Contains("data-demo-src=\"https://cdn.mzikmund.dev/other-app/\"", html, StringComparison.Ordinal);
+		Assert.Contains($"data-demo-src=\"{src}\"", html, StringComparison.Ordinal);
+		Assert.DoesNotContain("demo-embed--error", html, StringComparison.Ordinal);
 	}
 
 	[Theory]
-	[InlineData("https://evil.example.org/")]
-	[InlineData("https://apps.example.com.evil.org/")]
 	[InlineData("http://apps.example.com/")]
 	[InlineData("javascript:alert(1)")]
+	[InlineData("data:text/html,hi")]
 	[InlineData("//apps.example.com/")]
-	public void SourceOutsideTheAllowListIsRejected(string src)
+	[InlineData("apps.example.com")]
+	public void NonHttpsSourceIsRejected(string src)
 	{
 		var html = _converter.ToHtml($"[demo src=\"{src}\"]");
 
