@@ -8,7 +8,6 @@ import { TableOfContents } from "./TableOfContents";
 import { HeadingLinks } from "./HeadingLinks";
 import { CodeBlocks } from "./CodeBlocks";
 import { ShareButtons } from "./ShareButtons";
-import { ConsentSettings } from "./ConsentSettings";
 import { ListFilter } from "./ListFilter";
 import { SearchPalette } from "./SearchPalette";
 import { TalkFilter } from "./TalkFilter";
@@ -53,5 +52,3 @@ new ShareButtons().init();
 
 // In-article ad slots: requested just before they scroll into view.
 new AdSlots().init();
-// Footer link that reopens Google's consent message.
-new ConsentSettings().init();
