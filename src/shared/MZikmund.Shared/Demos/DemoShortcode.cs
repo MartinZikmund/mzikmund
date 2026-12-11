@@ -11,7 +11,8 @@ namespace MZikmund.Shared.Demos;
 public sealed record DemoEmbed(string Source, string Title, string? Description, int Height, bool PassesTheme, double DownloadSizeMb, string? SourceCodeUrl = null);
 
 /// <summary>
-/// Parses, validates and renders the <c>[demo name="theming" height="480"]</c> shortcode.
+/// Parses, validates and renders the <c>[demo name="theming" height="480"]</c> shortcode, also <c>[demo app="hello-uno"]</c>
+/// for a standalone app and <c>[demo src="https://…"]</c> for any allow-listed one.
 /// </summary>
 public static partial class DemoShortcode
 {
@@ -23,7 +24,7 @@ public static partial class DemoShortcode
 
 	private static readonly HashSet<string> KnownAttributes = new(StringComparer.Ordinal)
 	{
-		"name", "src", "title", "description", "height", "size", "source",
+		"name", "app", "src", "title", "description", "height", "size", "source",
 	};
 
 	/// <summary>
@@ -80,10 +81,11 @@ public static partial class DemoShortcode
 	public static DemoEmbed Resolve(IReadOnlyDictionary<string, string> attributes, DemoEmbedOptions options, DemoCatalog? catalog)
 	{
 		attributes.TryGetValue("name", out var name);
+		attributes.TryGetValue("app", out var app);
 		attributes.TryGetValue("src", out var src);
-		if (string.IsNullOrWhiteSpace(name) == string.IsNullOrWhiteSpace(src))
+		if (new[] { name, app, src }.Count(value => !string.IsNullOrWhiteSpace(value)) != 1)
 		{
-			throw new DemoShortcodeException("Set exactly one of name=\"…\" or src=\"…\".");
+			throw new DemoShortcodeException("Set exactly one of name=\"…\", app=\"…\" or src=\"…\".");
 		}
 
 		var height = ParseHeight(attributes);
@@ -92,7 +94,7 @@ public static partial class DemoShortcode
 		attributes.TryGetValue("title", out var title);
 		attributes.TryGetValue("description", out var description);
 
-		if (!string.IsNullOrWhiteSpace(name))
+		if (string.IsNullOrWhiteSpace(src))
 		{
 			if (!TryGetBaseUri(options, out var baseUri))
 			{
@@ -104,10 +106,20 @@ public static partial class DemoShortcode
 				throw new DemoShortcodeException("The demo catalog (demos.json) couldn't be loaded.");
 			}
 
-			var demo = catalog.Find(name.Trim())
-				?? throw new DemoShortcodeException($"Unknown demo \"{name}\".");
+			var root = baseUri.AbsoluteUri.TrimEnd('/');
+			string source;
+			DemoInfo demo;
+			if (!string.IsNullOrWhiteSpace(name))
+			{
+				demo = catalog.Find(name.Trim()) ?? throw new DemoShortcodeException($"Unknown demo \"{name}\".");
+				source = $"{root}/?demo={Uri.EscapeDataString(demo.Name)}";
+			}
+			else
+			{
+				demo = catalog.FindApp(app!.Trim()) ?? throw new DemoShortcodeException($"Unknown app \"{app}\".");
+				source = $"{root}/standalone/{Uri.EscapeDataString(demo.Name)}/";
+			}
 
-			var source = $"{baseUri.AbsoluteUri.TrimEnd('/')}/?demo={Uri.EscapeDataString(demo.Name)}";
 			return new(
 				source,
 				NonEmpty(title) ?? demo.Title,

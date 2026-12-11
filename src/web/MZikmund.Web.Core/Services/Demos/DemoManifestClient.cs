@@ -24,7 +24,7 @@ public class DemoManifestClient(HttpClient httpClient, DemoEmbedOptions options)
 			return null;
 		}
 
-		// Without the trailing slash, "demos.json" would replace the version folder instead of going inside it.
+		// Without the trailing slash, "demos.json" would replace the last folder ("demos") instead of going inside it.
 		return new(new Uri(baseUri.AbsoluteUri.TrimEnd('/') + "/"), "demos.json");
 	}
 }
