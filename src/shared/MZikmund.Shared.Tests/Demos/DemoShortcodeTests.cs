@@ -401,6 +401,42 @@ public class DemoShortcodeTests
 		Assert.Contains("demos.json", html, StringComparison.Ordinal);
 	}
 
+	// Pins the exact blog markup, so refactoring the renderer cannot change published posts.
+	[Fact]
+	public void RenderOutputIsStable()
+	{
+		DemoEmbed embed = new("https://cdn.example.com/demos/index.html?demo=a&b", "A <b>", "Desc", 460, true, 4.5, "https://github.com/x");
+
+		var html = DemoShortcode.Render(embed, " data-line=\"3\"");
+
+		Assert.Equal(
+			"<figure data-line=\"3\" class=\"demo-embed\" data-demo-src=\"https://cdn.example.com/demos/index.html?demo=a&amp;b\" data-demo-title=\"A &lt;b&gt;\" data-demo-theme=\"true\" data-demo-source=\"https://github.com/x\" style=\"--demo-height: 460px\">"
+			+ "<div class=\"demo-embed__poster\"><p class=\"demo-embed__eyebrow\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-lightning-charge\"></use></svg>Interactive demo · Uno Platform WebAssembly</p>"
+			+ "<p class=\"demo-embed__title\">A &lt;b&gt;</p><p class=\"demo-embed__description\">Desc</p>"
+			+ "<div class=\"demo-embed__actions\"><button type=\"button\" class=\"btn btn--accent demo-embed__run\" hidden><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-play-fill\"></use></svg><span>Run interactive demo</span></button>"
+			+ "<a class=\"btn btn--standard demo-embed__open\" href=\"https://cdn.example.com/demos/index.html?demo=a&amp;b\" target=\"_blank\" rel=\"noopener\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-box-arrow-up-right\"></use></svg><span>Open in new tab</span></a>"
+			+ "<a class=\"btn btn--standard demo-embed__source\" href=\"https://github.com/x\" target=\"_blank\" rel=\"noopener\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-code-slash\"></use></svg><span>View source</span></a></div>"
+			+ "<p class=\"demo-embed__note\">Nothing loads until you click. The demo then downloads about 4.5 MB.</p></div></figure>",
+			html);
+	}
+
+	[Fact]
+	public void RenderOutputWithoutOptionalPartsIsStable()
+	{
+		DemoEmbed embed = new("https://apps.example.com/", "Demo", null, 480, false, 0);
+
+		var html = DemoShortcode.Render(embed);
+
+		Assert.Equal(
+			"<figure class=\"demo-embed\" data-demo-src=\"https://apps.example.com/\" data-demo-title=\"Demo\" data-demo-theme=\"false\" style=\"--demo-height: 480px\">"
+			+ "<div class=\"demo-embed__poster\"><p class=\"demo-embed__eyebrow\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-lightning-charge\"></use></svg>Interactive demo · Uno Platform WebAssembly</p>"
+			+ "<p class=\"demo-embed__title\">Demo</p>"
+			+ "<div class=\"demo-embed__actions\"><button type=\"button\" class=\"btn btn--accent demo-embed__run\" hidden><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-play-fill\"></use></svg><span>Run interactive demo</span></button>"
+			+ "<a class=\"btn btn--standard demo-embed__open\" href=\"https://apps.example.com/\" target=\"_blank\" rel=\"noopener\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-box-arrow-up-right\"></use></svg><span>Open in new tab</span></a></div>"
+			+ "<p class=\"demo-embed__note\">Nothing loads until you click.</p></div></figure>",
+			html);
+	}
+
 	private sealed class FixedCatalogProvider(DemoCatalog? catalog) : IDemoCatalogProvider
 	{
 		public DemoCatalog? Current => catalog;
