@@ -1,0 +1,49 @@
+@page "/Colophon"
+@model MZikmund.Web.Pages.ColophonModel
+@{
+	MetaTags.Title = "Colophon";
+	MetaTags.Description = "How mzikmund.dev is built: .NET 10, Razor Pages, a Fluent design system, Azure hosting and a companion Uno Platform app.";
+}
+
+<div class="page-header">
+	<h1 class="page-header__title">Colophon</h1>
+	<p class="page-header__lead">Every site is a pile of decisions. Here is the pile for this one, in case you are curious, or about to copy it (please do, it is open source).</p>
+</div>
+
+<div class="colophon">
+	<ul class="colophon__list" role="list">
+		@foreach (var item in Model.Items)
+		{
+			<li class="colophon-card">
+				<span class="colophon-card__icon" aria-hidden="true">
+					<svg class="icon"><use href="#@item.IconId"></use></svg>
+				</span>
+				<div class="colophon-card__body">
+					<h2 class="colophon-card__title">@item.Title</h2>
+					<p class="colophon-card__text">@item.Text</p>
+					<ul class="colophon-card__tags" role="list" aria-label="Technologies">
+						@foreach (var tag in item.Tags)
+						{
+							<li class="badge badge--subtle">@tag</li>
+						}
+					</ul>
+				</div>
+			</li>
+		}
+	</ul>
+
+	<section class="contact-card" aria-labelledby="colophon-source">
+		<span class="contact-card__icon" aria-hidden="true">
+			<svg class="icon"><use href="#i-github"></use></svg>
+		</span>
+		<div class="contact-card__text">
+			<h2 class="contact-card__title" id="colophon-source">Read the source</h2>
+			<p class="contact-card__description">The whole site, the app and this very page live in one repository. Found a bug or a typo? Pull requests are welcome.</p>
+		</div>
+		<a class="btn btn--accent" href="@ColophonModel.SourceUrl" target="_blank" rel="noopener">
+			<svg class="icon" aria-hidden="true"><use href="#i-github"></use></svg>MartinZikmund/mzikmund<span class="visually-hidden"> (opens in a new tab)</span>
+		</a>
+	</section>
+
+	<p class="page-note">Looking for the machine-readable version of this site? There is an <a href="/llms.txt">llms.txt</a> too.</p>
+</div>
