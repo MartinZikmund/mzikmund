@@ -89,9 +89,10 @@ void ConfigureServices(IServiceCollection services, IConfiguration configuration
 		options.AddPolicy("WasmAppPolicy",
 			policy =>
 			{
-				policy.WithOrigins(
-					siteConfiguration.General.WasmAppUrl.AbsoluteUri.TrimEnd('/'),
-					"https://mzikmund.app")
+				WasmAppOrigins origins = new(
+					[siteConfiguration.General.WasmAppUrl.AbsoluteUri, "https://mzikmund.app"],
+					siteConfiguration.General.WasmAppPreviewHost);
+				policy.SetIsOriginAllowed(origins.IsAllowed)
 					.AllowAnyMethod()
 					.AllowAnyHeader()
 					.AllowCredentials();
