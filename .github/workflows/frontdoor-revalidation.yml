@@ -1,0 +1,134 @@
+# Keeps the Azure Front Door managed certificates on the root domains renewing.
+#
+# Front Door can only revalidate subdomains on its own (through their CNAME). Root domains such as
+# mzikmund.dev drop into "PendingRevalidation" once the CA's domain-validation reuse window runs out
+# (199 days at DigiCert since March 2026, shrinking further from 2027), and Azure sends no
+# notification. This job regenerates the validation token and writes it into the domain's Azure DNS
+# zone, then opens an issue if any certificate still gets close to expiring.
+name: Front Door certificate revalidation
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+  issues: write
+
+concurrency:
+  group: frontdoor-revalidation
+  cancel-in-progress: false
+
+env:
+  RESOURCE_GROUP: mzikmund
+  PROFILE: frontdoor-mzikmund
+  API: "2024-02-01"
+  WARN_DAYS: 14
+
+jobs:
+  revalidate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2
+        with:
+          client-id: ${{ secrets.FRONTDOOR_AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.FRONTDOOR_AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.FRONTDOOR_AZURE_SUBSCRIPTION_ID }}
+
+      - name: Revalidate domains pending revalidation
+        id: revalidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The repo is public, so its logs are too: never print resource IDs, and mask the
+          # subscription ID in case an az error echoes a URL.
+          sub=$(az account show --query id -o tsv)
+          echo "::add-mask::$sub"
+          profile="https://management.azure.com/subscriptions/$sub/resourceGroups/$RESOURCE_GROUP/providers/Microsoft.Cdn/profiles/$PROFILE"
+
+          az rest --method get --url "$profile/customDomains?api-version=$API" \
+            --query "value[].[name, properties.hostName, properties.domainValidationState, properties.azureDnsZone.id]" -o tsv > domains.tsv
+          cut -f2,3 domains.tsv
+
+          hosts=()
+          while IFS=$'\t' read -r name host state zone; do
+            hosts+=("$host")
+            if [ "$state" != "PendingRevalidation" ]; then
+              continue
+            fi
+            if [ -z "$zone" ] || [ "$zone" = "None" ]; then
+              echo "::warning::$host needs revalidation but has no Azure DNS zone linked; fix it in the portal."
+              continue
+            fi
+
+            zone_name="${zone##*/}"
+            if [ "$host" = "$zone_name" ]; then
+              record="_dnsauth"
+            else
+              record="_dnsauth.${host%.$zone_name}"
+            fi
+            txt_url="https://management.azure.com$zone/TXT/$record?api-version=2018-05-01"
+            current=$(az rest --method get --url "$txt_url" --query "properties.TXTRecords[0].value[0]" -o tsv 2>/dev/null || true)
+
+            echo "::notice::Revalidating $host"
+            az rest --method post --url "$profile/customDomains/$name/refreshValidationToken?api-version=$API" --output none
+
+            # The regenerated token can take a moment to show up on the domain.
+            token=""
+            for attempt in $(seq 1 20); do
+              token=$(az rest --method get --url "$profile/customDomains/$name?api-version=$API" \
+                --query "properties.validationProperties.validationToken" -o tsv)
+              if [ -n "$token" ] && [ "$token" != "$current" ]; then
+                break
+              fi
+              sleep 15
+            done
+            if [ -z "$token" ] || [ "$token" = "$current" ]; then
+              echo "::error::No new validation token for $host"
+              exit 1
+            fi
+
+            az rest --method put --url "$txt_url" \
+              --body "{\"properties\":{\"TTL\":3600,\"TXTRecords\":[{\"value\":[\"$token\"]}]}}" --output none
+            echo "::notice::Wrote a new validation token to $record.$zone_name"
+          done < domains.tsv
+
+          printf '%s\n' "${hosts[@]}" > hosts.txt
+
+      - name: Check certificate expiry
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          now=$(date -u +%s)
+          report=""
+          while read -r host; do
+            end=$(echo | openssl s_client -connect "$host:443" -servername "$host" 2>/dev/null \
+              | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2 || true)
+            if [ -z "$end" ]; then
+              report+="- \`$host\`: no certificate could be read\n"
+              continue
+            fi
+            days=$(( ($(date -u -d "$end" +%s) - now) / 86400 ))
+            echo "$host: $days days left ($end)"
+            if [ "$days" -lt "$WARN_DAYS" ]; then
+              report+="- \`$host\`: expires $end ($days days left)\n"
+            fi
+          done < hosts.txt
+
+          if [ -z "$report" ]; then
+            exit 0
+          fi
+
+          title="Front Door certificate expiring soon"
+          if gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq '.[0].number' | grep -q .; then
+            echo "An issue is already open."
+            exit 0
+          fi
+
+          body=$(printf "The scheduled revalidation could not keep these certificates fresh:\n\n%b\nCheck **Front Door > Domains** in the Azure portal. A domain stuck in *Pending revalidation* needs its \`_dnsauth\` TXT record updated with a regenerated token.\n\nRun: %s/%s/actions/runs/%s" "$report" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
+          exit 1
