@@ -1,4 +1,4 @@
-using System.Text;
+using MZikmund.Shared.Speaking;
 
 namespace MZikmund.Web.Core.Features.Speaking;
 
@@ -42,25 +42,5 @@ public static class SpeakingOverviewBuilder
 	}
 
 	/// <summary>URL-friendly topic key: ".NET" becomes "dotnet", "C#" becomes "csharp".</summary>
-	public static string ToSlug(string topic)
-	{
-		var normalized = topic.Trim().ToLowerInvariant()
-			.Replace("c#", "csharp", StringComparison.Ordinal)
-			.Replace(".net", "dotnet", StringComparison.Ordinal);
-
-		StringBuilder slug = new(normalized.Length);
-		foreach (var character in normalized)
-		{
-			if (char.IsAsciiLetterOrDigit(character))
-			{
-				slug.Append(character);
-			}
-			else if (slug.Length > 0 && slug[^1] != '-')
-			{
-				slug.Append('-');
-			}
-		}
-
-		return slug.ToString().TrimEnd('-');
-	}
+	public static string ToSlug(string topic) => TalkTopicSlug.From(topic);
 }
