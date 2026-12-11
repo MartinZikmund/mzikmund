@@ -1,8 +1,8 @@
-using System.Text.RegularExpressions;
+using System.Text.Json;
 
 namespace MZikmund.Web.Tests.Infrastructure;
 
-public partial class AdsTxtTests
+public class AdsTxtTests
 {
 	private static readonly string WebRoot = FindWebProjectDirectory();
 
@@ -11,13 +11,15 @@ public partial class AdsTxtTests
 	[InlineData("app-ads.txt")]
 	public void SellerFile_ListsThePublisherUsedByTheAdScript(string fileName)
 	{
-		var headScripts = File.ReadAllText(Path.Combine(WebRoot, "Pages", "Shared", "_HeadScriptsPartial.cshtml"));
-		var publisher = PublisherPattern().Match(headScripts).Groups[1].Value;
+		using var settings = JsonDocument.Parse(
+			File.ReadAllText(Path.Combine(WebRoot, "appsettings.json")),
+			new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
+		var client = settings.RootElement.GetProperty("Ads").GetProperty("Client").GetString() ?? "";
 
 		var lines = File.ReadAllLines(Path.Combine(WebRoot, "wwwroot", fileName));
 
-		Assert.NotEmpty(publisher);
-		Assert.Contains($"google.com, pub-{publisher}, DIRECT, f08c47fec0942fa0", lines);
+		Assert.StartsWith("ca-pub-", client);
+		Assert.Contains($"google.com, {client["ca-".Length..]}, DIRECT, f08c47fec0942fa0", lines);
 	}
 
 	private static string FindWebProjectDirectory()
@@ -36,7 +38,4 @@ public partial class AdsTxtTests
 
 		throw new DirectoryNotFoundException("Could not locate src/web/MZikmund.Web from the test output folder.");
 	}
-
-	[GeneratedRegex(@"client=ca-pub-(\d+)")]
-	private static partial Regex PublisherPattern();
 }
