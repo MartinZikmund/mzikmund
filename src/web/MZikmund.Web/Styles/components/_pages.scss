@@ -69,7 +69,6 @@
   .colophon {
     display: grid;
     gap: var(--mz-space-6);
-    max-width: var(--mz-container-narrow);
   }
 
   .colophon__list {
@@ -78,6 +77,10 @@
     margin: 0;
     padding: 0;
     list-style: none;
+
+    @media (min-width: 56.25rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .colophon-card {
