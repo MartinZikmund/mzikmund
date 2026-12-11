@@ -19,7 +19,7 @@
       color-mix(in oklab, var(--app-accent) 60%, var(--mz-text-primary))
     );
     --mz-accent-fill-hover: color-mix(in oklab, var(--mz-accent-fill) 92%, var(--mz-card));
-    --mz-accent-fill-active: color-mix(in oklab, var(--mz-accent-fill) 85%, var(--mz-card));
+    --mz-accent-fill-active: color-mix(in oklab, var(--mz-accent-fill) 88%, var(--mz-card));
     --mz-accent-text: light-dark(
       color-mix(in oklab, var(--app-accent) 85%, var(--mz-text-primary)),
       color-mix(in oklab, var(--app-accent) 55%, var(--mz-text-primary))
