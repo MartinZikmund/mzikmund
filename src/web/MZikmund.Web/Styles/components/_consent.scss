@@ -49,6 +49,13 @@ $dark-divider: rgb(255 255 255 / 0.12);
       color: $dark-heading !important;
     }
 
+    // Button labels would otherwise inherit the grey body colour from the
+    // dialog; keep the editor's white button text.
+    .fc-button,
+    .fc-button .fc-button-label {
+      color: $dark-heading !important;
+    }
+
     // The editor's link colour is the primary accent, too dark on this
     // background; links take the heading colour and stay underlined.
     .fc-dialog a,
