@@ -14,8 +14,8 @@
 			<SolidColorBrush x:Key="MzCardSecondaryBrush" Color="#80F6F6F6" />
 
 			<SolidColorBrush x:Key="MzTextPrimaryBrush" Color="#E4000000" />
-			<SolidColorBrush x:Key="MzTextSecondaryBrush" Color="#9B000000" />
-			<SolidColorBrush x:Key="MzTextTertiaryBrush" Color="#72000000" />
+			<SolidColorBrush x:Key="MzTextSecondaryBrush" Color="#A8000000" />
+			<SolidColorBrush x:Key="MzTextTertiaryBrush" Color="#91000000" />
 			<SolidColorBrush x:Key="MzTextDisabledBrush" Color="#5C000000" />
 			<SolidColorBrush x:Key="MzTextOnAccentBrush" Color="#FFFFFFFF" />
 			<SolidColorBrush x:Key="MzTextOnAccentPressedBrush" Color="#FFFFFFFF" />
@@ -27,13 +27,18 @@
 			<SolidColorBrush x:Key="MzStrokeFocusBrush" Color="#E4000000" />
 			<SolidColorBrush x:Key="MzStrokeFocusInnerBrush" Color="#FFFFFFFF" />
 
-			<SolidColorBrush x:Key="MzAccentTextBrush" Color="#FF005A9E" />
-			<SolidColorBrush x:Key="MzAccentFillBrush" Color="#FF005A9E" />
-			<SolidColorBrush x:Key="MzAccentFillHoverBrush" Color="#FF004275" />
-			<SolidColorBrush x:Key="MzAccentFillActiveBrush" Color="#FF002642" />
-			<SolidColorBrush x:Key="MzAccentSubtleBrush" Color="#140078D4" />
-			<SolidColorBrush x:Key="MzAccentSubtleStrongBrush" Color="#290078D4" />
+			<SolidColorBrush x:Key="MzAccentTextBrush" Color="#FF005FB8" />
+			<SolidColorBrush x:Key="MzAccentFillBrush" Color="#FF005FB8" />
+			<SolidColorBrush x:Key="MzAccentFillHoverBrush" Color="#FF1A6FBF" />
+			<SolidColorBrush x:Key="MzAccentFillActiveBrush" Color="#FF2A78C3" />
+			<SolidColorBrush x:Key="MzAccentSubtleBrush" Color="#14005FB8" />
+			<SolidColorBrush x:Key="MzAccentSubtleStrongBrush" Color="#29005FB8" />
 			<SolidColorBrush x:Key="MzShimmerBrush" Color="#0A000000" />
+			<SolidColorBrush x:Key="MzSubtlePressedBrush" Color="#06000000" />
+
+			<SolidColorBrush x:Key="MzControlBrush" Color="#B3FFFFFF" />
+			<SolidColorBrush x:Key="MzControlHoverBrush" Color="#80F9F9F9" />
+			<SolidColorBrush x:Key="MzControlPressedBrush" Color="#4DF9F9F9" />
 
 			<!--  A post's publishing state as a traffic light, in Fluent's status colors.  -->
 			<SolidColorBrush x:Key="MzStatusLiveBrush" Color="#FF0F7B0F" />
@@ -44,7 +49,7 @@
 			<SolidColorBrush x:Key="MzStatusDraftBackgroundBrush" Color="#FFFDE7E9" />
 
 			<!--  Theme-invariant: badges over photography must survive any upload.  -->
-			<SolidColorBrush x:Key="MzScrimBrush" Color="#B8000000" />
+			<SolidColorBrush x:Key="MzScrimBrush" Color="#A3000000" />
 			<SolidColorBrush x:Key="MzOnScrimTextBrush" Color="#FFFFFFFF" />
 			<SolidColorBrush x:Key="MzVideoScrimBrush" Color="#40000000" />
 
@@ -62,14 +67,20 @@
 				<GradientStop Offset="1.0" Color="#24000000" />
 			</LinearGradientBrush>
 
-			<LinearGradientBrush x:Key="MzHeroGlowBrush" StartPoint="1,0" EndPoint="0.45,0.8">
-				<GradientStop Offset="0.0" Color="#260078D4" />
+			<!--  The Mica stand-in for heads without a system backdrop: two faint washes over the base,
+			      from the top corners. Linear, because Uno lacks GradientOrigin and draws an off-centre radial with a hard edge.  -->
+			<LinearGradientBrush x:Key="MzBackdropAccentBrush" StartPoint="0,0" EndPoint="0.55,0.75">
+				<GradientStop Offset="0.0" Color="#120078D4" />
 				<GradientStop Offset="1.0" Color="#000078D4" />
+			</LinearGradientBrush>
+			<LinearGradientBrush x:Key="MzBackdropVioletBrush" StartPoint="1,0" EndPoint="0.55,0.6">
+				<GradientStop Offset="0.0" Color="#0D8864C8" />
+				<GradientStop Offset="1.0" Color="#008864C8" />
 			</LinearGradientBrush>
 
 			<LinearGradientBrush x:Key="MzCardMediaEmptyBrush" StartPoint="0,0" EndPoint="1,1">
-				<GradientStop Offset="0.0" Color="#140078D4" />
-				<GradientStop Offset="0.7" Color="#000078D4" />
+				<GradientStop Offset="0.0" Color="#29005FB8" />
+				<GradientStop Offset="0.75" Color="#00005FB8" />
 			</LinearGradientBrush>
 
 			<StaticResource x:Key="ApplicationPageBackgroundThemeBrush" ResourceKey="MzBgBaseBrush" />
@@ -99,10 +110,10 @@
 			<StaticResource x:Key="AccentFillColorSecondaryBrush" ResourceKey="MzAccentFillHoverBrush" />
 			<StaticResource x:Key="AccentFillColorTertiaryBrush" ResourceKey="MzAccentFillActiveBrush" />
 			<StaticResource x:Key="SubtleFillColorSecondaryBrush" ResourceKey="MzShimmerBrush" />
-			<StaticResource x:Key="SubtleFillColorTertiaryBrush" ResourceKey="MzShimmerBrush" />
-			<StaticResource x:Key="ButtonBackground" ResourceKey="MzCardBrush" />
-			<StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="MzBgSecondaryBrush" />
-			<StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="MzBgSecondaryBrush" />
+			<StaticResource x:Key="SubtleFillColorTertiaryBrush" ResourceKey="MzSubtlePressedBrush" />
+			<StaticResource x:Key="ButtonBackground" ResourceKey="MzControlBrush" />
+			<StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="MzControlHoverBrush" />
+			<StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="MzControlPressedBrush" />
 			<StaticResource x:Key="ButtonForeground" ResourceKey="MzTextPrimaryBrush" />
 			<StaticResource x:Key="ButtonForegroundPointerOver" ResourceKey="MzTextPrimaryBrush" />
 			<StaticResource x:Key="ButtonForegroundPressed" ResourceKey="MzTextSecondaryBrush" />
@@ -133,8 +144,7 @@
 			<SolidColorBrush x:Key="MzTextSecondaryBrush" Color="#C8FFFFFF" />
 			<SolidColorBrush x:Key="MzTextTertiaryBrush" Color="#8BFFFFFF" />
 			<SolidColorBrush x:Key="MzTextDisabledBrush" Color="#5DFFFFFF" />
-			<SolidColorBrush x:Key="MzTextOnAccentBrush" Color="#FFFFFFFF" />
-			<!--  Dark hover/active fills are light; white on them fails AA. WinUI flips to black.  -->
+			<SolidColorBrush x:Key="MzTextOnAccentBrush" Color="#FF000000" />
 			<SolidColorBrush x:Key="MzTextOnAccentPressedBrush" Color="#FF000000" />
 
 			<SolidColorBrush x:Key="MzStrokeCardBrush" Color="#1A000000" />
@@ -144,13 +154,18 @@
 			<SolidColorBrush x:Key="MzStrokeFocusBrush" Color="#FFFFFFFF" />
 			<SolidColorBrush x:Key="MzStrokeFocusInnerBrush" Color="#B3000000" />
 
-			<SolidColorBrush x:Key="MzAccentTextBrush" Color="#FF76B9ED" />
-			<SolidColorBrush x:Key="MzAccentFillBrush" Color="#FF0078D4" />
-			<SolidColorBrush x:Key="MzAccentFillHoverBrush" Color="#FF429CE3" />
-			<SolidColorBrush x:Key="MzAccentFillActiveBrush" Color="#FF76B9ED" />
-			<SolidColorBrush x:Key="MzAccentSubtleBrush" Color="#1A76B9ED" />
-			<SolidColorBrush x:Key="MzAccentSubtleStrongBrush" Color="#3376B9ED" />
-			<SolidColorBrush x:Key="MzShimmerBrush" Color="#0DFFFFFF" />
+			<SolidColorBrush x:Key="MzAccentTextBrush" Color="#FF60CDFF" />
+			<SolidColorBrush x:Key="MzAccentFillBrush" Color="#FF60CDFF" />
+			<SolidColorBrush x:Key="MzAccentFillHoverBrush" Color="#FF5ABCE9" />
+			<SolidColorBrush x:Key="MzAccentFillActiveBrush" Color="#FF53AAD2" />
+			<SolidColorBrush x:Key="MzAccentSubtleBrush" Color="#1A60CDFF" />
+			<SolidColorBrush x:Key="MzAccentSubtleStrongBrush" Color="#3360CDFF" />
+			<SolidColorBrush x:Key="MzShimmerBrush" Color="#0FFFFFFF" />
+			<SolidColorBrush x:Key="MzSubtlePressedBrush" Color="#0BFFFFFF" />
+
+			<SolidColorBrush x:Key="MzControlBrush" Color="#0FFFFFFF" />
+			<SolidColorBrush x:Key="MzControlHoverBrush" Color="#15FFFFFF" />
+			<SolidColorBrush x:Key="MzControlPressedBrush" Color="#08FFFFFF" />
 
 			<!--  A post's publishing state as a traffic light, in Fluent's status colors.  -->
 			<SolidColorBrush x:Key="MzStatusLiveBrush" Color="#FF6CCB5F" />
@@ -160,7 +175,7 @@
 			<SolidColorBrush x:Key="MzStatusDraftBrush" Color="#FFFF99A4" />
 			<SolidColorBrush x:Key="MzStatusDraftBackgroundBrush" Color="#FF442726" />
 
-			<SolidColorBrush x:Key="MzScrimBrush" Color="#B8000000" />
+			<SolidColorBrush x:Key="MzScrimBrush" Color="#A3000000" />
 			<SolidColorBrush x:Key="MzOnScrimTextBrush" Color="#FFFFFFFF" />
 			<SolidColorBrush x:Key="MzVideoScrimBrush" Color="#40000000" />
 
@@ -177,14 +192,18 @@
 				<GradientStop Offset="1.0" Color="#24000000" />
 			</LinearGradientBrush>
 
-			<LinearGradientBrush x:Key="MzHeroGlowBrush" StartPoint="1,0" EndPoint="0.45,0.8">
-				<GradientStop Offset="0.0" Color="#3376B9ED" />
-				<GradientStop Offset="1.0" Color="#0076B9ED" />
+			<LinearGradientBrush x:Key="MzBackdropAccentBrush" StartPoint="0,0" EndPoint="0.55,0.75">
+				<GradientStop Offset="0.0" Color="#1260CDFF" />
+				<GradientStop Offset="1.0" Color="#0060CDFF" />
+			</LinearGradientBrush>
+			<LinearGradientBrush x:Key="MzBackdropVioletBrush" StartPoint="1,0" EndPoint="0.55,0.6">
+				<GradientStop Offset="0.0" Color="#0DAA82FF" />
+				<GradientStop Offset="1.0" Color="#00AA82FF" />
 			</LinearGradientBrush>
 
 			<LinearGradientBrush x:Key="MzCardMediaEmptyBrush" StartPoint="0,0" EndPoint="1,1">
-				<GradientStop Offset="0.0" Color="#1A76B9ED" />
-				<GradientStop Offset="0.7" Color="#0076B9ED" />
+				<GradientStop Offset="0.0" Color="#3360CDFF" />
+				<GradientStop Offset="0.75" Color="#0060CDFF" />
 			</LinearGradientBrush>
 
 			<StaticResource x:Key="ApplicationPageBackgroundThemeBrush" ResourceKey="MzBgBaseBrush" />
@@ -214,10 +233,10 @@
 			<StaticResource x:Key="AccentFillColorSecondaryBrush" ResourceKey="MzAccentFillHoverBrush" />
 			<StaticResource x:Key="AccentFillColorTertiaryBrush" ResourceKey="MzAccentFillActiveBrush" />
 			<StaticResource x:Key="SubtleFillColorSecondaryBrush" ResourceKey="MzShimmerBrush" />
-			<StaticResource x:Key="SubtleFillColorTertiaryBrush" ResourceKey="MzShimmerBrush" />
-			<StaticResource x:Key="ButtonBackground" ResourceKey="MzCardBrush" />
-			<StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="MzBgTertiaryBrush" />
-			<StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="MzBgTertiaryBrush" />
+			<StaticResource x:Key="SubtleFillColorTertiaryBrush" ResourceKey="MzSubtlePressedBrush" />
+			<StaticResource x:Key="ButtonBackground" ResourceKey="MzControlBrush" />
+			<StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="MzControlHoverBrush" />
+			<StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="MzControlPressedBrush" />
 			<StaticResource x:Key="ButtonForeground" ResourceKey="MzTextPrimaryBrush" />
 			<StaticResource x:Key="ButtonForegroundPointerOver" ResourceKey="MzTextPrimaryBrush" />
 			<StaticResource x:Key="ButtonForegroundPressed" ResourceKey="MzTextSecondaryBrush" />
@@ -265,6 +284,11 @@
 			<StaticResource x:Key="MzAccentSubtleBrush" ResourceKey="SystemColorWindowColorBrush" />
 			<StaticResource x:Key="MzAccentSubtleStrongBrush" ResourceKey="SystemColorWindowColorBrush" />
 			<StaticResource x:Key="MzShimmerBrush" ResourceKey="SystemColorWindowColorBrush" />
+			<StaticResource x:Key="MzSubtlePressedBrush" ResourceKey="SystemColorWindowColorBrush" />
+
+			<StaticResource x:Key="MzControlBrush" ResourceKey="SystemColorButtonFaceColorBrush" />
+			<StaticResource x:Key="MzControlHoverBrush" ResourceKey="SystemColorButtonFaceColorBrush" />
+			<StaticResource x:Key="MzControlPressedBrush" ResourceKey="SystemColorButtonFaceColorBrush" />
 
 			<!--  System colors carry no state here, so the badge label does.  -->
 			<StaticResource x:Key="MzStatusLiveBrush" ResourceKey="SystemColorWindowTextColorBrush" />
@@ -281,7 +305,8 @@
 			<StaticResource x:Key="MzControlElevationBorderBrush" ResourceKey="SystemColorWindowTextColorBrush" />
 			<StaticResource x:Key="MzAccentControlElevationBorderBrush" ResourceKey="SystemColorWindowTextColorBrush" />
 			<StaticResource x:Key="MzCardMediaEmptyBrush" ResourceKey="SystemColorWindowColorBrush" />
-			<StaticResource x:Key="MzHeroGlowBrush" ResourceKey="SystemColorWindowColorBrush" />
+			<SolidColorBrush x:Key="MzBackdropAccentBrush" Color="Transparent" />
+			<SolidColorBrush x:Key="MzBackdropVioletBrush" Color="Transparent" />
 
 			<!--  SystemAccentColor* is redirected theme-invariantly at the root (below) so no stock style
 			      can pull in the personalization accent. Without an override here that hardcoded ramp
@@ -299,13 +324,13 @@
 	</ResourceDictionary.ThemeDictionaries>
 
 	<!--  Accent ramp: theme-invariant and hard-coded. Never bind to SystemAccentColor*.  -->
-	<Color x:Key="MzAccentLight3">#FFA6D8FF</Color>
-	<Color x:Key="MzAccentLight2">#FF76B9ED</Color>
-	<Color x:Key="MzAccentLight1">#FF429CE3</Color>
+	<Color x:Key="MzAccentLight3">#FF99EBFF</Color>
+	<Color x:Key="MzAccentLight2">#FF60CDFF</Color>
+	<Color x:Key="MzAccentLight1">#FF0093F9</Color>
 	<Color x:Key="MzAccent">#FF0078D4</Color>
-	<Color x:Key="MzAccentDark1">#FF005A9E</Color>
-	<Color x:Key="MzAccentDark2">#FF004275</Color>
-	<Color x:Key="MzAccentDark3">#FF002642</Color>
+	<Color x:Key="MzAccentDark1">#FF005FB8</Color>
+	<Color x:Key="MzAccentDark2">#FF003E92</Color>
+	<Color x:Key="MzAccentDark3">#FF001A68</Color>
 
 	<!--  Replaces the personalization accent so no stock style can drag in the user's colour.  -->
 	<StaticResource x:Key="SystemAccentColor" ResourceKey="MzAccent" />

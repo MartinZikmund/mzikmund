@@ -2,6 +2,7 @@
 using Humanizer;
 using Microsoft.UI.Xaml.Media.Imaging;
 using MZikmund.DataContracts.Blog;
+using MZikmund.Services.Localization;
 using MZikmund.Web.Core.Services;
 
 namespace MZikmund.ViewModels.Items;
@@ -18,7 +19,13 @@ public sealed class PostListItemViewModel : ObservableObject, ICardItem
 		// empty line it never draws, which pushes the card past its grid cell.
 		CardSummary = markdownConverter.ToPlainText(item.Abstract).Trim();
 		CardMeta = FormatCardMeta(item.PublishedDate ?? item.LastModifiedDate);
-		CardBadges = item.Categories.Select(category => category.DisplayName).ToArray();
+		CardSecondaryMeta = item.ReadingTimeMinutes > 0 ?
+			string.Format(CultureInfo.CurrentCulture, Localizer.Instance.GetString("MinReadFormat"), item.ReadingTimeMinutes) :
+			"";
+
+		// One chip keeps the footer on a single line; the post itself lists the rest.
+		CardBadge = item.Categories.FirstOrDefault()?.DisplayName ?? "";
+		CardMoreBadges = item.Categories.Length > 1 ? $"+{item.Categories.Length - 1}" : "";
 	}
 
 	public PostListItem Item { get; }
@@ -36,7 +43,17 @@ public sealed class PostListItemViewModel : ObservableObject, ICardItem
 
 	public string CardMeta { get; }
 
-	public IReadOnlyList<string> CardBadges { get; }
+	public string CardSecondaryMeta { get; }
+
+	public bool HasCardSecondaryMeta => CardSecondaryMeta.Length > 0;
+
+	public string CardBadge { get; }
+
+	public bool HasCardBadge => CardBadge.Length > 0;
+
+	public string CardMoreBadges { get; }
+
+	public bool HasCardMoreBadges => CardMoreBadges.Length > 0;
 
 	public bool IsVideo => false;
 

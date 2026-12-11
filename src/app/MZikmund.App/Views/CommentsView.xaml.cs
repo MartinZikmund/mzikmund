@@ -139,9 +139,6 @@ public sealed partial class CommentsView : UserControl
 	public static Style UpvoteStyle(bool hasUpvoted) =>
 		(Style)Application.Current.Resources[hasUpvoted ? "MzAccentSubtleButtonSmallStyle" : "MzSubtleButtonSmallStyle"];
 
-	public static string UpvoteGlyph(bool hasUpvoted) =>
-		(string)Application.Current.Resources[hasUpvoted ? "MzGlyphArrowUpFilled" : "MzGlyphArrowUp"];
-
 	public static Visibility HasReplies(int replyCount, bool hasMoreReplies) =>
 		replyCount > 0 || hasMoreReplies ? Visibility.Visible : Visibility.Collapsed;
 

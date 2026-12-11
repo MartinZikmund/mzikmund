@@ -3,6 +3,9 @@ using CommunityToolkit.WinUI;
 using CommunityToolkit.WinUI.Media;
 using Microsoft.UI.Xaml.Controls;
 using Windows.UI;
+#else
+using System.Numerics;
+using Microsoft.UI.Xaml.Media;
 #endif
 using Microsoft.UI.Xaml;
 
@@ -23,8 +26,9 @@ public enum MzElevationLevel
 }
 
 /// <summary>
-/// Attached property that applies a Fluent elevation shadow on Windows. Every level pairs with a
-/// 1px stroke in the design, so other heads are a no-op and the stroke alone carries the hierarchy.
+/// Attached property that applies a Fluent elevation shadow. Windows gets the exact Fluent
+/// values from a composition drop shadow. Uno's compositor has no drop shadow, so the other heads
+/// approximate each level with a <c>ThemeShadow</c> at a matching depth.
 /// </summary>
 public static class MzElevation
 {
@@ -52,6 +56,25 @@ public static class MzElevation
 		element.ActualThemeChanged -= OnActualThemeChanged;
 		element.ActualThemeChanged += OnActualThemeChanged;
 		Apply(element);
+#else
+		if (d is not UIElement element)
+		{
+			return;
+		}
+
+		var depth = (MzElevationLevel)e.NewValue switch
+		{
+			MzElevationLevel.Layer => 2f,
+			MzElevationLevel.Control => 2f,
+			MzElevationLevel.Card => 8f,
+			MzElevationLevel.Tooltip => 16f,
+			MzElevationLevel.Flyout => 32f,
+			MzElevationLevel.Dialog => 64f,
+			_ => 0f,
+		};
+
+		element.Shadow = depth > 0 ? new ThemeShadow() : null;
+		element.Translation = new Vector3(0, 0, depth);
 #endif
 	}
 

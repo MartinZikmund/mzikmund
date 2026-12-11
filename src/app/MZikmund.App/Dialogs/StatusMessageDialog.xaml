@@ -15,19 +15,19 @@
         </Grid.ColumnDefinitions>
         <Grid VerticalAlignment="Top">
             <FontIcon
-                FontFamily="{StaticResource MzIconFontFamily}"
+                FontFamily="{ThemeResource SymbolThemeFontFamily}"
                 FontSize="28"
                 Foreground="{ThemeResource MzAccentTextBrush}"
                 Glyph="{StaticResource MzGlyphInfo}"
                 Visibility="{x:Bind dialogs:StatusMessageDialog.IsType(ViewModel.DialogType, models:StatusMessageDialogType.Information)}" />
             <FontIcon
-                FontFamily="{StaticResource MzIconFontFamily}"
+                FontFamily="{ThemeResource SymbolThemeFontFamily}"
                 FontSize="28"
                 Foreground="{ThemeResource SystemFillColorCautionBrush}"
                 Glyph="{StaticResource MzGlyphWarning}"
                 Visibility="{x:Bind dialogs:StatusMessageDialog.IsType(ViewModel.DialogType, models:StatusMessageDialogType.Warning)}" />
             <FontIcon
-                FontFamily="{StaticResource MzIconFontFamily}"
+                FontFamily="{ThemeResource SymbolThemeFontFamily}"
                 FontSize="28"
                 Foreground="{ThemeResource SystemFillColorCriticalBrush}"
                 Glyph="{StaticResource MzGlyphError}"

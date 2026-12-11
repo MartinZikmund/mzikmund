@@ -6,7 +6,7 @@
     xmlns:extensions="using:MZikmund.Extensions.Xaml"
     xmlns:local="using:MZikmund.Views"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    Background="{ThemeResource MzBgBaseBrush}"
+    Background="Transparent"
     mc:Ignorable="d">
 
     <ScrollViewer>
@@ -15,7 +15,7 @@
                 <StackPanel Style="{StaticResource MzPageHeaderPanelStyle}">
                     <TextBlock
                         x:Name="PageTitle"
-                        Style="{StaticResource MzTitleTextStyle}"
+                        Style="{StaticResource MzTitleLargeTextStyle}"
                         Text="{x:Bind ViewModel.Title}" />
                     <TextBlock Style="{StaticResource MzLeadTextStyle}" Text="{extensions:Localize Key=ContactLead}" />
                 </StackPanel>
@@ -119,7 +119,7 @@
                         <AdaptiveTrigger MinWindowWidth="768" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <Setter Target="PageTitle.Style" Value="{StaticResource MzTitleWideTextStyle}" />
+                        <Setter Target="PageTitle.Style" Value="{StaticResource MzTitleLargeWideTextStyle}" />
                         <Setter Target="PageRoot.Padding" Value="{StaticResource MzPagePaddingWide}" />
                     </VisualState.Setters>
                 </VisualState>

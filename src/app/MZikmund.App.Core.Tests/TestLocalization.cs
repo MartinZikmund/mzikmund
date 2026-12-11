@@ -27,6 +27,7 @@ internal static class TestLocalization
 			["CountdownHours"] = "{0}h {1}m",
 			["CountdownMinutes"] = "{0}m {1}s",
 			["CountdownSeconds"] = "{0}s",
+			["MinReadFormat"] = "{0} min read",
 		};
 
 		public LocalizedString this[string name] => new(name, Strings.GetValueOrDefault(name, name));

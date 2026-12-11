@@ -276,9 +276,6 @@
   <data name="Videos" xml:space="preserve">
     <value>Videa</value>
   </data>
-  <data name="ReadMore" xml:space="preserve">
-    <value>Číst dál</value>
-  </data>
   <data name="Retry" xml:space="preserve">
     <value>Zkusit znovu</value>
   </data>
@@ -292,10 +289,7 @@
     <value>Momentálně tu není nic publikováno. Zkuste to prosím později.</value>
   </data>
   <data name="BlogLead" xml:space="preserve">
-    <value>Články o .NET, Windows a multiplatformním vývoji.</value>
-  </data>
-  <data name="WatchOnYouTube" xml:space="preserve">
-    <value>Přehrát na YouTube</value>
+    <value>Myšlenky, nápady a návody ze světa vývoje softwaru</value>
   </data>
   <data name="Id" xml:space="preserve">
     <value>Id</value>
@@ -369,11 +363,8 @@
   <data name="SaveFailed" xml:space="preserve">
     <value>Uložení se nezdařilo</value>
   </data>
-  <data name="HeroEyebrow" xml:space="preserve">
-    <value>Open-source vývojář a řečník</value>
-  </data>
   <data name="HeroLead" xml:space="preserve">
-    <value>Tvořím multiplatformní aplikace v .NET a Uno Platform, přispívám do open source a sdílím, co se cestou naučím.</value>
+    <value>Nezávislý .NET vývojář z Prahy. Pomáhám stavět Uno Platform, přednáším na konferencích jako NDC a Techorama a píšu i natáčím o tom, co se cestou naučím.</value>
   </data>
   <data name="ReadTheBlog" xml:space="preserve">
     <value>Číst blog</value>
@@ -382,7 +373,7 @@
     <value>Nejnovější články</value>
   </data>
   <data name="LatestPostsSubtitle" xml:space="preserve">
-    <value>Postřehy o .NET, Uno Platform a open source</value>
+    <value>Poznámky o .NET, Uno Platform a open source</value>
   </data>
   <data name="ViewAllPosts" xml:space="preserve">
     <value>Všechny články</value>
@@ -391,7 +382,7 @@
     <value>Nejnovější videa</value>
   </data>
   <data name="LatestVideosSubtitle" xml:space="preserve">
-    <value>Moje nejnovější videa na YouTube</value>
+    <value>Návody a přednášky z mého YouTube kanálu</value>
   </data>
   <data name="ViewAllVideos" xml:space="preserve">
     <value>Všechna videa</value>
@@ -737,5 +728,41 @@
   </data>
   <data name="ChangeNameTitle" xml:space="preserve">
     <value>Změna jména</value>
+  </data>
+  <data name="HeroGreeting" xml:space="preserve">
+    <value>Ahoj, jsem</value>
+  </data>
+  <data name="HeroFactMaintainer" xml:space="preserve">
+    <value>Maintainer Uno Platform</value>
+  </data>
+  <data name="HeroFactSpeaker" xml:space="preserve">
+    <value>Konferenční řečník</value>
+  </data>
+  <data name="GetInTouch" xml:space="preserve">
+    <value>Ozvěte se</value>
+  </data>
+  <data name="Apps" xml:space="preserve">
+    <value>Aplikace</value>
+  </data>
+  <data name="PathAppsText" xml:space="preserve">
+    <value>Aplikace, které tvořím pro Windows i další platformy</value>
+  </data>
+  <data name="PathYouTubeText" xml:space="preserve">
+    <value>Odebírejte můj kanál a neunikne vám žádné video</value>
+  </data>
+  <data name="PathGitHubText" xml:space="preserve">
+    <value>Moje aplikace, knihovny a experimenty</value>
+  </data>
+  <data name="PathRssText" xml:space="preserve">
+    <value>Nové články rovnou do vaší čtečky</value>
+  </data>
+  <data name="HomeCtaTitle" xml:space="preserve">
+    <value>Pracujete na něčem v .NET nebo Uno Platform?</value>
+  </data>
+  <data name="HomeCtaText" xml:space="preserve">
+    <value>Věnuji se konzultacím, vývoji i přednášení. Napište mi, na čem pracujete.</value>
+  </data>
+  <data name="MinReadFormat" xml:space="preserve">
+    <value>{0} min čtení</value>
   </data>
 </root>

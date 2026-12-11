@@ -31,14 +31,15 @@
 			EntryPoint="$targetentrypoint$">
 			<uap:VisualElements
 				DisplayName="ms-resource:ApplicationName"
-				Description="Martin Zikmund App">
+				Description="Martin Zikmund App"
+				BackgroundColor="transparent">
 				<uap:SplashScreen />
 				<uap:DefaultTile/>
 			</uap:VisualElements>
 			<Extensions>
 				<uap:Extension Category="windows.protocol">
 					<uap:Protocol Name="mzikmund-app">
-						<uap:Logo>Images\StoreLogo.png</uap:Logo>
+						<uap:Logo>Assets\Icons\icon_roundedStoreLogo.png</uap:Logo>
 						<uap:DisplayName>MZikmund app scheme</uap:DisplayName>
 					</uap:Protocol>
 				</uap:Extension>

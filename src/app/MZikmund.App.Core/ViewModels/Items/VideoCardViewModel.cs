@@ -28,11 +28,22 @@ public sealed class VideoCardViewModel : ICardItem
 
 	public string CardTitle => Video.Title;
 
-	public string CardSummary => Video.Description.Trim();
+	// Descriptions come with paragraph breaks, which would spend the card's few lines on blanks.
+	public string CardSummary => string.Join(' ', Video.Description.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
 	public string CardMeta { get; }
 
-	public IReadOnlyList<string> CardBadges { get; } = Array.Empty<string>();
+	public string CardSecondaryMeta => "YouTube";
+
+	public bool HasCardSecondaryMeta => true;
+
+	public string CardBadge => "";
+
+	public bool HasCardBadge => false;
+
+	public string CardMoreBadges => "";
+
+	public bool HasCardMoreBadges => false;
 
 	public bool IsVideo => true;
 }

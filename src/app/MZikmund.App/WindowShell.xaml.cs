@@ -73,6 +73,8 @@ public sealed partial class WindowShell : Page, IWindowShell
 		_associatedWindow.SystemBackdrop = new MicaBackdrop();
 		// Let Mica show through the caption and navigation band; pages keep their own opaque ground.
 		ShellRoot.Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+		BackdropAccent.Visibility = Visibility.Collapsed;
+		BackdropViolet.Visibility = Visibility.Collapsed;
 #endif
 	}
 

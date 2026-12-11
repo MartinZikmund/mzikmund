@@ -17,6 +17,18 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
+        <!--  The site's Mica stand-in for heads without a system backdrop: two faint washes over the base.  -->
+        <Rectangle
+            x:Name="BackdropAccent"
+            Grid.RowSpan="2"
+            Fill="{ThemeResource MzBackdropAccentBrush}"
+            IsHitTestVisible="False" />
+        <Rectangle
+            x:Name="BackdropViolet"
+            Grid.RowSpan="2"
+            Fill="{ThemeResource MzBackdropVioletBrush}"
+            IsHitTestVisible="False" />
+
         <Grid
             x:Name="TitleBarGrid"
             Height="48"
@@ -28,10 +40,10 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
             <Image
-                Width="20"
-                Height="20"
+                Height="16"
                 VerticalAlignment="Center"
-                Source="ms-appx:///Assets/NavigationViewLogo.png" />
+                Source="{ThemeResource MzLogoImage}"
+                Stretch="Uniform" />
             <TextBlock
                 Grid.Column="1"
                 VerticalAlignment="Center"
@@ -142,7 +154,8 @@
                     Visibility="{x:Bind ViewModel.IsLoggedIn, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
             </mux:NavigationView.FooterMenuItems>
 
-            <Grid>
+            <!--  The minimal pane floats its menu button over the content, so the content starts below it.  -->
+            <Grid x:Name="ContentHost" Margin="0,48,0,0">
                 <Frame x:Name="InnerFrame" Navigated="InnerFrame_Navigated" />
                 <StackPanel
                     VerticalAlignment="Top"
@@ -167,6 +180,7 @@
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
                         <Setter Target="AppNavigation.PaneDisplayMode" Value="Top" />
+                        <Setter Target="ContentHost.Margin" Value="0" />
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="Compact" />

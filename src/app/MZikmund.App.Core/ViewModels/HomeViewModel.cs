@@ -32,18 +32,33 @@ public partial class HomeViewModel : PageViewModel
 
 	public override string Title => Localizer.Instance.GetString("Home");
 
-	public ObservableCollection<PostListItemViewModel> LatestPosts { get; } = new();
+	/// <summary>
+	/// Gets the newest post, which leads the section the way the site's home page does.
+	/// </summary>
+	[ObservableProperty]
+	[NotifyPropertyChangedFor(nameof(HasPosts))]
+	public partial PostListItemViewModel? LeadPost { get; set; }
 
-	public ObservableCollection<VideoCardViewModel> LatestVideos { get; } = new();
+	public bool HasPosts => LeadPost is not null;
+
+	/// <summary>
+	/// Gets the posts that share the row under <see cref="LeadPost"/>.
+	/// </summary>
+	public ObservableCollection<PostListItemViewModel> MorePosts { get; } = new();
+
+	[ObservableProperty]
+	[NotifyPropertyChangedFor(nameof(HasVideos))]
+	public partial VideoCardViewModel? LeadVideo { get; set; }
+
+	public bool HasVideos => LeadVideo is not null;
+
+	public ObservableCollection<VideoCardViewModel> MoreVideos { get; } = new();
 
 	[ObservableProperty]
 	public partial bool IsLoadingPosts { get; set; }
 
 	[ObservableProperty]
 	public partial bool HasPostsError { get; set; }
-
-	[ObservableProperty]
-	public partial bool HasVideos { get; set; }
 
 	public override async void ViewNavigatedTo(object? parameter)
 	{
@@ -67,10 +82,12 @@ public partial class HomeViewModel : PageViewModel
 			var response = await _api.GetPostsAsync(1);
 			if (response.Content is { } content)
 			{
-				LatestPosts.Clear();
-				foreach (var post in content.Data.Take(LatestCount))
+				var posts = content.Data.Take(LatestCount).Select(post => new PostListItemViewModel(post, _markdownConverter)).ToArray();
+				LeadPost = posts.FirstOrDefault();
+				MorePosts.Clear();
+				foreach (var post in posts.Skip(1))
 				{
-					LatestPosts.Add(new PostListItemViewModel(post, _markdownConverter));
+					MorePosts.Add(post);
 				}
 			}
 			else
@@ -97,10 +114,12 @@ public partial class HomeViewModel : PageViewModel
 			var response = await _api.GetLatestVideosAsync(LatestCount);
 			if (response.Content is { } videos)
 			{
-				LatestVideos.Clear();
-				foreach (var video in videos.Take(LatestCount))
+				var cards = videos.Take(LatestCount).Select(video => new VideoCardViewModel(video)).ToArray();
+				LeadVideo = cards.FirstOrDefault();
+				MoreVideos.Clear();
+				foreach (var card in cards.Skip(1))
 				{
-					LatestVideos.Add(new VideoCardViewModel(video));
+					MoreVideos.Add(card);
 				}
 			}
 		}
@@ -109,8 +128,6 @@ public partial class HomeViewModel : PageViewModel
 			// Videos are a bonus strip; the page stays useful without them.
 			_logger.LogWarning(ex, "Loading latest videos failed");
 		}
-
-		HasVideos = LatestVideos.Count > 0;
 	}
 
 	public void OpenPost(Guid postId) => _navigationService.Navigate<PostViewModel>(postId);
@@ -130,6 +147,14 @@ public partial class HomeViewModel : PageViewModel
 	private void BrowseVideos() => _navigationService.Navigate<VideosViewModel>();
 
 	[RelayCommand]
-	private static async Task OpenGitHubAsync() =>
-		await Launcher.LaunchUriAsync(new Uri("https://github.com/MartinZikmund"));
+	private void BrowseContact() => _navigationService.Navigate<ContactViewModel>();
+
+	[RelayCommand]
+	private static async Task OpenLinkAsync(string? url)
+	{
+		if (Uri.TryCreate(url, UriKind.Absolute, out var uri))
+		{
+			await Launcher.LaunchUriAsync(uri);
+		}
+	}
 }
