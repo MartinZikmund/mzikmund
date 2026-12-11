@@ -1,10 +1,12 @@
 using System.Collections.Immutable;
 using System.Text.Json.Serialization;
 using MZikmund.DataContracts;
+using MZikmund.DataContracts.Apps;
 using MZikmund.DataContracts.Blobs;
 using MZikmund.DataContracts.Blog;
 using MZikmund.DataContracts.Blog.Comments;
 using MZikmund.DataContracts.Search;
+using MZikmund.DataContracts.Speaking;
 using MZikmund.DataContracts.Storage;
 using MZikmund.DataContracts.Videos;
 using Refit;
@@ -97,6 +99,17 @@ namespace MZikmund.Api.Serialization;
 [JsonSerializable(typeof(ApiResponse<SearchResponse>))]
 [JsonSerializable(typeof(SearchResultKind))]
 [JsonSerializable(typeof(SearchTopicKind))]
+
+// App types
+[JsonSerializable(typeof(AppDto))]
+[JsonSerializable(typeof(List<AppDto>))]
+[JsonSerializable(typeof(ApiResponse<List<AppDto>>))]
+[JsonSerializable(typeof(AppStoreKind))]
+
+// Speaking types
+[JsonSerializable(typeof(SpeakingDto))]
+[JsonSerializable(typeof(ApiResponse<SpeakingDto>))]
+[JsonSerializable(typeof(DateOnly))]
 
 // Comment types
 [JsonSerializable(typeof(CommentDto))]
