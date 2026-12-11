@@ -12,7 +12,7 @@ public sealed record DemoEmbed(string Source, string Title, string? Description,
 
 /// <summary>
 /// Parses, validates and renders the <c>[demo name="theming" height="480"]</c> shortcode, also <c>[demo app="hello-uno"]</c>
-/// for a standalone app and <c>[demo src="https://…"]</c> for any allow-listed one.
+/// for a standalone app and <c>[demo src="https://…"]</c> for any other https app.
 /// </summary>
 public static partial class DemoShortcode
 {
@@ -131,7 +131,7 @@ public static partial class DemoShortcode
 				sourceCode ?? (TryParseHttpsLink(demo.SourceUrl, out var manifestSource) ? manifestSource.AbsoluteUri : null));
 		}
 
-		var uri = ValidateSource(src!, options);
+		var uri = ValidateSource(src!);
 		return new(uri.AbsoluteUri, NonEmpty(title) ?? DefaultSourceTitle, NonEmpty(description), height ?? DefaultHeight, false, size ?? options.DownloadSizeMb, sourceCode);
 	}
 
@@ -182,7 +182,7 @@ public static partial class DemoShortcode
 	public static string RenderError(string message, string? extraAttributes = null) =>
 		$"<div{extraAttributes} class=\"demo-embed demo-embed--error\" role=\"note\"><strong>Demo unavailable.</strong> {Encode(message)}</div>";
 
-	private static Uri ValidateSource(string src, DemoEmbedOptions options)
+	private static Uri ValidateSource(string src)
 	{
 		if (!Uri.TryCreate(src.Trim(), UriKind.Absolute, out var uri)
 			|| !(uri.Scheme == Uri.UriSchemeHttps || (uri.Scheme == Uri.UriSchemeHttp && uri.IsLoopback)))
@@ -190,17 +190,11 @@ public static partial class DemoShortcode
 			throw new DemoShortcodeException("The demo source must be an absolute https URL.");
 		}
 
-		var allowed = options.AllowedHosts.Any(host => string.Equals(host, uri.Host, StringComparison.OrdinalIgnoreCase))
-			|| (TryGetBaseUri(options, out var baseUri) && string.Equals(baseUri.Host, uri.Host, StringComparison.OrdinalIgnoreCase));
-		if (!allowed)
-		{
-			throw new DemoShortcodeException($"Demos from \"{uri.Host}\" are not allowed. Add the host to Demos:AllowedHosts.");
-		}
-
+		// No host allow-list: only post authors write shortcodes, and post Markdown already accepts raw HTML.
 		return uri;
 	}
 
-	// Only a link, so no allow-list: it just has to be a real https address.
+	// Only a link: it just has to be a real https address.
 	private static string? ParseSourceCode(IReadOnlyDictionary<string, string> attributes)
 	{
 		if (!attributes.TryGetValue("source", out var value))

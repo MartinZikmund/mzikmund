@@ -11,11 +11,6 @@ public sealed class DemoEmbedOptions
 	public string? BaseUrl { get; set; }
 
 	/// <summary>
-	/// Hosts a <c>[demo src="…"]</c> shortcode may embed. The host of <see cref="BaseUrl"/> is always allowed.
-	/// </summary>
-	public List<string> AllowedHosts { get; set; } = new();
-
-	/// <summary>
 	/// Approximate compressed download of the demo host, shown on the placeholder. Zero hides the figure.
 	/// </summary>
 	public double DownloadSizeMb { get; set; }
