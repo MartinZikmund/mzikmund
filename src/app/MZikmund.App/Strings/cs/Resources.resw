@@ -765,4 +765,40 @@
   <data name="MinReadFormat" xml:space="preserve">
     <value>{0} min čtení</value>
   </data>
+  <data name="SearchLead" xml:space="preserve">
+    <value>Hledejte články, aplikace a témata napříč webem.</value>
+  </data>
+  <data name="SearchTheSite" xml:space="preserve">
+    <value>Hledat na webu</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Hledat články, aplikace a témata</value>
+  </data>
+  <data name="SearchTopics" xml:space="preserve">
+    <value>Štítky a kategorie</value>
+  </data>
+  <data name="SearchIdleTitle" xml:space="preserve">
+    <value>Co hledáte?</value>
+  </data>
+  <data name="SearchIdleText" xml:space="preserve">
+    <value>Napište pár slov: prohledávají se názvy, štítky i text článků a drobný překlep se odpouští.</value>
+  </data>
+  <data name="SearchNothingFoundTitle" xml:space="preserve">
+    <value>Nic nenalezeno</value>
+  </data>
+  <data name="SearchNothingFoundText" xml:space="preserve">
+    <value>Musí se shodovat každé slovo, zkuste tedy méně slov nebo obecnější výrazy.</value>
+  </data>
+  <data name="SearchResultCountFormat" xml:space="preserve">
+    <value>Výsledky pro „{1}“: {0}</value>
+  </data>
+  <data name="SearchResultCountOneFormat" xml:space="preserve">
+    <value>Jeden výsledek pro „{0}“</value>
+  </data>
+  <data name="SearchTagNameFormat" xml:space="preserve">
+    <value>Štítek {0}, články: {1}</value>
+  </data>
+  <data name="SearchCategoryNameFormat" xml:space="preserve">
+    <value>Kategorie {0}, články: {1}</value>
+  </data>
 </root>

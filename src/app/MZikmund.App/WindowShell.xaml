@@ -137,6 +137,12 @@
                 </mux:NavigationViewItem>
             </mux:NavigationView.MenuItems>
             <mux:NavigationView.FooterMenuItems>
+                <!--  The website keeps search beside the theme switch; Top mode puts footer items in the same corner.  -->
+                <mux:NavigationViewItem
+                    AutomationProperties.AutomationId="NavSearch"
+                    Content="{extensions:Localize Key=Search}"
+                    Icon="{extensions:MzFontIcon GlyphKey=MzGlyphSearch}"
+                    Tag="Search" />
                 <mux:NavigationViewItem
                     AutomationProperties.AutomationId="NavLogin"
                     Content="{extensions:Localize Key=Login}"

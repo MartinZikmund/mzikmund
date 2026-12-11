@@ -765,4 +765,40 @@
   <data name="MinReadFormat" xml:space="preserve">
     <value>{0} min read</value>
   </data>
+  <data name="SearchLead" xml:space="preserve">
+    <value>Find posts, apps and topics across the site.</value>
+  </data>
+  <data name="SearchTheSite" xml:space="preserve">
+    <value>Search the site</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Search posts, apps and topics</value>
+  </data>
+  <data name="SearchTopics" xml:space="preserve">
+    <value>Tags and categories</value>
+  </data>
+  <data name="SearchIdleTitle" xml:space="preserve">
+    <value>What are you looking for?</value>
+  </data>
+  <data name="SearchIdleText" xml:space="preserve">
+    <value>Type a few words: titles, tags and post text are all searched, and a small typo is forgiven.</value>
+  </data>
+  <data name="SearchNothingFoundTitle" xml:space="preserve">
+    <value>Nothing found</value>
+  </data>
+  <data name="SearchNothingFoundText" xml:space="preserve">
+    <value>Every word has to match, so try fewer or more general words.</value>
+  </data>
+  <data name="SearchResultCountFormat" xml:space="preserve">
+    <value>{0} results for “{1}”</value>
+  </data>
+  <data name="SearchResultCountOneFormat" xml:space="preserve">
+    <value>1 result for “{0}”</value>
+  </data>
+  <data name="SearchTagNameFormat" xml:space="preserve">
+    <value>Tag {0}, {1} posts</value>
+  </data>
+  <data name="SearchCategoryNameFormat" xml:space="preserve">
+    <value>Category {0}, {1} posts</value>
+  </data>
 </root>

@@ -28,6 +28,8 @@ internal static class TestLocalization
 			["CountdownMinutes"] = "{0}m {1}s",
 			["CountdownSeconds"] = "{0}s",
 			["MinReadFormat"] = "{0} min read",
+			["SearchResultCountFormat"] = "{0} results for “{1}”",
+			["SearchResultCountOneFormat"] = "1 result for “{0}”",
 		};
 
 		public LocalizedString this[string name] => new(name, Strings.GetValueOrDefault(name, name));
