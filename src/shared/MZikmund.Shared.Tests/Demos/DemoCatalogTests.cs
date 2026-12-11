@@ -69,6 +69,45 @@ public class DemoCatalogTests
 		Assert.Equal("First", catalog.Find("a")!.Title);
 	}
 
+	[Fact]
+	public void AppsAreLookedUpSeparately()
+	{
+		var catalog = DemoCatalog.Parse("""
+			[
+				{ "name": "theming", "title": "Theming" },
+				{ "name": "hello-uno", "kind": "app", "title": "Hello, Uno", "height": 320 },
+				{ "name": "theming", "kind": "app", "title": "Theming app" }
+			]
+			""");
+
+		Assert.Equal(DemoKind.App, catalog.FindApp("Hello-Uno")!.Kind);
+		Assert.Null(catalog.Find("hello-uno"));
+		Assert.Equal("Theming", catalog.Find("theming")!.Title);
+		Assert.Equal("Theming app", catalog.FindApp("theming")!.Title);
+		Assert.Equal(3, catalog.All.Count);
+	}
+
+	[Theory]
+	[InlineData("host")]
+	[InlineData("HOST")]
+	[InlineData(null)]
+	public void HostIsTheDefaultKind(string? kind)
+	{
+		var kindJson = kind is null ? "" : $", \"kind\": \"{kind}\"";
+		var catalog = DemoCatalog.Parse($$"""[{ "name": "a", "title": "A"{{kindJson}} }]""");
+
+		Assert.Equal(DemoKind.Host, catalog.Find("a")!.Kind);
+	}
+
+	[Fact]
+	public void UnknownKindsAreSkipped()
+	{
+		var catalog = DemoCatalog.Parse("""[{ "name": "a", "title": "A", "kind": "plugin" }, { "name": "b", "title": "B" }]""");
+
+		Assert.Equal("b", Assert.Single(catalog.All).Name);
+		Assert.Null(catalog.FindApp("a"));
+	}
+
 	[Theory]
 	[InlineData("")]
 	[InlineData("null")]

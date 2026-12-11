@@ -8,7 +8,7 @@ public class DemoShortcodeTests
 {
 	private static readonly DemoEmbedOptions Options = new()
 	{
-		BaseUrl = "https://cdn.mzikmund.dev/demos/abc123/",
+		BaseUrl = "https://cdn.mzikmund.dev/demos/",
 		AllowedHosts = ["apps.example.com"],
 		DownloadSizeMb = 4,
 	};
@@ -21,7 +21,11 @@ public class DemoShortcodeTests
 		new("easing", "Easing function playground", "Pick an easing function.", 370),
 		new("layout", "Layout playground", "Tweak StackPanel and Grid.", 412, null, 9.5),
 		new("unsafe-source", "Unsafe source", "", 300, "javascript:alert(1)"),
+		new("hello-uno", "Hello, Uno", "A tiny standalone app.", 320, HelloSource, 7.5, DemoKind.App),
+		new("odd name", "Odd", "", 300, null, null, DemoKind.App),
 	]);
+
+	private const string HelloSource = "https://example.com/mzikmund-demos/tree/abc123/standalone/hello-uno";
 
 	private readonly MarkdownConverter _converter = new(Options, new FixedCatalogProvider(Catalog));
 
@@ -31,7 +35,7 @@ public class DemoShortcodeTests
 		var html = _converter.ToHtml("Intro\r\r[demo name=\"theming\" height=\"500\"]\r\rOutro");
 
 		Assert.Contains("class=\"demo-embed\"", html, StringComparison.Ordinal);
-		Assert.Contains("data-demo-src=\"https://cdn.mzikmund.dev/demos/abc123/?demo=theming\"", html, StringComparison.Ordinal);
+		Assert.Contains("data-demo-src=\"https://cdn.mzikmund.dev/demos/?demo=theming\"", html, StringComparison.Ordinal);
 		Assert.Contains("data-demo-theme=\"true\"", html, StringComparison.Ordinal);
 		Assert.Contains("--demo-height: 500px", html, StringComparison.Ordinal);
 		Assert.Contains("Fluent controls and theming", html, StringComparison.Ordinal);
@@ -46,7 +50,7 @@ public class DemoShortcodeTests
 	{
 		var html = _converter.ToHtml("[demo name=\"layout\"]");
 
-		Assert.Contains("href=\"https://cdn.mzikmund.dev/demos/abc123/?demo=layout\"", html, StringComparison.Ordinal);
+		Assert.Contains("href=\"https://cdn.mzikmund.dev/demos/?demo=layout\"", html, StringComparison.Ordinal);
 		Assert.Contains("rel=\"noopener\"", html, StringComparison.Ordinal);
 		Assert.Matches("<button[^>]*demo-embed__run[^>]*hidden", html);
 	}
@@ -296,6 +300,102 @@ public class DemoShortcodeTests
 		var text = _converter.ToPlainText("[demo name=\"theming\"]");
 
 		Assert.DoesNotContain("<", text, StringComparison.Ordinal);
+	}
+
+	[Fact]
+	public void AppRendersStandalonePlaceholder()
+	{
+		var html = _converter.ToHtml("[demo app=\"hello-uno\"]");
+
+		Assert.Contains("class=\"demo-embed\"", html, StringComparison.Ordinal);
+		Assert.Contains("data-demo-src=\"https://cdn.mzikmund.dev/demos/standalone/hello-uno/\"", html, StringComparison.Ordinal);
+		Assert.Contains("data-demo-theme=\"true\"", html, StringComparison.Ordinal);
+		Assert.Contains("--demo-height: 320px", html, StringComparison.Ordinal);
+		Assert.Contains("Hello, Uno", html, StringComparison.Ordinal);
+		Assert.Contains("A tiny standalone app.", html, StringComparison.Ordinal);
+		Assert.Contains("about 7.5 MB", html, StringComparison.Ordinal);
+		Assert.Contains($"data-demo-source=\"{HelloSource}\"", html, StringComparison.Ordinal);
+	}
+
+	[Fact]
+	public void AppLookupIgnoresCase()
+	{
+		var html = _converter.ToHtml("[demo app=\"Hello-Uno\"]");
+
+		Assert.Contains("data-demo-src=\"https://cdn.mzikmund.dev/demos/standalone/hello-uno/\"", html, StringComparison.Ordinal);
+	}
+
+	[Fact]
+	public void AppAttributesOverrideTheManifest()
+	{
+		var html = _converter.ToHtml("[demo app=\"hello-uno\" height=\"600\" title=\"Mine\" size=\"2\"]");
+
+		Assert.Contains("--demo-height: 600px", html, StringComparison.Ordinal);
+		Assert.Contains(">Mine<", html, StringComparison.Ordinal);
+		Assert.Contains("about 2 MB", html, StringComparison.Ordinal);
+	}
+
+	[Fact]
+	public void UnknownAppRendersNotice()
+	{
+		var html = _converter.ToHtml("[demo app=\"nope<b>\"]");
+
+		Assert.Contains("demo-embed--error", html, StringComparison.Ordinal);
+		Assert.Contains("Demo unavailable", html, StringComparison.Ordinal);
+		Assert.Contains("nope&lt;b&gt;", html, StringComparison.Ordinal);
+		Assert.DoesNotContain("<b>", html, StringComparison.Ordinal);
+		Assert.DoesNotContain("data-demo-src", html, StringComparison.Ordinal);
+	}
+
+	[Theory]
+	[InlineData("[demo app=\"theming\"]")]
+	[InlineData("[demo name=\"hello-uno\"]")]
+	public void HostDemosAndAppsDontMix(string markdown)
+	{
+		var html = _converter.ToHtml(markdown);
+
+		Assert.Contains("demo-embed--error", html, StringComparison.Ordinal);
+		Assert.DoesNotContain("data-demo-src", html, StringComparison.Ordinal);
+	}
+
+	[Theory]
+	[InlineData("[demo app=\"hello-uno\" name=\"theming\"]")]
+	[InlineData("[demo app=\"hello-uno\" src=\"https://apps.example.com/\"]")]
+	[InlineData("[demo app=\" \"]")]
+	public void AppNeedsToBeTheOnlyTarget(string markdown)
+	{
+		var html = _converter.ToHtml(markdown);
+
+		Assert.Contains("demo-embed--error", html, StringComparison.Ordinal);
+		Assert.DoesNotContain("data-demo-src", html, StringComparison.Ordinal);
+	}
+
+	[Fact]
+	public void AppNameIsEscapedInTheUrl()
+	{
+		var html = _converter.ToHtml("[demo app=\"odd name\"]");
+
+		Assert.Contains("data-demo-src=\"https://cdn.mzikmund.dev/demos/standalone/odd%20name/\"", html, StringComparison.Ordinal);
+	}
+
+	[Fact]
+	public void AppTitleIsHtmlEncoded()
+	{
+		var html = _converter.ToHtml("[demo app=\"hello-uno\" title=\"<script>alert('x')</script>\"]");
+
+		Assert.DoesNotContain("<script>", html, StringComparison.Ordinal);
+		Assert.Contains("&lt;script&gt;", html, StringComparison.Ordinal);
+	}
+
+	[Fact]
+	public void AppWithoutCatalogRendersNotice()
+	{
+		MarkdownConverter converter = new(Options, new FixedCatalogProvider(null));
+
+		var html = converter.ToHtml("[demo app=\"hello-uno\"]");
+
+		Assert.Contains("demo-embed--error", html, StringComparison.Ordinal);
+		Assert.Contains("demos.json", html, StringComparison.Ordinal);
 	}
 
 	private sealed class FixedCatalogProvider(DemoCatalog? catalog) : IDemoCatalogProvider
