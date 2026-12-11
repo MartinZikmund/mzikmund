@@ -16,6 +16,11 @@ on:
       - main
       - release/**
 
+# A new push to a PR supersedes its running build; pushes to main and release branches always finish.
+concurrency:
+  group: fullbuild-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     runs-on: windows-latest
