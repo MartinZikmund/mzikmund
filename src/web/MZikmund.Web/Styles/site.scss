@@ -28,6 +28,7 @@
 @use "components/about";
 @use "components/speaking";
 @use "components/consent";
+@use "components/demos";
 
 // Global motion only (page transitions, shared keyframes). Each component
 // applies its own motion at the end of its own file.
