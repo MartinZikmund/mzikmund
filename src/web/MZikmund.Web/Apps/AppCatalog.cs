@@ -89,6 +89,20 @@ public static class AppCatalog
 			],
 			PrivacyPolicyPath: "/Apps/Stopwatch/PrivacyPolicy",
 			LiveDemo: new("https://fluentstopwatch.uno", DownloadSizeMb: 14)),
+
+		new(
+			Slug: "MZikmund",
+			Name: "MZikmund",
+			Tagline: "This very website, as an app: the blog, the videos and the comments, built from the same repo.",
+			AccentColor: "#005fb8",
+			IconPath: "~/apps/mzikmund/icon.png",
+			Platforms: ["Web"],
+			StoreLinks:
+			[
+				new(AppStore.Web, "https://mzikmund.app"),
+			],
+			PrivacyPolicyPath: "/Privacy",
+			LiveDemo: new("https://mzikmund.app", DownloadSizeMb: 18)),
 	];
 
 	public static AppInfo? Find(string? slug) =>

@@ -1,0 +1,207 @@
+@page "/Apps/MZikmund"
+@model MZikmund.Web.Pages.Apps.MZikmundModel
+@using MZikmund.Web.Apps
+@{
+	var app = Model.App;
+	const string RepoUrl = MZikmund.Web.Pages.Apps.MZikmundModel.RepositoryUrl;
+
+	MetaTags.Title = app.Name;
+	MetaTags.Description = app.Tagline;
+	JsonLd.AddApp(app, Request.GetBaseUrl(), MetaTags.Description, isFree: true);
+	ViewData[ViewDataProperties.FullBleed] = true;
+
+	async Task Window(int depth)
+	{
+		var isApp = depth % 2 == 0;
+		<div class="mza-win @(isApp ? "mza-win--app" : "mza-win--site")">
+			<div class="mza-win__bar">
+				@if (isApp)
+				{
+					<img src="~/apps/mzikmund/icon.png" alt="" width="14" height="14" />
+					<span>MZikmund</span>
+				}
+				else
+				{
+					<span class="mza-win__url">mzikmund.dev/Apps/MZikmund</span>
+				}
+			</div>
+			<div class="mza-win__body">
+				<span class="mza-win__line mza-win__line--title"></span>
+				<span class="mza-win__line"></span>
+				@if (depth < 3)
+				{
+					await Window(depth + 1);
+				}
+			</div>
+		</div>
+	}
+}
+
+@section Head {
+	<link rel="stylesheet" href="~/apps/mzikmund/style.css" asp-append-version="true" />
+}
+
+<div class="mza">
+	<section class="mza-hero">
+		<div class="mza-wrap">
+			<a class="mza-back" href="/Apps">
+				<svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+				All apps
+			</a>
+
+			<div class="mza-hero__grid">
+				<div class="mza-intro">
+					<p class="mza-brand">
+						<img src="~/apps/mzikmund/icon.png" alt="" width="48" height="48" />
+						<span>MZikmund</span>
+					</p>
+					<h1 class="mza-intro__title">This website, as an app.</h1>
+					<p class="mza-intro__lead">
+						You're reading it right now. The same posts, videos and comments, in a native app built
+						with .NET and Uno Platform, from the very repo this page comes from.
+					</p>
+					<div class="mza-actions">
+						<a class="mza-button mza-button--accent" href="#try-it">
+							<svg class="icon" aria-hidden="true"><use href="#i-play-fill"></use></svg>
+							Try it on this page
+						</a>
+						<a class="mza-button" href="@Model.WebUrl" target="_blank" rel="noopener">
+							<svg class="icon" aria-hidden="true"><use href="#i-box-arrow-up-right"></use></svg>
+							Open mzikmund.app
+						</a>
+					</div>
+				</div>
+
+				@* Each window shows the one inside it: the app, showing the site, showing the app... *@
+				<figure class="mza-droste" aria-hidden="true">
+					@{ await Window(0); }
+				</figure>
+			</div>
+			<p class="mza-hero__hint">Yes, it's windows all the way down.</p>
+		</div>
+	</section>
+
+	<section class="mza-section mza-try" id="try-it" aria-labelledby="try-it-heading">
+		<div class="mza-wrap">
+			<h2 class="mza-heading" id="try-it-heading">Take it for a spin</h2>
+			<p class="mza-sub">This is the real app, running in your browser, inside the website it's an app of. Go on, open this very page in it.</p>
+			<partial name="_LiveDemo" model="app" />
+		</div>
+	</section>
+
+	<section class="mza-section mza-section--tinted">
+		<div class="mza-wrap">
+			<h2 class="mza-heading">What's inside</h2>
+			<p class="mza-sub">Everything you'd come here for, minus the browser tabs.</p>
+
+			<ul class="mza-cards">
+				<li class="mza-card">
+					<svg class="icon mza-card__icon" aria-hidden="true"><use href="#i-house"></use></svg>
+					<div>
+						<h3>What's new, first</h3>
+						<p>The home screen opens with the latest posts and videos, so you can see what I've been up to at a glance.</p>
+					</div>
+				</li>
+				<li class="mza-card">
+					<svg class="icon mza-card__icon" aria-hidden="true"><use href="#i-journal-text"></use></svg>
+					<div>
+						<h3>The whole blog</h3>
+						<p>Every post, loading more as you scroll, and read in the app. One tap opens the post on the web when you want to share it.</p>
+					</div>
+				</li>
+				<li class="mza-card">
+					<svg class="icon mza-card__icon" aria-hidden="true"><use href="#i-youtube"></use></svg>
+					<div>
+						<h3>Videos</h3>
+						<p>Tutorials and talks from my YouTube channel, each one tap away from YouTube.</p>
+					</div>
+				</li>
+				<li class="mza-card">
+					<svg class="icon mza-card__icon" aria-hidden="true"><use href="#i-chat-left-text"></use></svg>
+					<div>
+						<h3>Comments</h3>
+						<p>Sign in with Google, Apple or a one-time email code to comment, reply, upvote and pick the name people see.</p>
+					</div>
+				</li>
+				<li class="mza-card">
+					<svg class="icon mza-card__icon" aria-hidden="true"><use href="#i-circle-half"></use></svg>
+					<div>
+						<h3>Light, dark or system</h3>
+						<p>Follows your system theme, or sticks to the one you pick.</p>
+					</div>
+				</li>
+				<li class="mza-card">
+					<svg class="icon mza-card__icon" aria-hidden="true"><use href="#i-globe"></use></svg>
+					<div>
+						<h3>English and Czech</h3>
+						<p>The app speaks both. The posts are in English, though, so no promises there.</p>
+					</div>
+				</li>
+			</ul>
+		</div>
+	</section>
+
+	<section class="mza-section">
+		<div class="mza-wrap mza-wrap--narrow">
+			<h2 class="mza-heading">One repo, two front doors</h2>
+			<p class="mza-sub">
+				The website and the app live side by side in one repository. The app talks to the site's own API
+				through a shared client and shared data contracts, so a new post or a new comment shows up in both
+				the moment it's published. It's also my favourite playground for trying out new Uno Platform features
+				before I tell you about them.
+			</p>
+
+			<h2 class="mza-heading mza-heading--spaced">Where it runs</h2>
+			<p class="mza-sub">Free, with no ads and no analytics in the app.</p>
+
+			<table class="mza-platforms">
+				<thead>
+					<tr>
+						<th scope="col">Platform</th>
+						<th scope="col">Status</th>
+						<th scope="col"><span class="mza-visually-hidden">Link</span></th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<th scope="row">Web</th>
+						<td>Runs right in the browser, nothing to install</td>
+						<td><a class="mza-button mza-button--accent" href="@Model.WebUrl" target="_blank" rel="noopener">mzikmund.app</a></td>
+					</tr>
+					<tr>
+						<th scope="row">Windows</th>
+						<td>Builds from the repo, not in the Microsoft Store yet</td>
+						<td></td>
+					</tr>
+					<tr>
+						<th scope="row">macOS and Linux</th>
+						<td>Builds from the repo, no download yet</td>
+						<td></td>
+					</tr>
+					<tr>
+						<th scope="row">Android</th>
+						<td>Builds from the repo, not on Google Play yet</td>
+						<td></td>
+					</tr>
+					<tr>
+						<th scope="row">iOS</th>
+						<td>Builds from the repo, not on the App Store yet</td>
+						<td></td>
+					</tr>
+				</tbody>
+			</table>
+
+			<p class="mza-fineprint">Built with .NET and Uno Platform, and open source under the MIT license.</p>
+
+			<ul class="mza-links">
+				@if (app.PrivacyPolicyPath is not null)
+				{
+					<li><a href="@app.PrivacyPolicyPath"><svg class="icon" aria-hidden="true"><use href="#i-shield-check"></use></svg>Privacy policy</a></li>
+				}
+				<li><a href="@RepoUrl" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-github"></use></svg>Source on GitHub</a></li>
+				<li><a href="@RepoUrl/issues" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-flag"></use></svg>Report a problem</a></li>
+				<li><a href="/Apps"><svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg>All apps</a></li>
+			</ul>
+		</div>
+	</section>
+</div>
