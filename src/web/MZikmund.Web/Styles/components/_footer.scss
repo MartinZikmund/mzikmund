@@ -93,19 +93,6 @@
     }
   }
 
-  // The consent settings entry is a button that should read as one more link.
-  .site-footer__nav-button {
-    padding: 0;
-    border: 0;
-    background: none;
-    font: inherit;
-    cursor: pointer;
-
-    &[hidden] {
-      display: none;
-    }
-  }
-
   .site-footer__social {
     gap: var(--mz-space-1);
   }
