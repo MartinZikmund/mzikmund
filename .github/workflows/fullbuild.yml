@@ -2,7 +2,7 @@ name: Full build
 
 env:
   STEP_TIMEOUT_MINUTES: 60
-  DOTNET_VERSION: 10.0.x
+  DOTNET_VERSION: 11.0.x
   SOLUTION_FILE: MZikmund.slnx
 
 on:
@@ -59,8 +59,8 @@ jobs:
     # `10.0.x` pin picks up automatically.
     #
     # These three cover the solution's heads: android and ios for the mobile
-    # TFMs, wasm-tools for net10.0-browserwasm. net10.0-desktop and
-    # net10.0-windows need no workload.
+    # TFMs, wasm-tools for net11.0-browserwasm. net11.0-desktop and
+    # net11.0-windows need no workload.
     - name: Install .NET workloads
       run:
         dotnet workload install android ios wasm-tools
