@@ -110,8 +110,7 @@
                             theme:MzMotion.Entrance="3"
                             AutomationProperties.AutomationId="HomePathApps"
                             AutomationProperties.Name="{extensions:Localize Key=Apps}"
-                            Command="{x:Bind ViewModel.OpenLinkCommand}"
-                            CommandParameter="https://mzikmund.dev/apps"
+                            Command="{x:Bind ViewModel.BrowseAppsCommand}"
                             Style="{StaticResource MzPathCardButtonStyle}">
                             <Grid ColumnSpacing="16">
                                 <Grid.ColumnDefinitions>
@@ -138,7 +137,7 @@
                                     FontFamily="{ThemeResource SymbolThemeFontFamily}"
                                     FontSize="16"
                                     Foreground="{ThemeResource MzTextTertiaryBrush}"
-                                    Glyph="{StaticResource MzGlyphOpen}" />
+                                    Glyph="{StaticResource MzGlyphChevronRight}" />
                             </Grid>
                         </Button>
                         <Button

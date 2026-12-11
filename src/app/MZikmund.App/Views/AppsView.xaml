@@ -1,0 +1,212 @@
+<local:AppsViewBase
+    x:Class="MZikmund.Views.AppsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:MZikmund.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:extensions="using:MZikmund.Extensions.Xaml"
+    xmlns:local="using:MZikmund.Views"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vmitems="using:MZikmund.ViewModels.Items"
+    Background="Transparent"
+    NavigationCacheMode="Enabled"
+    mc:Ignorable="d">
+
+    <local:AppsViewBase.Resources>
+        <StackLayout x:Key="AppStackLayout" Spacing="16" />
+        <UniformGridLayout
+            x:Key="AppGridLayout"
+            ItemsStretch="Fill"
+            MinColumnSpacing="16"
+            MinItemWidth="360"
+            MinRowSpacing="16" />
+    </local:AppsViewBase.Resources>
+
+    <ScrollViewer>
+        <Grid x:Name="PageRoot" Padding="{StaticResource MzPagePaddingCompact}">
+            <Grid Style="{StaticResource MzPageContainerStyle}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Style="{StaticResource MzPageHeaderPanelStyle}">
+                    <TextBlock
+                        x:Name="PageTitle"
+                        AutomationProperties.HeadingLevel="Level1"
+                        Style="{StaticResource MzTitleLargeTextStyle}"
+                        Text="{x:Bind ViewModel.Title}" />
+                    <TextBlock Style="{StaticResource MzLeadTextStyle}" Text="{x:Bind ViewModel.Lead}" />
+                </StackPanel>
+
+                <ItemsRepeater
+                    x:Name="AppsRepeater"
+                    Grid.Row="1"
+                    AutomationProperties.AutomationId="AppsList"
+                    ItemsSource="{x:Bind ViewModel.Apps}"
+                    Layout="{StaticResource AppStackLayout}">
+                    <ItemsRepeater.ItemTemplate>
+                        <DataTemplate x:DataType="vmitems:AppItemViewModel">
+                            <Border
+                                Padding="24"
+                                AutomationProperties.Name="{x:Bind Name}"
+                                Style="{StaticResource MzCardSurfaceStyle}">
+                                <Grid RowSpacing="16">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <Grid ColumnSpacing="16">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <!--  The monogram shows through until the icon loads, and stays for apps without one.  -->
+                                        <Grid
+                                            Width="56"
+                                            Height="56"
+                                            Background="{x:Bind local:AppsView.ToBrush(AccentColor)}"
+                                            CornerRadius="{StaticResource MzLargeCornerRadius}">
+                                            <TextBlock
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                FontSize="24"
+                                                Foreground="White"
+                                                Style="{StaticResource MzSubtitleTextStyle}"
+                                                Text="{x:Bind Monogram}" />
+                                            <Image
+                                                AutomationProperties.AccessibilityView="Raw"
+                                                Source="{x:Bind Icon}"
+                                                Stretch="UniformToFill"
+                                                Visibility="{x:Bind HasIcon, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                        </Grid>
+                                        <StackPanel
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            Spacing="4">
+                                            <TextBlock
+                                                AutomationProperties.HeadingLevel="Level2"
+                                                Style="{StaticResource MzCardTitleTextStyle}"
+                                                Text="{x:Bind Name}" />
+                                            <TextBlock Style="{StaticResource MzMetaTextStyle}" Text="{x:Bind Platforms}" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!--  The grid sizes every card like the first one, so taglines reserve the same three lines.  -->
+                                    <TextBlock
+                                        Grid.Row="1"
+                                        MinHeight="72"
+                                        MaxLines="3"
+                                        Style="{StaticResource MzCardExcerptTextStyle}"
+                                        Text="{x:Bind Tagline}"
+                                        TextWrapping="Wrap" />
+
+                                    <controls:MzWrapPanel Grid.Row="2" Spacing="8">
+                                        <Button
+                                            AutomationProperties.Name="{extensions:Localize Key=TryInBrowser}"
+                                            Click="Link_Click"
+                                            Content="{extensions:Localize Key=TryInBrowser}"
+                                            Style="{StaticResource MzAccentButtonSmallStyle}"
+                                            Tag="{x:Bind LiveDemoUri}"
+                                            Visibility="{x:Bind HasLiveDemo, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                        <ItemsControl ItemsSource="{x:Bind StoreLinks}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <controls:MzWrapPanel Spacing="8" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vmitems:AppStoreLinkViewModel">
+                                                    <Button
+                                                        Click="Link_Click"
+                                                        Content="{x:Bind Label}"
+                                                        Style="{StaticResource MzStandardButtonSmallStyle}"
+                                                        Tag="{x:Bind Uri}" />
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <Button
+                                            Click="Link_Click"
+                                            Style="{StaticResource MzSubtleButtonSmallStyle}"
+                                            Tag="{x:Bind PageUri}">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <TextBlock Text="{extensions:Localize Key=Details}" />
+                                                <FontIcon
+                                                    FontFamily="{ThemeResource SymbolThemeFontFamily}"
+                                                    FontSize="12"
+                                                    Glyph="{StaticResource MzGlyphOpen}" />
+                                            </StackPanel>
+                                        </Button>
+                                    </controls:MzWrapPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsRepeater.ItemTemplate>
+                </ItemsRepeater>
+
+                <ProgressRing
+                    Grid.Row="1"
+                    Width="48"
+                    Height="48"
+                    Margin="0,64,0,0"
+                    VerticalAlignment="Top"
+                    IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
+                    Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+                <StackPanel
+                    Grid.Row="1"
+                    VerticalAlignment="Top"
+                    Style="{StaticResource MzEmptyStatePanelStyle}"
+                    Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <FontIcon Glyph="{StaticResource MzGlyphApps}" Style="{StaticResource MzEmptyStateIconStyle}" />
+                    <TextBlock Style="{StaticResource MzEmptyStateTitleTextStyle}" Text="{extensions:Localize Key=NoAppsFound}" />
+                </StackPanel>
+
+                <StackPanel
+                    Grid.Row="1"
+                    VerticalAlignment="Top"
+                    Style="{StaticResource MzEmptyStatePanelStyle}"
+                    Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <FontIcon Glyph="{StaticResource MzGlyphWarning}" Style="{StaticResource MzEmptyStateIconStyle}" />
+                    <TextBlock Style="{StaticResource MzEmptyStateTitleTextStyle}" Text="{extensions:Localize Key=CouldNotLoadData}" />
+                    <TextBlock Style="{StaticResource MzEmptyStateBodyTextStyle}" Text="{extensions:Localize Key=ErrorLoadingData}" />
+                    <Button
+                        HorizontalAlignment="Center"
+                        AutomationProperties.AutomationId="AppsRetry"
+                        Command="{x:Bind ViewModel.RefreshCommand}"
+                        Content="{extensions:Localize Key=Retry}"
+                        Style="{StaticResource MzStandardButtonStyle}" />
+                </StackPanel>
+            </Grid>
+        </Grid>
+
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="MzTypeScale">
+                <VisualState x:Name="MzTypeScaleWide">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="768" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="PageTitle.Style" Value="{StaticResource MzTitleLargeWideTextStyle}" />
+                        <Setter Target="PageRoot.Padding" Value="{StaticResource MzPagePaddingWide}" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="MzTypeScaleCompact" />
+            </VisualStateGroup>
+            <!--  Two 360px cards and their gap fit the container from an 832px window.  -->
+            <VisualStateGroup x:Name="CardColumns">
+                <VisualState x:Name="CardGrid">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="832" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="AppsRepeater.Layout" Value="{StaticResource AppGridLayout}" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="CardStack" />
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+    </ScrollViewer>
+</local:AppsViewBase>
