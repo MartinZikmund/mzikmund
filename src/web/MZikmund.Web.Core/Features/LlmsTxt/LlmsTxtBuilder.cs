@@ -20,9 +20,11 @@ public static partial class LlmsTxtBuilder
 
 		AppendSection(sb, "Pages",
 		[
-			Link("About", baseUrl + "/", "Who Martin is and what he works on"),
+			Link("About", baseUrl + "/about", "Who Martin is and what he works on"),
 			Link("Blog", baseUrl + "/blog", "Articles about .NET, C#, Uno Platform and app development"),
 			Link("Apps", baseUrl + "/apps", "Apps for Windows, Android, iOS and the web"),
+			Link("Speaking", baseUrl + "/speaking", "Conference talks on Uno Platform and .NET, with recordings and speaker bios"),
+			Link("Open source", baseUrl + "/open-source", "Open-source projects and contributions"),
 			Link("Videos", baseUrl + "/videos", "Latest videos from his YouTube channel"),
 			Link("Contact", baseUrl + "/contact", "Email and social profiles"),
 			Link("Colophon", baseUrl + "/colophon", "How this site is built"),
