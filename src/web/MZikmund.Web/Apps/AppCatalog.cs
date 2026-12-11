@@ -87,7 +87,8 @@ public static class AppCatalog
 				new(AppStore.Microsoft, "https://apps.microsoft.com/detail/9PLK7B7QQFZ7"),
 				new(AppStore.Web, "https://fluentstopwatch.uno"),
 			],
-			PrivacyPolicyPath: "/Apps/Stopwatch/PrivacyPolicy"),
+			PrivacyPolicyPath: "/Apps/Stopwatch/PrivacyPolicy",
+			LiveDemo: new("https://fluentstopwatch.uno", DownloadSizeMb: 14)),
 	];
 
 	public static AppInfo? Find(string? slug) =>
