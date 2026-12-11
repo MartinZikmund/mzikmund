@@ -12,6 +12,7 @@ public class GetLlmsTxtHandler : IRequestHandler<GetLlmsTxtQuery, string>
 	public const string CacheKey = "cache:llmstxt:data";
 	public const int LatestPostCount = 20;
 	public const int TopCategoryCount = 8;
+	private const string UncategorizedRouteName = "uncategorized";
 	private static readonly TimeSpan CacheTtl = TimeSpan.FromHours(1);
 
 	private readonly IRepository<PostEntity> _postRepository;
@@ -55,7 +56,7 @@ public class GetLlmsTxtHandler : IRequestHandler<GetLlmsTxtQuery, string>
 		return new(
 			posts,
 			categories
-				.Where(c => c.PostCount > 0)
+				.Where(c => c.PostCount > 0 && !string.Equals(c.RouteName, UncategorizedRouteName, StringComparison.OrdinalIgnoreCase))
 				.OrderByDescending(c => c.PostCount)
 				.ThenBy(c => c.DisplayName)
 				.Take(TopCategoryCount)

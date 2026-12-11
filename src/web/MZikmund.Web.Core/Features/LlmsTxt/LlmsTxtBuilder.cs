@@ -2,6 +2,8 @@ using System.Globalization;
 using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Http;
+using MZikmund.Web.Core.Content.Meta;
 
 namespace MZikmund.Web.Core.Features.LlmsTxt;
 
@@ -39,17 +41,20 @@ public static partial class LlmsTxtBuilder
 		if (data.Categories.Count > 0)
 		{
 			AppendSection(sb, "Blog categories", data.Categories.Select(c =>
-				Link(c.DisplayName, $"{baseUrl}/blog/categories/{c.RouteName}", $"{c.PostCount.ToString(CultureInfo.InvariantCulture)} {(c.PostCount == 1 ? "post" : "posts")}")));
+				Link(c.DisplayName, CanonicalUrl(baseUrl, $"/blog/categories/{c.RouteName}"), $"{c.PostCount.ToString(CultureInfo.InvariantCulture)} {(c.PostCount == 1 ? "post" : "posts")}")));
 		}
 
 		if (data.Posts.Count > 0)
 		{
 			AppendSection(sb, "Latest posts", data.Posts.Select(p =>
-				Link(p.Title, $"{baseUrl}/blog/{p.RouteName}", p.Abstract)));
+				Link(p.Title, CanonicalUrl(baseUrl, $"/blog/{p.RouteName}"), p.Abstract)));
 		}
 
 		return sb.ToString();
 	}
+
+	private static string CanonicalUrl(string baseUrl, string path) =>
+		CanonicalUrlBuilder.Build(new(baseUrl), new PathString(path), null);
 
 	private static void AppendSection(StringBuilder sb, string heading, IEnumerable<string> lines)
 	{
