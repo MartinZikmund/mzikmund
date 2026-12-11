@@ -107,17 +107,18 @@ public static partial class DemoShortcode
 			}
 
 			var root = baseUri.AbsoluteUri.TrimEnd('/');
+			// Blob Storage has no default document, so a folder URL would 404.
 			string source;
 			DemoInfo demo;
 			if (!string.IsNullOrWhiteSpace(name))
 			{
 				demo = catalog.Find(name.Trim()) ?? throw new DemoShortcodeException($"Unknown demo \"{name}\".");
-				source = $"{root}/?demo={Uri.EscapeDataString(demo.Name)}";
+				source = $"{root}/index.html?demo={Uri.EscapeDataString(demo.Name)}";
 			}
 			else
 			{
 				demo = catalog.FindApp(app!.Trim()) ?? throw new DemoShortcodeException($"Unknown app \"{app}\".");
-				source = $"{root}/standalone/{Uri.EscapeDataString(demo.Name)}/";
+				source = $"{root}/standalone/{Uri.EscapeDataString(demo.Name)}/index.html";
 			}
 
 			return new(
