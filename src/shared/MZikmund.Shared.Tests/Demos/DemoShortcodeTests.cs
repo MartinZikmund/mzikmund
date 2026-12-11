@@ -35,7 +35,7 @@ public class DemoShortcodeTests
 		var html = _converter.ToHtml("Intro\r\r[demo name=\"theming\" height=\"500\"]\r\rOutro");
 
 		Assert.Contains("class=\"demo-embed\"", html, StringComparison.Ordinal);
-		Assert.Contains("data-demo-src=\"https://cdn.mzikmund.dev/demos/?demo=theming\"", html, StringComparison.Ordinal);
+		Assert.Contains("data-demo-src=\"https://cdn.mzikmund.dev/demos/index.html?demo=theming\"", html, StringComparison.Ordinal);
 		Assert.Contains("data-demo-theme=\"true\"", html, StringComparison.Ordinal);
 		Assert.Contains("--demo-height: 500px", html, StringComparison.Ordinal);
 		Assert.Contains("Fluent controls and theming", html, StringComparison.Ordinal);
@@ -50,7 +50,7 @@ public class DemoShortcodeTests
 	{
 		var html = _converter.ToHtml("[demo name=\"layout\"]");
 
-		Assert.Contains("href=\"https://cdn.mzikmund.dev/demos/?demo=layout\"", html, StringComparison.Ordinal);
+		Assert.Contains("href=\"https://cdn.mzikmund.dev/demos/index.html?demo=layout\"", html, StringComparison.Ordinal);
 		Assert.Contains("rel=\"noopener\"", html, StringComparison.Ordinal);
 		Assert.Matches("<button[^>]*demo-embed__run[^>]*hidden", html);
 	}
@@ -308,7 +308,7 @@ public class DemoShortcodeTests
 		var html = _converter.ToHtml("[demo app=\"hello-uno\"]");
 
 		Assert.Contains("class=\"demo-embed\"", html, StringComparison.Ordinal);
-		Assert.Contains("data-demo-src=\"https://cdn.mzikmund.dev/demos/standalone/hello-uno/\"", html, StringComparison.Ordinal);
+		Assert.Contains("data-demo-src=\"https://cdn.mzikmund.dev/demos/standalone/hello-uno/index.html\"", html, StringComparison.Ordinal);
 		Assert.Contains("data-demo-theme=\"true\"", html, StringComparison.Ordinal);
 		Assert.Contains("--demo-height: 320px", html, StringComparison.Ordinal);
 		Assert.Contains("Hello, Uno", html, StringComparison.Ordinal);
@@ -322,7 +322,7 @@ public class DemoShortcodeTests
 	{
 		var html = _converter.ToHtml("[demo app=\"Hello-Uno\"]");
 
-		Assert.Contains("data-demo-src=\"https://cdn.mzikmund.dev/demos/standalone/hello-uno/\"", html, StringComparison.Ordinal);
+		Assert.Contains("data-demo-src=\"https://cdn.mzikmund.dev/demos/standalone/hello-uno/index.html\"", html, StringComparison.Ordinal);
 	}
 
 	[Fact]
@@ -375,7 +375,7 @@ public class DemoShortcodeTests
 	{
 		var html = _converter.ToHtml("[demo app=\"odd name\"]");
 
-		Assert.Contains("data-demo-src=\"https://cdn.mzikmund.dev/demos/standalone/odd%20name/\"", html, StringComparison.Ordinal);
+		Assert.Contains("data-demo-src=\"https://cdn.mzikmund.dev/demos/standalone/odd%20name/index.html\"", html, StringComparison.Ordinal);
 	}
 
 	[Fact]
