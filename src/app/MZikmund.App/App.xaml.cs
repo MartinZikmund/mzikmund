@@ -141,6 +141,8 @@ public partial class MZikmundApp : Application, IApplication
 		services.AddScoped<ContactViewModel>();
 		services.AddScoped<VideosViewModel>();
 		services.AddScoped<SearchViewModel>();
+		services.AddScoped<AppsViewModel>();
+		services.AddScoped<SpeakingViewModel>();
 		services.AddScoped<SettingsViewModel>();
 		services.AddScoped<TagsManagerViewModel>();
 		services.AddScoped<CategoriesManagerViewModel>();

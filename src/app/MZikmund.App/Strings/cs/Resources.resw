@@ -801,4 +801,67 @@
   <data name="SearchCategoryNameFormat" xml:space="preserve">
     <value>Kategorie {0}, články: {1}</value>
   </data>
+  <data name="AppsLead" xml:space="preserve">
+    <value>Aplikace, které vyvíjím a udržuji, pro Windows i další platformy.</value>
+  </data>
+  <data name="NoAppsFound" xml:space="preserve">
+    <value>Zatím žádné aplikace</value>
+  </data>
+  <data name="TryInBrowser" xml:space="preserve">
+    <value>Vyzkoušet v prohlížeči</value>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>Podrobnosti</value>
+  </data>
+  <data name="StoreMicrosoft" xml:space="preserve">
+    <value>Microsoft Store</value>
+  </data>
+  <data name="StoreApple" xml:space="preserve">
+    <value>App Store</value>
+  </data>
+  <data name="StoreGooglePlay" xml:space="preserve">
+    <value>Google Play</value>
+  </data>
+  <data name="StoreWeb" xml:space="preserve">
+    <value>Web</value>
+  </data>
+  <data name="Speaking" xml:space="preserve">
+    <value>Přednášky</value>
+  </data>
+  <data name="SpeakingLead" xml:space="preserve">
+    <value>Přednášky a workshopy na konferencích o .NET, Uno Platform a multiplatformních aplikacích.</value>
+  </data>
+  <data name="FilterByTopic" xml:space="preserve">
+    <value>Filtrovat přednášky podle tématu</value>
+  </data>
+  <data name="AllTalks" xml:space="preserve">
+    <value>Všechny přednášky</value>
+  </data>
+  <data name="UpcomingTalks" xml:space="preserve">
+    <value>Nadcházející</value>
+  </data>
+  <data name="SpeakingSessions" xml:space="preserve">
+    <value>Nabízené přednášky</value>
+  </data>
+  <data name="SpeakingSessionsSubtitle" xml:space="preserve">
+    <value>Přednášky a workshopy, které si organizátoři mohou objednat na svou akci.</value>
+  </data>
+  <data name="Workshop" xml:space="preserve">
+    <value>Workshop</value>
+  </data>
+  <data name="NoTalksFound" xml:space="preserve">
+    <value>Zatím žádné přednášky</value>
+  </data>
+  <data name="TalkEvent" xml:space="preserve">
+    <value>Akce</value>
+  </data>
+  <data name="TalkSlides" xml:space="preserve">
+    <value>Slajdy</value>
+  </data>
+  <data name="TalkRecording" xml:space="preserve">
+    <value>Záznam</value>
+  </data>
+  <data name="TalkCode" xml:space="preserve">
+    <value>Kód</value>
+  </data>
 </root>

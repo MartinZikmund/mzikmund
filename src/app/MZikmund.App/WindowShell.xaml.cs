@@ -102,6 +102,12 @@ public sealed partial class WindowShell : Page, IWindowShell
 			case "Videos":
 				NavigateTopLevel<VideosViewModel>();
 				break;
+			case "Apps":
+				NavigateTopLevel<AppsViewModel>();
+				break;
+			case "Speaking":
+				NavigateTopLevel<SpeakingViewModel>();
+				break;
 			case "Search":
 				NavigateTopLevel<SearchViewModel>();
 				break;

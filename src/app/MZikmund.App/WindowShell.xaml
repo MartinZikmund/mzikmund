@@ -82,6 +82,16 @@
                     Icon="{extensions:MzFontIcon GlyphKey=MzGlyphVideoClip}"
                     Tag="Videos" />
                 <mux:NavigationViewItem
+                    AutomationProperties.AutomationId="NavApps"
+                    Content="{extensions:Localize Key=Apps}"
+                    Icon="{extensions:MzFontIcon GlyphKey=MzGlyphApps}"
+                    Tag="Apps" />
+                <mux:NavigationViewItem
+                    AutomationProperties.AutomationId="NavSpeaking"
+                    Content="{extensions:Localize Key=Speaking}"
+                    Icon="{extensions:MzFontIcon GlyphKey=MzGlyphMicrophone}"
+                    Tag="Speaking" />
+                <mux:NavigationViewItem
                     AutomationProperties.AutomationId="NavContact"
                     Content="{extensions:Localize Key=Contact}"
                     Icon="{extensions:MzFontIcon GlyphKey=MzGlyphMail}"

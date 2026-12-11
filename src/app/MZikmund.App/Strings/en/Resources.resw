@@ -801,4 +801,67 @@
   <data name="SearchCategoryNameFormat" xml:space="preserve">
     <value>Category {0}, {1} posts</value>
   </data>
+  <data name="AppsLead" xml:space="preserve">
+    <value>Apps I build and maintain, for Windows and beyond.</value>
+  </data>
+  <data name="NoAppsFound" xml:space="preserve">
+    <value>No apps yet</value>
+  </data>
+  <data name="TryInBrowser" xml:space="preserve">
+    <value>Try it in the browser</value>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="StoreMicrosoft" xml:space="preserve">
+    <value>Microsoft Store</value>
+  </data>
+  <data name="StoreApple" xml:space="preserve">
+    <value>App Store</value>
+  </data>
+  <data name="StoreGooglePlay" xml:space="preserve">
+    <value>Google Play</value>
+  </data>
+  <data name="StoreWeb" xml:space="preserve">
+    <value>Web</value>
+  </data>
+  <data name="Speaking" xml:space="preserve">
+    <value>Speaking</value>
+  </data>
+  <data name="SpeakingLead" xml:space="preserve">
+    <value>Conference talks and workshops on .NET, Uno Platform and cross-platform apps.</value>
+  </data>
+  <data name="FilterByTopic" xml:space="preserve">
+    <value>Filter talks by topic</value>
+  </data>
+  <data name="AllTalks" xml:space="preserve">
+    <value>All talks</value>
+  </data>
+  <data name="UpcomingTalks" xml:space="preserve">
+    <value>Upcoming</value>
+  </data>
+  <data name="SpeakingSessions" xml:space="preserve">
+    <value>Sessions I offer</value>
+  </data>
+  <data name="SpeakingSessionsSubtitle" xml:space="preserve">
+    <value>Talks and workshops organisers can book for their event.</value>
+  </data>
+  <data name="Workshop" xml:space="preserve">
+    <value>Workshop</value>
+  </data>
+  <data name="NoTalksFound" xml:space="preserve">
+    <value>No talks yet</value>
+  </data>
+  <data name="TalkEvent" xml:space="preserve">
+    <value>Event</value>
+  </data>
+  <data name="TalkSlides" xml:space="preserve">
+    <value>Slides</value>
+  </data>
+  <data name="TalkRecording" xml:space="preserve">
+    <value>Recording</value>
+  </data>
+  <data name="TalkCode" xml:space="preserve">
+    <value>Code</value>
+  </data>
 </root>
