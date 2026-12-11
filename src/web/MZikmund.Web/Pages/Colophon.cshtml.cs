@@ -13,8 +13,8 @@ public class ColophonModel : PageModel
 		new(
 			"i-braces",
 			"The engine room",
-			"Everything on this page is served by ASP.NET Core on .NET 10, rendered with Razor Pages. Blog posts, categories, tags, comments and files are handled by MediatR commands and queries, one vertical slice per feature, so adding something rarely means touching more than one folder.",
-			[".NET 10", "ASP.NET Core", "Razor Pages", "MediatR"]),
+			"Everything on this page is served by ASP.NET Core on .NET 11, rendered with Razor Pages. Blog posts, categories, tags, comments and files are handled by MediatR commands and queries, one vertical slice per feature, so adding something rarely means touching more than one folder.",
+			[".NET 11", "ASP.NET Core", "Razor Pages", "MediatR"]),
 		new(
 			"i-database",
 			"Data",

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Personal website and blog platform built with .NET 10 and Uno Platform. The solution (`MZikmund.slnx`, XML solution format, in repository root) consists of:
+Personal website and blog platform built with .NET 11 and Uno Platform. The solution (`MZikmund.slnx`, XML solution format, in repository root) consists of:
 - **Web Application** (`src/web/`): ASP.NET Core website with blog, API, and admin features
 - **Cross-Platform App** (`src/app/`): Uno Platform mobile/desktop application
 - **Shared Libraries** (`src/shared/`): Refit API client (`MZikmund.Api`), shared utilities (`MZikmund.Shared`), DTOs (`MZikmund.DataContracts`)
@@ -29,11 +29,11 @@ dotnet run --launch-profile https
 ### Run Uno Platform App
 ```bash
 cd src/app/MZikmund.App
-dotnet run -f net10.0-desktop              # Desktop (Windows, Mac, Linux)
-dotnet run -f net10.0-windows10.0.26100 --property:Platform=x64    # Windows (WinUI 3); without a platform it fails on the self-contained architecture check
-dotnet run -f net10.0-browserwasm          # WebAssembly
-dotnet run -f net10.0-android              # Android
-dotnet run -f net10.0-ios                  # iOS (requires Mac)
+dotnet run -f net11.0-desktop              # Desktop (Windows, Mac, Linux)
+dotnet run -f net11.0-windows10.0.26100 --property:Platform=x64    # Windows (WinUI 3); without a platform it fails on the self-contained architecture check
+dotnet run -f net11.0-browserwasm          # WebAssembly
+dotnet run -f net11.0-android              # Android
+dotnet run -f net11.0-ios                  # iOS (requires Mac)
 ```
 
 ### Testing
@@ -108,7 +108,7 @@ Single project structure targeting Android, iOS, WASM, Desktop, Windows.
 - `MZikmund.App`: UI layer (XAML views in `Views/`), uses `WindowShell` pattern for main window
 - `MZikmund.App.Core`: ViewModels (CommunityToolkit.Mvvm with `[ObservableProperty]`, `[RelayCommand]`), services
 - `MZikmund.DataContracts`: Shared DTOs between web API and app
-- `MZikmund.App.Core.Tests`: xUnit and Moq tests for ViewModels, on `net10.0-desktop` because App.Core has no plain `net10.0` target
+- `MZikmund.App.Core.Tests`: xUnit and Moq tests for ViewModels, on `net11.0-desktop` because App.Core has no plain `net11.0` target
 
 Use Uno APP MCP to test the desktop app.
 
@@ -131,7 +131,7 @@ Use Uno APP MCP to test the desktop app.
 - **Central Package Management**: All versions in `src/Directory.Packages.props`. Project files use `<PackageReference>` without version numbers.
 - **Shared properties** (`src/Directory.Build.props`): Nullable enabled, C# preview language, implicit usings, Nerdbank.GitVersioning.
 - **Versioning** (`version.json`): Nerdbank.GitVersioning, base version 1.0, public releases from `main` only, release branches: `release/v{version}`.
-- **SDK**: .NET 10.0.100 or later feature band (`global.json`), Uno.Sdk 7.0.5 (see `global.json` for the current pin). Uno 7 is Skia-only and builds the Windows head against WindowsAppSDK 2.x.
+- **SDK**: .NET 11.0.100 or later feature band (`global.json`), Uno.Sdk 7.0.22 (see `global.json` for the current pin). Uno 7 is Skia-only and builds the Windows head against WindowsAppSDK 2.x.
 - **Package sources**: `NuGet.config` at the repo root pins restore to nuget.org only, so local restore matches CI. Do not rely on machine-level feeds — Uno.Sdk 6.7.7 exists only on the private "Uno Internal" feed and will fail CI.
 
 ### CI/CD Workflows (`.github/workflows/`)

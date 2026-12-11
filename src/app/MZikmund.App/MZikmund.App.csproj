@@ -1,11 +1,11 @@
 ﻿<Project Sdk="Uno.Sdk">
 	<PropertyGroup>
 		<TargetFrameworks>
-			net10.0-windows10.0.26100;
-			net10.0-android;
-			net10.0-ios;
-			net10.0-browserwasm;
-			net10.0-desktop;
+			net11.0-windows10.0.26100;
+			net11.0-android;
+			net11.0-ios;
+			net11.0-browserwasm;
+			net11.0-desktop;
 		</TargetFrameworks>
 
 		<OutputType>Exe</OutputType>
@@ -38,7 +38,7 @@
 		</UnoFeatures>
 	</PropertyGroup>
 
-	<PropertyGroup Condition="'$(TargetFramework)'=='net10.0-windows10.0.26100'">
+	<PropertyGroup Condition="'$(TargetFramework)'=='net11.0-windows10.0.26100'">
 		<StartupObject>MZikmund.App.MZikmundProgram</StartupObject>
 
 		<!-- Workaround for https://github.com/unoplatform/uno/issues/18552 -->

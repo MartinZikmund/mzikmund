@@ -89,7 +89,7 @@ indirection MUST earn its keep by solving a concrete, present problem.
 
 ## Technology Stack & Constraints
 
-- **Runtime**: .NET 10 (exact SDK version pinned in `global.json`)
+- **Runtime**: .NET 11 (exact SDK version pinned in `global.json`)
 - **Web Framework**: ASP.NET Core with Razor Pages and Web API
 - **ORM**: Entity Framework Core with SQL Server
 - **App Framework**: Uno Platform (Uno.Sdk 6.5.0-dev.31) targeting
