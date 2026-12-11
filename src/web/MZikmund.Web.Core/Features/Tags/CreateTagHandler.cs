@@ -20,6 +20,11 @@ public class CreateTagHandler : IRequestHandler<CreateTagCommand, Tag>
 	public async Task<Tag> Handle(CreateTagCommand request, CancellationToken cancellationToken)
 	{
 		var tagEntity = _mapper.Map<TagEntity>(request.NewTag);
+		if (tagEntity.Id == Guid.Empty)
+		{
+			tagEntity.Id = Guid.NewGuid();
+		}
+
 		var newEntity = await _tagsRepository.AddAsync(tagEntity, cancellationToken);
 		return _mapper.Map<Tag>(newEntity);
 	}

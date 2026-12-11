@@ -20,6 +20,11 @@ public class CreateCategoryHandler : IRequestHandler<CreateCategoryCommand, Cate
 	public async Task<Category> Handle(CreateCategoryCommand request, CancellationToken cancellationToken)
 	{
 		var tagEntity = _mapper.Map<CategoryEntity>(request.NewCategory);
+		if (tagEntity.Id == Guid.Empty)
+		{
+			tagEntity.Id = Guid.NewGuid();
+		}
+
 		var newEntity = await _tagsRepository.AddAsync(tagEntity, cancellationToken);
 		return _mapper.Map<Category>(newEntity);
 	}
