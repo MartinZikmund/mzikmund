@@ -93,6 +93,37 @@ public class GetLlmsTxtHandlerTests
 	}
 
 	[Fact]
+	public async Task Handle_EmitsLowercaseCanonicalUrls()
+	{
+		List<PostEntity> context = new();
+		AddPost(context, "Bringing-the-DOOM-to-Uno-Platform", PostStatus.Published, Now.AddDays(-1), "DOOM");
+		var handler = CreateHandler(context, categories: [new() { RouteName = "Uno-Platform", DisplayName = "Uno Platform", PostCount = 3 }]);
+
+		var text = await handler.Handle(new("https://example.com"), CancellationToken.None);
+
+		Assert.Contains("(https://example.com/blog/bringing-the-doom-to-uno-platform)", text);
+		Assert.Contains("(https://example.com/blog/categories/uno-platform)", text);
+		Assert.DoesNotContain("DOOM-to", text);
+	}
+
+	[Fact]
+	public async Task Handle_ExcludesUncategorizedCategory()
+	{
+		var handler = CreateHandler(
+			[],
+			categories:
+			[
+				new() { RouteName = "Uncategorized", DisplayName = "Uncategorized", PostCount = 50 },
+				new() { RouteName = "csharp", DisplayName = "C#", PostCount = 5 },
+			]);
+
+		var text = await handler.Handle(new("https://example.com"), CancellationToken.None);
+
+		Assert.DoesNotContain("ncategorized", text);
+		Assert.Contains("- [C#](https://example.com/blog/categories/csharp): 5 posts", text);
+	}
+
+	[Fact]
 	public async Task Handle_EscapesTitlesAndFlattensMultilineAbstracts()
 	{
 		List<PostEntity> context = new();
