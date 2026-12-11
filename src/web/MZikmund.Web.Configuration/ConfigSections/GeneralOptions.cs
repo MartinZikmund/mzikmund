@@ -20,5 +20,10 @@ public class GeneralOptions
 
 	public Uri WasmAppUrl { get; set; } = null!;
 
+	/// <summary>
+	/// Default host of the WASM app's Azure Static Web App; its pull request previews may call the API too.
+	/// </summary>
+	public string? WasmAppPreviewHost { get; set; }
+
 	public Uri CdnUrl { get; set; } = null!;
 }
