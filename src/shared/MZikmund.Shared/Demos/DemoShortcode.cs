@@ -137,21 +137,9 @@ public static partial class DemoShortcode
 
 	public static string Render(DemoEmbed embed, string? extraAttributes = null)
 	{
-		var source = Encode(embed.Source);
-		var sourceCode = embed.SourceCodeUrl is { } url ? Encode(url) : null;
 		StringBuilder html = new();
-		html.Append("<figure").Append(extraAttributes)
-			.Append(" class=\"demo-embed\" data-demo-src=\"").Append(source)
-			.Append("\" data-demo-title=\"").Append(Encode(embed.Title))
-			.Append("\" data-demo-theme=\"").Append(embed.PassesTheme ? "true" : "false").Append('"');
-
-		if (sourceCode is not null)
-		{
-			html.Append(" data-demo-source=\"").Append(sourceCode).Append('"');
-		}
-
-		html.Append(" style=\"--demo-height: ").Append(embed.Height.ToString(CultureInfo.InvariantCulture)).Append("px\">")
-			.Append("<div class=\"demo-embed__poster\">")
+		AppendFigureStart(html, embed, extraAttributes);
+		html.Append("<div class=\"demo-embed__poster\">")
 			.Append("<p class=\"demo-embed__eyebrow\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-lightning-charge\"></use></svg>")
 			.Append("Interactive demo · Uno Platform WebAssembly</p>")
 			.Append("<p class=\"demo-embed__title\">").Append(Encode(embed.Title)).Append("</p>");
@@ -161,15 +149,13 @@ public static partial class DemoShortcode
 			html.Append("<p class=\"demo-embed__description\">").Append(Encode(description)).Append("</p>");
 		}
 
-		html.Append("<div class=\"demo-embed__actions\">")
-			.Append("<button type=\"button\" class=\"btn btn--accent demo-embed__run\" hidden>")
-			.Append("<svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-play-fill\"></use></svg><span>Run interactive demo</span></button>")
-			.Append("<a class=\"btn btn--standard demo-embed__open\" href=\"").Append(source).Append("\" target=\"_blank\" rel=\"noopener\">")
-			.Append("<svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-box-arrow-up-right\"></use></svg><span>Open in new tab</span></a>");
+		html.Append("<div class=\"demo-embed__actions\">");
+		AppendRunButton(html, "Run interactive demo");
+		AppendOpenLink(html, embed.Source);
 
-		if (sourceCode is not null)
+		if (embed.SourceCodeUrl is { } sourceCode)
 		{
-			html.Append("<a class=\"btn btn--standard demo-embed__source\" href=\"").Append(sourceCode).Append("\" target=\"_blank\" rel=\"noopener\">")
+			html.Append("<a class=\"btn btn--standard demo-embed__source\" href=\"").Append(Encode(sourceCode)).Append("\" target=\"_blank\" rel=\"noopener\">")
 				.Append("<svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-code-slash\"></use></svg><span>View source</span></a>");
 		}
 
@@ -178,6 +164,65 @@ public static partial class DemoShortcode
 			.Append("</div></figure>");
 		return html.ToString();
 	}
+
+	/// <summary>
+	/// Opens the <c>&lt;figure&gt;</c> that DemoEmbeds.ts swaps for a frame. The caller closes it.
+	/// </summary>
+	/// <param name="extraClass">Added after <c>demo-embed</c>, for a placeholder with its own look.</param>
+	/// <param name="extraStyle">Appended to the inline style, e.g. <c>--app-accent: #8a3d9c</c>.</param>
+	public static void AppendFigureStart(StringBuilder html, DemoEmbed embed, string? extraAttributes = null, string? extraClass = null, string? extraStyle = null)
+	{
+		html.Append("<figure").Append(extraAttributes).Append(" class=\"demo-embed");
+
+		if (extraClass is not null)
+		{
+			html.Append(' ').Append(Encode(extraClass));
+		}
+
+		html.Append("\" data-demo-src=\"").Append(Encode(embed.Source))
+			.Append("\" data-demo-title=\"").Append(Encode(embed.Title))
+			.Append("\" data-demo-theme=\"").Append(embed.PassesTheme ? "true" : "false").Append('"');
+
+		if (embed.SourceCodeUrl is { } sourceCode)
+		{
+			html.Append(" data-demo-source=\"").Append(Encode(sourceCode)).Append('"');
+		}
+
+		html.Append(" style=\"--demo-height: ").Append(embed.Height.ToString(CultureInfo.InvariantCulture)).Append("px");
+
+		if (extraStyle is not null)
+		{
+			html.Append("; ").Append(Encode(extraStyle));
+		}
+
+		html.Append("\">");
+	}
+
+	/// <summary>
+	/// The button DemoEmbeds.ts reveals and wires up. Without JavaScript it stays hidden and the open link does the job.
+	/// </summary>
+	public static void AppendRunButton(StringBuilder html, string label, string? extraClass = null)
+	{
+		html.Append("<button type=\"button\" class=\"btn btn--accent ");
+
+		if (extraClass is not null)
+		{
+			html.Append(Encode(extraClass)).Append(' ');
+		}
+
+		html.Append("demo-embed__run\" hidden>")
+			.Append("<svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-play-fill\"></use></svg><span>").Append(Encode(label)).Append("</span></button>");
+	}
+
+	public static void AppendOpenLink(StringBuilder html, string source) =>
+		html.Append("<a class=\"btn btn--standard demo-embed__open\" href=\"").Append(Encode(source)).Append("\" target=\"_blank\" rel=\"noopener\">")
+			.Append("<svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-box-arrow-up-right\"></use></svg><span>Open in new tab</span></a>");
+
+	/// <param name="subject">What downloads: "demo", "app".</param>
+	public static string SizeNote(double sizeMb, string subject = "demo") =>
+		sizeMb > 0
+			? $"Nothing loads until you click. The {subject} then downloads about {sizeMb.ToString("0.#", CultureInfo.InvariantCulture)} MB."
+			: "Nothing loads until you click.";
 
 	public static string RenderError(string message, string? extraAttributes = null) =>
 		$"<div{extraAttributes} class=\"demo-embed demo-embed--error\" role=\"note\"><strong>Demo unavailable.</strong> {Encode(message)}</div>";
@@ -243,11 +288,6 @@ public static partial class DemoShortcode
 
 		return size;
 	}
-
-	private static string SizeNote(double sizeMb) =>
-		sizeMb > 0
-			? $"Nothing loads until you click. The demo then downloads about {sizeMb.ToString("0.#", CultureInfo.InvariantCulture)} MB."
-			: "Nothing loads until you click.";
 
 	private static string? NonEmpty(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
