@@ -24,6 +24,9 @@ public class GetLlmsTxtHandlerTests
 		Assert.Equal("# Martin Zikmund", lines[0]);
 		Assert.StartsWith("> ", lines[2]);
 		Assert.Contains("## Pages", text);
+		Assert.Contains("- [About](https://example.com/about)", text);
+		Assert.Contains("- [Speaking](https://example.com/speaking)", text);
+		Assert.Contains("- [Open source](https://example.com/open-source)", text);
 		Assert.Contains("- [Blog](https://example.com/blog)", text);
 		Assert.Contains("- [Apps](https://example.com/apps)", text);
 		Assert.Contains("- [Videos](https://example.com/videos)", text);
