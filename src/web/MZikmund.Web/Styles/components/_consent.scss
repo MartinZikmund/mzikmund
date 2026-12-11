@@ -1,0 +1,85 @@
+// =============================================================================
+// Google's consent message (Funding Choices) in dark mode.
+//
+// The message itself is styled in AdSense (Privacy & messaging), which has no
+// dark mode. In dark mode this applies the dark configuration the AdSense
+// editor accepts and validates (background #2c2c2c, header and headline
+// #ffffff, body #d0d0d0). Fonts, corners and the buttons stay as Google
+// serves them. Google's renderer hard-codes a few labels (stack names, FAQ
+// label) to dark grey, so those follow the configured body and headline
+// colours too. Wording, choices and their order are never touched.
+//
+// Google's stylesheet is unlayered and marks every rule !important. For
+// !important declarations the layer order is reversed, so an !important rule
+// inside any layer wins regardless of specificity.
+// =============================================================================
+
+$dark-background: #2c2c2c;
+$dark-heading: #ffffff;
+$dark-body: #d0d0d0;
+$dark-divider: rgb(255 255 255 / 0.12);
+
+@mixin dark-consent {
+  .fc-consent-root {
+    .fc-dialog,
+    .fc-dialog-header,
+    .fc-footer {
+      background-color: $dark-background !important;
+    }
+
+    .fc-dialog {
+      color: $dark-body !important;
+    }
+
+    .fc-dialog p,
+    .fc-dialog li,
+    .fc-dialog label,
+    .fc-faq-contents,
+    .fc-preference-description,
+    .fc-purpose-feature-description {
+      color: $dark-body !important;
+    }
+
+    .fc-dialog-headline,
+    .fc-header-text,
+    .fc-stack-name,
+    .fc-faq-label,
+    .fc-preference-title,
+    .fc-dialog-header {
+      color: $dark-heading !important;
+    }
+
+    // The editor's link colour is the primary accent, too dark on this
+    // background; links take the heading colour and stay underlined.
+    .fc-dialog a,
+    .fc-vendors-list-dialog {
+      color: $dark-heading !important;
+      text-decoration: underline !important;
+    }
+
+    .fc-footer,
+    .fc-dialog-header,
+    .fc-preference-divider,
+    .fc-footer-buttons-divider {
+      border-color: $dark-divider !important;
+    }
+
+    // The uploaded logo has a white background; use the site's dark logo.
+    .fc-header-image {
+      content: url("/img/logo-dark.svg") !important;
+      object-fit: contain !important;
+    }
+  }
+}
+
+@layer components {
+  :root[data-theme="dark"] {
+    @include dark-consent;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      @include dark-consent;
+    }
+  }
+}
