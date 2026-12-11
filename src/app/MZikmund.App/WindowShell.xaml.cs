@@ -102,6 +102,15 @@ public sealed partial class WindowShell : Page, IWindowShell
 			case "Videos":
 				NavigateTopLevel<VideosViewModel>();
 				break;
+			case "Apps":
+				NavigateTopLevel<AppsViewModel>();
+				break;
+			case "Speaking":
+				NavigateTopLevel<SpeakingViewModel>();
+				break;
+			case "Search":
+				NavigateTopLevel<SearchViewModel>();
+				break;
 			case "Contact":
 				NavigateTopLevel<ContactViewModel>();
 				break;
@@ -164,7 +173,7 @@ public sealed partial class WindowShell : Page, IWindowShell
 			parentTag :
 			viewName.EndsWith("View", StringComparison.Ordinal) ? viewName[..^"View".Length] : viewName;
 
-		AppNavigation.SelectedItem = FindItem(AppNavigation.MenuItems, tag);
+		AppNavigation.SelectedItem = FindItem(AppNavigation.MenuItems, tag) ?? FindItem(AppNavigation.FooterMenuItems, tag);
 	}
 
 	private static MUXC.NavigationViewItem? FindItem(IList<object> items, string tag)

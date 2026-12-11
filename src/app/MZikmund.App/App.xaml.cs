@@ -14,6 +14,7 @@ using MZikmund.Services.Caching;
 using MZikmund.Services.Comments;
 using MZikmund.Services.Dialogs;
 using MZikmund.Services.Endpoints;
+using MZikmund.Services.Launching;
 using MZikmund.Services.Loading;
 using MZikmund.Services.Navigation;
 using MZikmund.Services.Preferences;
@@ -139,6 +140,9 @@ public partial class MZikmundApp : Application, IApplication
 		services.AddScoped<BlogViewModel>();
 		services.AddScoped<ContactViewModel>();
 		services.AddScoped<VideosViewModel>();
+		services.AddScoped<SearchViewModel>();
+		services.AddScoped<AppsViewModel>();
+		services.AddScoped<SpeakingViewModel>();
 		services.AddScoped<SettingsViewModel>();
 		services.AddScoped<TagsManagerViewModel>();
 		services.AddScoped<CategoriesManagerViewModel>();
@@ -164,6 +168,7 @@ public partial class MZikmundApp : Application, IApplication
 		services.AddScoped<IDialogService, DialogService>();
 		services.AddScoped<IWindowShellProvider, WindowShellProvider>();
 		services.AddScoped<ITimerFactory, TimerFactory>();
+		services.AddSingleton<ILauncherService, LauncherService>();
 		services.AddScoped<ICommentsBadgeService, CommentsBadgeService>();
 		services.AddSingleton<IUserService, UserService>();
 		services.AddScoped<ISignInPrompt, SignInPrompt>();

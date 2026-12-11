@@ -82,6 +82,16 @@
                     Icon="{extensions:MzFontIcon GlyphKey=MzGlyphVideoClip}"
                     Tag="Videos" />
                 <mux:NavigationViewItem
+                    AutomationProperties.AutomationId="NavApps"
+                    Content="{extensions:Localize Key=Apps}"
+                    Icon="{extensions:MzFontIcon GlyphKey=MzGlyphApps}"
+                    Tag="Apps" />
+                <mux:NavigationViewItem
+                    AutomationProperties.AutomationId="NavSpeaking"
+                    Content="{extensions:Localize Key=Speaking}"
+                    Icon="{extensions:MzFontIcon GlyphKey=MzGlyphMicrophone}"
+                    Tag="Speaking" />
+                <mux:NavigationViewItem
                     AutomationProperties.AutomationId="NavContact"
                     Content="{extensions:Localize Key=Contact}"
                     Icon="{extensions:MzFontIcon GlyphKey=MzGlyphMail}"
@@ -137,6 +147,12 @@
                 </mux:NavigationViewItem>
             </mux:NavigationView.MenuItems>
             <mux:NavigationView.FooterMenuItems>
+                <!--  The website keeps search beside the theme switch; Top mode puts footer items in the same corner.  -->
+                <mux:NavigationViewItem
+                    AutomationProperties.AutomationId="NavSearch"
+                    Content="{extensions:Localize Key=Search}"
+                    Icon="{extensions:MzFontIcon GlyphKey=MzGlyphSearch}"
+                    Tag="Search" />
                 <mux:NavigationViewItem
                     AutomationProperties.AutomationId="NavLogin"
                     Content="{extensions:Localize Key=Login}"

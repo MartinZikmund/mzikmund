@@ -19,7 +19,8 @@ public partial class MzWrapPanel : Panel
 	protected override Size MeasureOverride(Size availableSize)
 	{
 		double x = 0, y = 0, rowHeight = 0, width = 0;
-		foreach (var child in Children)
+		// A collapsed child takes no slot, so it must not leave a gap of spacing either.
+		foreach (var child in Children.Where(child => child.Visibility == Visibility.Visible))
 		{
 			child.Measure(new Size(availableSize.Width, double.PositiveInfinity));
 			var size = child.DesiredSize;
@@ -41,7 +42,7 @@ public partial class MzWrapPanel : Panel
 	protected override Size ArrangeOverride(Size finalSize)
 	{
 		double x = 0, y = 0, rowHeight = 0;
-		foreach (var child in Children)
+		foreach (var child in Children.Where(child => child.Visibility == Visibility.Visible))
 		{
 			var size = child.DesiredSize;
 			if (x > 0 && x + size.Width > finalSize.Width)

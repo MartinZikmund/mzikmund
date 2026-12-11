@@ -43,5 +43,8 @@
 	<x:String x:Key="MzGlyphReply">&#xE8CA;</x:String> <!--  MailReply  -->
 	<x:String x:Key="MzGlyphApps">&#xE71D;</x:String> <!--  AllApps  -->
 	<x:String x:Key="MzGlyphGlobe">&#xE774;</x:String> <!--  Globe  -->
+	<x:String x:Key="MzGlyphSearch">&#xE721;</x:String> <!--  Search  -->
+	<x:String x:Key="MzGlyphMicrophone">&#xE720;</x:String> <!--  Microphone  -->
+	<x:String x:Key="MzGlyphLocation">&#xE707;</x:String> <!--  MapPin  -->
 
 </ResourceDictionary>

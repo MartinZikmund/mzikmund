@@ -147,6 +147,9 @@ public partial class HomeViewModel : PageViewModel
 	private void BrowseVideos() => _navigationService.Navigate<VideosViewModel>();
 
 	[RelayCommand]
+	private void BrowseApps() => _navigationService.Navigate<AppsViewModel>();
+
+	[RelayCommand]
 	private void BrowseContact() => _navigationService.Navigate<ContactViewModel>();
 
 	[RelayCommand]

@@ -15,6 +15,7 @@ namespace MZikmund.App.Core.Tests.ViewModels;
 public class HomeViewModelTests
 {
 	private readonly Mock<IMZikmundApi> _api = new();
+	private readonly Mock<INavigationService> _navigation = new();
 
 	public HomeViewModelTests()
 	{
@@ -26,7 +27,7 @@ public class HomeViewModelTests
 	{
 		Mock<IMarkdownConverter> markdownConverter = new();
 		markdownConverter.Setup(converter => converter.ToPlainText(It.IsAny<string>())).Returns<string>(text => text);
-		return new(_api.Object, markdownConverter.Object, Mock.Of<INavigationService>(), NullLogger<HomeViewModel>.Instance);
+		return new(_api.Object, markdownConverter.Object, _navigation.Object, NullLogger<HomeViewModel>.Instance);
 	}
 
 	private static ApiResponse<T> Response<T>(T? content, HttpStatusCode status = HttpStatusCode.OK) =>
@@ -116,5 +117,15 @@ public class HomeViewModelTests
 		Assert.Equal("Newest", viewModel.LeadVideo?.CardTitle);
 		Assert.Equal(["Older"], viewModel.MoreVideos.Select(video => video.CardTitle));
 		Assert.True(viewModel.HasVideos);
+	}
+
+	[Fact]
+	public void BrowseApps_OpensTheAppsSectionInTheApp()
+	{
+		var viewModel = CreateViewModel();
+
+		viewModel.BrowseAppsCommand.Execute(null);
+
+		_navigation.Verify(navigation => navigation.Navigate<AppsViewModel>(), Times.Once);
 	}
 }

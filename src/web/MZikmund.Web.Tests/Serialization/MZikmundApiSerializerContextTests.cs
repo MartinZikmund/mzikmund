@@ -1,8 +1,10 @@
 using System.Text.Json;
 using MZikmund.Api.Serialization;
 using MZikmund.DataContracts;
+using MZikmund.DataContracts.Apps;
 using MZikmund.DataContracts.Blog.Comments;
 using MZikmund.DataContracts.Search;
+using MZikmund.DataContracts.Speaking;
 using Refit;
 
 namespace MZikmund.Web.Tests.Serialization;
@@ -109,6 +111,59 @@ public class MZikmundApiSerializerContextTests
 		var topic = Assert.Single(response.Topics);
 		Assert.Equal(SearchTopicKind.Category, topic.Kind);
 		Assert.Equal(3, topic.PostCount);
+	}
+
+	[Theory]
+	[InlineData(typeof(AppDto))]
+	[InlineData(typeof(List<AppDto>))]
+	[InlineData(typeof(ApiResponse<List<AppDto>>))]
+	[InlineData(typeof(AppStoreLinkDto))]
+	[InlineData(typeof(AppStoreKind))]
+	[InlineData(typeof(SpeakingDto))]
+	[InlineData(typeof(ApiResponse<SpeakingDto>))]
+	[InlineData(typeof(TalkDto))]
+	[InlineData(typeof(TalkYearDto))]
+	[InlineData(typeof(TalkTopicDto))]
+	[InlineData(typeof(SpeakingSessionDto))]
+	public void Default_HasTypeInfoForEveryAppAndSpeakingTypeCrossingRefit(Type type) =>
+		Assert.NotNull(MZikmundApiSerializerContext.Default.GetTypeInfo(type));
+
+	[Fact]
+	public void Apps_RoundTripTheShapeTheWebApiSends()
+	{
+		const string json = """
+			[{"slug":"Stopwatch","name":"Fluent Stopwatch","tagline":"Laps.","accentColor":"#8a3d9c",
+			  "iconUrl":"/apps/stopwatch/icon.png","pageUrl":"/Apps/Stopwatch","platforms":["Windows","Web"],
+			  "storeLinks":[{"store":"Web","url":"https://fluentstopwatch.uno"}],"liveDemoUrl":"https://fluentstopwatch.uno"}]
+			""";
+
+		var app = Assert.Single(JsonSerializer.Deserialize(json, MZikmundApiSerializerContext.Default.ListAppDto)!);
+
+		Assert.Equal("Fluent Stopwatch", app.Name);
+		Assert.Equal(new AppStoreLinkDto(AppStoreKind.Web, "https://fluentstopwatch.uno"), Assert.Single(app.StoreLinks));
+		Assert.Equal("https://fluentstopwatch.uno", app.LiveDemoUrl);
+	}
+
+	[Fact]
+	public void Speaking_RoundTripsTheShapeTheWebApiSends()
+	{
+		const string json = """
+			{"upcoming":[],
+			 "pastByYear":[{"year":2025,"talks":[{"title":null,"displayTitle":"NDC Oslo","event":"NDC Oslo","eventUrl":null,
+			   "location":"Oslo, Norway","isOnline":false,"date":"2025-06-01","dateIsApproximate":true,"abstract":null,
+			   "topics":["C#"],"slidesUrl":null,"recordingUrl":"https://example.test/v","codeUrl":null}]}],
+			 "topics":[{"name":"C#","slug":"csharp","count":1}],
+			 "sessions":[{"title":"Workshop","summary":null,"isWorkshop":true,"topics":[]}]}
+			""";
+
+		var speaking = JsonSerializer.Deserialize(json, MZikmundApiSerializerContext.Default.SpeakingDto)!;
+
+		var talk = speaking.PastByYear.Single().Talks.Single();
+		Assert.Equal(new DateOnly(2025, 6, 1), talk.Date);
+		Assert.True(talk.DateIsApproximate);
+		Assert.Equal("https://example.test/v", talk.RecordingUrl);
+		Assert.Equal("csharp", speaking.Topics.Single().Slug);
+		Assert.True(speaking.Sessions.Single().IsWorkshop);
 	}
 
 	private static CommentDto CreateDto() => new()
