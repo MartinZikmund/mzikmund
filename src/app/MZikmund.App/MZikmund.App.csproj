@@ -7,6 +7,8 @@
 			net11.0-browserwasm;
 			net11.0-desktop;
 		</TargetFrameworks>
+		<!-- CI builds one head at a time, so it needs no workloads for the others. Only the app projects read this. -->
+		<TargetFrameworks Condition="'$(AppTargetFrameworks)' != ''">$(AppTargetFrameworks)</TargetFrameworks>
 
 		<OutputType>Exe</OutputType>
 		<UnoSingleProject>true</UnoSingleProject>
@@ -18,7 +20,7 @@
 		<!-- Package Publisher -->
 		<ApplicationPublisher>Martin Zikmund</ApplicationPublisher>
 		<!-- Package Description -->
-		<Description>MZikmund.App powered by Uno Platform.</Description>
+		<Description>The blog, videos and comments of mzikmund.dev in a native app.</Description>
 		<GenerateTemporaryStoreCertificate>True</GenerateTemporaryStoreCertificate>
 
 		<!-- Rounded tile where the OS shows the icon as drawn, full bleed where it applies its own mask. -->
@@ -54,6 +56,13 @@
 		<PlatformTarget Condition=" '$(PlatformTarget)' == '' AND $(Platform) == 'AnyCPU' AND '$(NETCoreSdkRuntimeIdentifier)' == 'win-x64'">x64</PlatformTarget>
 		<PlatformTarget Condition=" '$(PlatformTarget)' == '' AND $(Platform) == 'AnyCPU' AND '$(NETCoreSdkRuntimeIdentifier)' == 'win-arm64'">arm64</PlatformTarget>
 	</PropertyGroup>
+
+	<!-- Nothing uses Windows ML, and its natives (onnxruntime, DirectML) are ~40 MB per architecture. -->
+	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+		<PrunePackageReference Include="Microsoft.WindowsAppSDK.ML" Version="99.0.0" />
+		<PrunePackageReference Include="Microsoft.Windows.AI.MachineLearning" Version="99.0.0" />
+	</ItemGroup>
+
 	<ItemGroup>
 		<EmbeddedResource Include="Templates\PostPreviewTemplate.html" />
 	</ItemGroup>

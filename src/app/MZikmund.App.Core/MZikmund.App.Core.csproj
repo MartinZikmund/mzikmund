@@ -7,6 +7,8 @@
 			net11.0-desktop;
 			net11.0-windows10.0.26100;
 		</TargetFrameworks>
+		<!-- CI builds one head at a time, so it needs no workloads for the others. Only the app projects read this. -->
+		<TargetFrameworks Condition="'$(AppTargetFrameworks)' != ''">$(AppTargetFrameworks)</TargetFrameworks>
 
 		<UnoSingleProject>true</UnoSingleProject>
 		<OutputType>Library</OutputType>

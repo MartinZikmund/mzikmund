@@ -1,2 +1,15 @@
 <Project>
+	<!--
+		Stamps the NBGV version into the generated Package.appxmanifest as X.Y.Z.0.
+		The Store rejects a package whose fourth version part is not 0.
+	-->
+	<Target Name="SetNbgvVersionForUnoWindows"
+			Condition="'$(TargetPlatformIdentifier)' == 'windows' and '$(UnoSingleProject)' == 'true'"
+			BeforeTargets="UnoGeneratePackageAppxManifest"
+			DependsOnTargets="GetBuildVersion">
+		<PropertyGroup>
+			<ApplicationVersion>0</ApplicationVersion>
+			<ApplicationDisplayVersion>$(BuildVersionSimple)</ApplicationDisplayVersion>
+		</PropertyGroup>
+	</Target>
 </Project>
