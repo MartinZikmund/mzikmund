@@ -215,8 +215,9 @@ jobs:
           name: ${{ needs.package.outputs.artifact }}
           path: bundle
 
+      # Windows PowerShell: the Appx module does not load in PowerShell 7 on ARM64.
       - name: Smoke launch the packaged app
-        shell: pwsh
+        shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
           Add-Type -AssemblyName System.IO.Compression.FileSystem
