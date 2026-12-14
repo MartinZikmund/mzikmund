@@ -211,30 +211,25 @@ jobs:
           Add-AppxPackage -Path $runtime
 
           $started = Get-Date
-          winapp run $layout --manifest $manifest --exe $env:APP_EXE --detach --json
+          $launch = winapp run $layout --manifest $manifest --exe $env:APP_EXE --detach --json | Out-String
           if ($LASTEXITCODE -ne 0) { throw "winapp run failed with exit code $LASTEXITCODE" }
+          $appId = ($launch | ConvertFrom-Json).ProcessId
+          Write-Host "Started PID $appId"
 
-          $name = [IO.Path]::GetFileNameWithoutExtension($env:APP_EXE)
-          $proc = $null
-          for ($i = 0; $i -lt 30 -and -not $proc; $i++) {
-            Start-Sleep -Seconds 1
-            $proc = Get-Process -Name $name -ErrorAction SilentlyContinue | Select-Object -First 1
-          }
           try {
-            if (-not $proc) { throw "the packaged app never started" }
             Start-Sleep -Seconds 15
-            if (-not (Get-Process -Id $proc.Id -ErrorAction SilentlyContinue)) {
+            if (-not (Get-Process -Id $appId -ErrorAction SilentlyContinue)) {
               Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = $started.AddSeconds(-5) } -ErrorAction SilentlyContinue |
-                Where-Object ProviderName -in 'Application Error', '.NET Runtime' | Select-Object -First 3 |
+                Where-Object ProviderName -in 'Application Error', '.NET Runtime', 'Windows Error Reporting' | Select-Object -First 4 |
                 ForEach-Object { Write-Host $_.Message }
               throw "the packaged app exited within 15 s of launch"
             }
-            Write-Host "The packaged app (PID $($proc.Id)) is still running after 15 s."
-            winapp ui screenshot -a $proc.Id --output "$env:RUNNER_TEMP/smoke.png"
+            Write-Host "The packaged app (PID $appId) is still running after 15 s."
+            winapp ui screenshot -a $appId --output "$env:RUNNER_TEMP/smoke.png"
             if ($LASTEXITCODE -ne 0) { Write-Host "::warning::smoke screenshot failed" }
           }
           finally {
-            if ($proc) { Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue }
+            Stop-Process -Id $appId -Force -ErrorAction SilentlyContinue
             winapp unregister --manifest $manifest
             $global:LASTEXITCODE = 0
           }
