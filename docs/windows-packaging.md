@@ -63,8 +63,13 @@ higher version than the last one.
 The Windows App Runtime is not in the package: `winapp package` adds it as a framework dependency and the Store
 installs it. Measured in December 2026: x64 32 MB, ARM64 31 MB, bundle 64 MB.
 
-A Debug build doesn't trim, so a trimming problem only shows up in a Release package. The workflow's smoke launch
-installs the x64 package from the bundle (signed with a throwaway certificate) next to the Windows App Runtime, starts it and fails if the app isn't running 20 seconds later.
+A Debug build doesn't trim, so a trimming problem only shows up in a Release package. The workflow's `smoke` job
+takes the ARM64 package out of the bundle, registers it next to the Windows App Runtime, starts it and fails if the
+app isn't running 20 seconds later.
+
+That job runs on `windows-11-arm`, GitHub's only Windows 11 runner. On the Windows Server runners the app can't
+start: activating the Windows App Runtime 2.x fails there with `REGDB_E_CLASSNOTREG`, while the same package runs
+fine on Windows 11 with runtime 2.5.1 and 2.7.0.
 
 ## Related
 

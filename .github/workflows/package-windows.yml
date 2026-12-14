@@ -33,6 +33,8 @@ jobs:
   package:
     runs-on: windows-2025
     timeout-minutes: 60
+    outputs:
+      artifact: ${{ env.PACKAGE_NAME }}_${{ steps.manifest.outputs.version }}
     defaults:
       run:
         shell: bash
@@ -191,86 +193,6 @@ jobs:
           print(f"{os.path.basename(bundle)}: version {got}, {len(payloads)} packages, {size:.1f} MB")
           PY
 
-      # Installs the real x64 package from the bundle and proves it survives startup: a trimmed
-      # build can be green and still crash at launch.
-      - name: Smoke launch the packaged app
-        shell: pwsh
-        env:
-          BUNDLE: ${{ steps.pack.outputs.bundle }}
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $work = Join-Path $env:RUNNER_TEMP 'smoke'
-          New-Item $work -ItemType Directory -Force | Out-Null
-          Add-Type -AssemblyName System.IO.Compression.FileSystem
-
-          $msix = Join-Path $work 'app-x64.msix'
-          $zip = [IO.Compression.ZipFile]::OpenRead($env:BUNDLE)
-          try {
-            $entry = $zip.Entries | Where-Object Name -like '*_x64.msix' | Select-Object -First 1
-            if (-not $entry) { throw "no x64 package in $env:BUNDLE" }
-            [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $msix, $true)
-          }
-          finally { $zip.Dispose() }
-
-          $zip = [IO.Compression.ZipFile]::OpenRead($msix)
-          try { [IO.Compression.ZipFileExtensions]::ExtractToFile($zip.GetEntry('AppxManifest.xml'), "$work/AppxManifest.xml", $true) }
-          finally { $zip.Dispose() }
-          [xml]$manifest = Get-Content "$work/AppxManifest.xml"
-
-          # The runner has no Windows App Runtime. Install the one this build restored, the way the Store would.
-          $packages = (dotnet nuget locals global-packages --list) -replace '^global-packages:\s*', ''
-          $runtimeDir = Get-ChildItem (Join-Path $packages 'microsoft.windowsappsdk.runtime') -Directory |
-            Sort-Object { [version]($_.Name -replace '-.*$', '') } | Select-Object -Last 1 |
-            ForEach-Object { Join-Path $_.FullName 'tools/MSIX/win10-x64' }
-          if (-not $runtimeDir -or -not (Test-Path $runtimeDir)) { throw "no Windows App Runtime packages in $packages" }
-          # Framework first: the Main, Singleton and DDLM packages depend on it.
-          Get-ChildItem $runtimeDir -Filter *.msix | Sort-Object { $_.Name -notmatch '^Microsoft\.WindowsAppRuntime\.\d+\.msix$' } |
-            ForEach-Object { Write-Host "Installing $($_.FullName)"; Add-AppxPackage -Path $_.FullName }
-          Get-AppxPackage *WindowsAppRuntime* | Format-Table Name, Version, Architecture -AutoSize | Out-String | Write-Host
-
-          # Sign the copy with a throwaway certificate; the uploaded bundle stays unsigned.
-          $pfx = Join-Path $work 'smoke.pfx'
-          winapp cert generate --manifest "$work/AppxManifest.xml" --output $pfx
-          if ($LASTEXITCODE -ne 0) { throw "winapp cert generate failed" }
-          winapp sign $msix $pfx
-          if ($LASTEXITCODE -ne 0) { throw "winapp sign failed" }
-          winapp cert install $pfx
-          if ($LASTEXITCODE -ne 0) { throw "winapp cert install failed" }
-
-          Add-AppxPackage -Path $msix
-          $package = Get-AppxPackage -Name $manifest.Package.Identity.Name
-          $package.Dependencies | Format-Table Name, Version, Architecture -AutoSize | Out-String | Write-Host
-          $started = Get-Date
-          Start-Process "shell:AppsFolder\$($package.PackageFamilyName)!$($manifest.Package.Applications.Application.Id)"
-
-          $name = [IO.Path]::GetFileNameWithoutExtension($env:APP_EXE)
-          try {
-            Start-Sleep -Seconds 20
-            $proc = Get-Process -Name $name -ErrorAction SilentlyContinue | Select-Object -First 1
-            if (-not $proc) {
-              Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = $started.AddSeconds(-5) } -ErrorAction SilentlyContinue |
-                Where-Object ProviderName -in 'Application Error', '.NET Runtime' | Select-Object -First 3 |
-                ForEach-Object { Write-Host $_.Message }
-              throw "the packaged app is not running 20 s after launch"
-            }
-            Write-Host "The packaged app (PID $($proc.Id)) is still running after 20 s."
-            winapp ui screenshot -a $proc.Id --output "$env:RUNNER_TEMP/smoke.png"
-            if ($LASTEXITCODE -ne 0) { Write-Host "::warning::smoke screenshot failed" }
-          }
-          finally {
-            Get-Process -Name $name -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-            Remove-AppxPackage -Package $package.PackageFullName -ErrorAction SilentlyContinue
-            $global:LASTEXITCODE = 0
-          }
-
-      - name: Upload smoke screenshot
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: smoke-screenshot
-          path: ${{ runner.temp }}/smoke.png
-          if-no-files-found: ignore
-
       - name: Upload the .msixbundle
         uses: actions/upload-artifact@v4
         with:
@@ -278,3 +200,78 @@ jobs:
           path: ${{ runner.temp }}/stage
           if-no-files-found: error
           retention-days: 30
+
+  # Installs the real ARM64 package from the bundle and proves it survives startup: a trimmed
+  # build can be green and still crash at launch.
+  # On Windows 11, because the app cannot start on the Windows Server runners: activating the
+  # Windows App Runtime there fails with REGDB_E_CLASSNOTREG, runtime installed or not.
+  smoke:
+    needs: package
+    runs-on: windows-11-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.package.outputs.artifact }}
+          path: bundle
+
+      - name: Smoke launch the packaged app
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $work = Join-Path $env:RUNNER_TEMP 'smoke'
+          New-Item $work -ItemType Directory -Force | Out-Null
+
+          $bundle = Get-ChildItem bundle -Filter *.msixbundle | Select-Object -First 1
+          if (-not $bundle) { throw "no .msixbundle in the artifact" }
+          $msix = Join-Path $work 'app-arm64.msix'
+          $zip = [IO.Compression.ZipFile]::OpenRead($bundle.FullName)
+          try {
+            $entry = $zip.Entries | Where-Object Name -like '*_arm64.msix' | Select-Object -First 1
+            if (-not $entry) { throw "no ARM64 package in $($bundle.Name)" }
+            [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $msix, $true)
+          }
+          finally { $zip.Dispose() }
+
+          # Registered as a loose layout, so the unsigned package needs no certificate.
+          $layout = Join-Path $work 'layout'
+          [IO.Compression.ZipFile]::ExtractToDirectory($msix, $layout)
+          'AppxSignature.p7x', 'AppxBlockMap.xml', '[Content_Types].xml' |
+            ForEach-Object { Remove-Item -LiteralPath (Join-Path $layout $_) -ErrorAction SilentlyContinue }
+          Remove-Item (Join-Path $layout 'AppxMetadata') -Recurse -ErrorAction SilentlyContinue
+          [xml]$manifest = Get-Content (Join-Path $layout 'AppxManifest.xml')
+
+          # Install the Windows App Runtime the package asks for, the way the Store would.
+          $dependency = $manifest.Package.Dependencies.PackageDependency | Where-Object Name -like 'Microsoft.WindowsAppRuntime.*'
+          $has = Get-AppxPackage -Name $dependency.Name |
+            Where-Object { $_.Architecture -eq 'Arm64' -and [version]$_.Version -ge [version]$dependency.MinVersion }
+          if (-not $has) {
+            $version = ([version]$dependency.MinVersion).ToString(3)
+            Write-Host "Downloading Microsoft.WindowsAppSDK.Runtime $version"
+            Invoke-WebRequest "https://www.nuget.org/api/v2/package/Microsoft.WindowsAppSDK.Runtime/$version" -OutFile "$work/runtime.zip"
+            [IO.Compression.ZipFile]::ExtractToDirectory("$work/runtime.zip", "$work/runtime")
+            Add-AppxPackage -Path "$work/runtime/tools/MSIX/win10-arm64/$($dependency.Name).msix"
+          }
+          Get-AppxPackage *WindowsAppRuntime* | Format-Table Name, Version, Architecture -AutoSize | Out-String | Write-Host
+
+          Add-AppxPackage -Register (Join-Path $layout 'AppxManifest.xml')
+          $package = Get-AppxPackage -Name $manifest.Package.Identity.Name
+          $exe = [IO.Path]::GetFileNameWithoutExtension($manifest.Package.Applications.Application.Executable)
+          $started = Get-Date
+          Start-Process "shell:AppsFolder\$($package.PackageFamilyName)!$($manifest.Package.Applications.Application.Id)"
+          try {
+            Start-Sleep -Seconds 20
+            $proc = Get-Process -Name $exe -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (-not $proc) {
+              Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = $started.AddSeconds(-5) } -ErrorAction SilentlyContinue |
+                Where-Object ProviderName -in 'Application Error', '.NET Runtime' | Select-Object -First 3 |
+                ForEach-Object { Write-Host $_.Message }
+              throw "the packaged app is not running 20 s after launch"
+            }
+            Write-Host "The packaged app (PID $($proc.Id)) is still running after 20 s."
+          }
+          finally {
+            Get-Process -Name $exe -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+            Remove-AppxPackage -Package $package.PackageFullName -ErrorAction SilentlyContinue
+          }
