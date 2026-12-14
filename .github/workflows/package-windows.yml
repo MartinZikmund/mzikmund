@@ -149,21 +149,26 @@ jobs:
           PY
 
       # Unsigned on purpose: the Store signs every package itself.
+      # Run from the project folder: winapp reads the restored package list of the project in the
+      # current directory to add the Windows App Runtime dependency. From anywhere else it leaves
+      # the dependency out without a word, and the app dies at startup with REGDB_E_CLASSNOTREG.
       - name: Pack the .msixbundle
         id: pack
         run: |
           set -euo pipefail
           stage="$RUNNER_TEMP/stage"
           mkdir -p "$stage"
+          manifest="$(pwd -W)/${{ steps.manifest.outputs.manifest }}"
+          cd "$PROJECT_DIR"
           layouts=()
           for arch in $ARCHITECTURES; do
-            layout="$PROJECT_DIR/bin/Release/$TFM/win-$arch/publish"
+            layout="bin/Release/$TFM/win-$arch/publish"
             [ -f "$layout/$APP_EXE" ] || { echo "::error::missing $layout/$APP_EXE"; exit 1; }
             layouts+=("$layout")
           done
           bundle="$stage/${PACKAGE_NAME}_${{ steps.manifest.outputs.version }}.msixbundle"
           winapp package "${layouts[@]}" \
-            --manifest "${{ steps.manifest.outputs.manifest }}" \
+            --manifest "$manifest" \
             --exe "$APP_EXE" \
             --no-sign \
             --output "$bundle"
@@ -173,11 +178,18 @@ jobs:
         run: |
           set -euo pipefail
           python - "${{ steps.pack.outputs.bundle }}" "${{ steps.manifest.outputs.version }}" <<'PY'
-          import os, re, sys, zipfile
+          import io, os, re, sys, zipfile
           bundle, want = sys.argv[1], sys.argv[2]
           with zipfile.ZipFile(bundle) as z:
               manifest = z.read("AppxMetadata/AppxBundleManifest.xml").decode("utf-8", "replace")
               payloads = [i for i in z.infolist() if i.filename.endswith(".msix")]
+              for p in payloads:
+                  with zipfile.ZipFile(io.BytesIO(z.read(p))) as package:
+                      inner = package.read("AppxManifest.xml").decode("utf-8", "replace")
+                  runtime = re.search(r'<PackageDependency[^>]*Name="(Microsoft\.WindowsAppRuntime\.[^"]+)"[^>]*MinVersion="([^"]+)"', inner)
+                  if not runtime:
+                      sys.exit(f"::error::{p.filename} has no Windows App Runtime dependency - it would crash at startup")
+                  print(f"{p.filename}: needs {runtime.group(1)} {runtime.group(2)}")
           got = re.search(r'<Identity[^>]*\bVersion="([^"]+)"', manifest).group(1)
           if got != want:
               sys.exit(f"::error::bundle version {got} != manifest version {want}")
@@ -201,13 +213,11 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  # Installs the real ARM64 package from the bundle and proves it survives startup: a trimmed
+  # Installs the real x64 package from the bundle and proves it survives startup: a trimmed
   # build can be green and still crash at launch.
-  # On Windows 11, because the app cannot start on the Windows Server runners: activating the
-  # Windows App Runtime there fails with REGDB_E_CLASSNOTREG, runtime installed or not.
   smoke:
     needs: package
-    runs-on: windows-11-arm
+    runs-on: windows-2025
     timeout-minutes: 15
     steps:
       - uses: actions/download-artifact@v4
@@ -215,7 +225,6 @@ jobs:
           name: ${{ needs.package.outputs.artifact }}
           path: bundle
 
-      # Windows PowerShell: the Appx module does not load in PowerShell 7 on ARM64.
       - name: Smoke launch the packaged app
         shell: powershell
         run: |
@@ -226,11 +235,11 @@ jobs:
 
           $bundle = Get-ChildItem bundle -Filter *.msixbundle | Select-Object -First 1
           if (-not $bundle) { throw "no .msixbundle in the artifact" }
-          $msix = Join-Path $work 'app-arm64.msix'
+          $msix = Join-Path $work 'app-x64.msix'
           $zip = [IO.Compression.ZipFile]::OpenRead($bundle.FullName)
           try {
-            $entry = $zip.Entries | Where-Object Name -like '*_arm64.msix' | Select-Object -First 1
-            if (-not $entry) { throw "no ARM64 package in $($bundle.Name)" }
+            $entry = $zip.Entries | Where-Object Name -like '*_x64.msix' | Select-Object -First 1
+            if (-not $entry) { throw "no x64 package in $($bundle.Name)" }
             [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $msix, $true)
           }
           finally { $zip.Dispose() }
@@ -250,13 +259,13 @@ jobs:
           $runtimeName = $dependency.GetAttribute('Name')
           $runtimeMin = [version]$dependency.GetAttribute('MinVersion')
           $has = Get-AppxPackage -Name $runtimeName |
-            Where-Object { $_.Architecture -eq 'Arm64' -and [version]$_.Version -ge $runtimeMin }
+            Where-Object { $_.Architecture -eq 'X64' -and [version]$_.Version -ge $runtimeMin }
           if (-not $has) {
             $version = $runtimeMin.ToString(3)
             Write-Host "Downloading Microsoft.WindowsAppSDK.Runtime $version"
             Invoke-WebRequest "https://www.nuget.org/api/v2/package/Microsoft.WindowsAppSDK.Runtime/$version" -OutFile "$work/runtime.zip" -UseBasicParsing
             [IO.Compression.ZipFile]::ExtractToDirectory("$work/runtime.zip", "$work/runtime")
-            Add-AppxPackage -Path "$work/runtime/tools/MSIX/win10-arm64/$runtimeName.msix"
+            Add-AppxPackage -Path "$work/runtime/tools/MSIX/win10-x64/$runtimeName.msix"
           }
           Get-AppxPackage *WindowsAppRuntime* | Format-Table Name, Version, Architecture -AutoSize | Out-String | Write-Host
 

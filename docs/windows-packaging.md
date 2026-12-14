@@ -33,6 +33,10 @@ starts the layout in Windows Sandbox, which is the quickest way to check a Relea
 Things that are easy to get wrong:
 
 - `-p:Platform` has to go with `-r`, or the build fails with `NETSDK1032`.
+- Run `winapp package` **from the project folder**. It reads the restored package list of the project in the current
+  directory to add the `Microsoft.WindowsAppRuntime.2` dependency. From anywhere else it leaves the dependency out
+  without a warning, and the installed app dies at startup with `REGDB_E_CLASSNOTREG`. The workflow fails the build
+  if a package in the bundle lacks the dependency.
 - Pass the **generated** manifest under `obj/`. The checked-in `Package.appxmanifest` says `Version="0.0.0.0"`.
 - Don't pass `-p:TargetFrameworks`: it also reaches the `net11.0` shared projects and breaks their restore
   (`NETSDK1005`). CI passes `-p:AppTargetFrameworks=<tfm>` instead, which only the two app projects read, so the
@@ -64,12 +68,8 @@ The Windows App Runtime is not in the package: `winapp package` adds it as a fra
 installs it. Measured in December 2026: x64 32 MB, ARM64 31 MB, bundle 64 MB.
 
 A Debug build doesn't trim, so a trimming problem only shows up in a Release package. The workflow's `smoke` job
-takes the ARM64 package out of the bundle, registers it next to the Windows App Runtime, starts it and fails if the
+takes the x64 package out of the bundle, registers it next to the Windows App Runtime, starts it and fails if the
 app isn't running 20 seconds later.
-
-That job runs on `windows-11-arm`, GitHub's only Windows 11 runner. On the Windows Server runners the app can't
-start: activating the Windows App Runtime 2.x fails there with `REGDB_E_CLASSNOTREG`, while the same package runs
-fine on Windows 11 with runtime 2.5.1 and 2.7.0.
 
 ## Related
 
