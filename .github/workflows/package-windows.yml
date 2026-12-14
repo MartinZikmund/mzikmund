@@ -186,6 +186,14 @@ jobs:
               for p in payloads:
                   with zipfile.ZipFile(io.BytesIO(z.read(p))) as package:
                       inner = package.read("AppxManifest.xml").decode("utf-8", "replace")
+                      files = [n.lower() for n in package.namelist()]
+                  # Partner Center rejects a package whose manifest names an image it does not hold.
+                  # An image may be stored with qualifiers: splash_screen.scale-100.png.
+                  images = re.findall(r'="([^"]+\.png)"', inner) + re.findall(r'>([^<]+\.png)<', inner)
+                  for image in sorted(set(images)):
+                      stem = image.replace("\\", "/").lower()[:-len(".png")]
+                      if not any(f.startswith(stem + ".") and f.endswith(".png") for f in files):
+                          sys.exit(f"::error::{p.filename}: the manifest names {image}, which is not in the package")
                   runtime = re.search(r'<PackageDependency[^>]*Name="(Microsoft\.WindowsAppRuntime\.[^"]+)"[^>]*MinVersion="([^"]+)"', inner)
                   if not runtime:
                       sys.exit(f"::error::{p.filename} has no Windows App Runtime dependency - it would crash at startup")
