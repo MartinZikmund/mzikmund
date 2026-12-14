@@ -219,12 +219,14 @@ jobs:
 
           # The runner has no Windows App Runtime. Install the one this build restored, the way the Store would.
           $packages = (dotnet nuget locals global-packages --list) -replace '^global-packages:\s*', ''
-          $runtime = Get-ChildItem (Join-Path $packages 'microsoft.windowsappsdk.runtime') -Directory |
+          $runtimeDir = Get-ChildItem (Join-Path $packages 'microsoft.windowsappsdk.runtime') -Directory |
             Sort-Object { [version]($_.Name -replace '-.*$', '') } | Select-Object -Last 1 |
-            ForEach-Object { Join-Path $_.FullName 'tools/MSIX/win10-x64/Microsoft.WindowsAppRuntime.2.msix' }
-          if (-not $runtime -or -not (Test-Path $runtime)) { throw "no Windows App Runtime package in $packages" }
-          Write-Host "Installing $runtime"
-          Add-AppxPackage -Path $runtime
+            ForEach-Object { Join-Path $_.FullName 'tools/MSIX/win10-x64' }
+          if (-not $runtimeDir -or -not (Test-Path $runtimeDir)) { throw "no Windows App Runtime packages in $packages" }
+          # Framework first: the Main, Singleton and DDLM packages depend on it.
+          Get-ChildItem $runtimeDir -Filter *.msix | Sort-Object { $_.Name -notmatch '^Microsoft\.WindowsAppRuntime\.\d+\.msix$' } |
+            ForEach-Object { Write-Host "Installing $($_.FullName)"; Add-AppxPackage -Path $_.FullName }
+          Get-AppxPackage *WindowsAppRuntime* | Format-Table Name, Version, Architecture -AutoSize | Out-String | Write-Host
 
           # Sign the copy with a throwaway certificate; the uploaded bundle stays unsigned.
           $pfx = Join-Path $work 'smoke.pfx'
@@ -237,6 +239,7 @@ jobs:
 
           Add-AppxPackage -Path $msix
           $package = Get-AppxPackage -Name $manifest.Package.Identity.Name
+          $package.Dependencies | Format-Table Name, Version, Architecture -AutoSize | Out-String | Write-Host
           $started = Get-Date
           Start-Process "shell:AppsFolder\$($package.PackageFamilyName)!$($manifest.Package.Applications.Application.Id)"
 
