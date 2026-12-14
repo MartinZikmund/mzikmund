@@ -373,3 +373,6 @@ supabase/.temp
 supabase/.env
 supabase/.env.*
 supabase/signing_keys.json
+
+# Store art renders
+/store-art/out/

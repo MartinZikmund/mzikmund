@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Key art. ?kind=hero (3840x2160, no title) | poster (1440x2160) | box (2160x2160) -->
+<style>
+  @font-face { font-family: "Inter"; src: url("../src/app/MZikmund.App/Assets/Fonts/Inter-Regular.ttf"); font-weight: 400; }
+  @font-face { font-family: "Inter"; src: url("../src/app/MZikmund.App/Assets/Fonts/Inter-SemiBold.ttf"); font-weight: 600; }
+  * { margin: 0; box-sizing: border-box; }
+  body { overflow: hidden; position: relative; color: #fff; font-family: "Inter", "Segoe UI", sans-serif;
+    background: linear-gradient(135deg, #0a84e0 0%, #005fb8 48%, #003e92 100%); }
+  .glow { position: absolute; left: -20%; top: -45%; width: 90%; aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255,255,255,.24), transparent 70%); }
+  .ring { position: absolute; border-radius: 50%; border: 3px solid rgba(255,255,255,.1); }
+  .shot { position: absolute; border-radius: 22px; display: block; box-shadow: 0 70px 160px rgba(0,16,50,.6), 0 0 0 2px rgba(255,255,255,.16); }
+  .tile { position: absolute; filter: drop-shadow(0 30px 60px rgba(0,20,60,.5)); }
+  .tile img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  h1 { position: absolute; left: 0; right: 0; text-align: center; font-weight: 600; letter-spacing: -3px; }
+  p { position: absolute; left: 0; right: 0; text-align: center; color: rgba(255,255,255,.84); }
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<script>
+const kind = new URLSearchParams(location.search).get("kind") ?? "hero";
+const sizes = { hero: [3840, 2160], poster: [1440, 2160], box: [2160, 2160] };
+const [w, h] = sizes[kind];
+document.body.style.width = w + "px";
+document.body.style.height = h + "px";
+const add = html => document.body.insertAdjacentHTML("beforeend", html);
+const icons = "../src/app/MZikmund.App/Assets/Icons";
+const tile = (x, y, s) => add(`<div class="tile" style="left:${x}px;top:${y}px;width:${s}px;height:${s}px"><img src="${icons}/icon_rounded.svg"><img src="${icons}/icon_foreground.svg"></div>`);
+const shot = (name, style) => add(`<img class="shot" src="raw/${name}.png" style="${style}">`);
+
+switch (kind) {
+  case "hero":
+    // No title: the Store draws the product name over this image.
+    add(`<div class="ring" style="right:-500px;bottom:-1100px;width:2800px;height:2800px"></div>`);
+    add(`<div class="ring" style="right:-100px;bottom:-700px;width:2000px;height:2000px"></div>`);
+    shot("videos-dark", "left:1500px;top:230px;width:1900px;transform:rotate(-5deg)");
+    shot("post", "left:2050px;top:560px;width:1900px;transform:rotate(4deg)");
+    shot("home", "left:1640px;top:900px;width:2100px;transform:rotate(-1.5deg)");
+    tile(330, 700, 760);
+    break;
+  case "poster":
+    add(`<div class="ring" style="left:-500px;bottom:-900px;width:2400px;height:2400px"></div>`);
+    tile(520, 250, 400);
+    add(`<h1 style="top:740px;font-size:132px">Martin Zikmund</h1>`);
+    add(`<p style="top:930px;font-size:54px;line-height:1.35">The blog, videos and apps<br>of mzikmund.dev</p>`);
+    shot("home", "left:150px;top:1240px;width:2100px");
+    break;
+  case "box":
+    add(`<div class="ring" style="left:-500px;bottom:-1200px;width:3200px;height:3200px"></div>`);
+    tile(830, 230, 500);
+    add(`<h1 style="top:810px;font-size:172px">Martin Zikmund</h1>`);
+    add(`<p style="top:1050px;font-size:66px">The blog, videos and apps of mzikmund.dev</p>`);
+    shot("home", "left:230px;top:1300px;width:2600px");
+    break;
+}
+</script>
+</body>
+</html>

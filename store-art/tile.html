@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- The app icon tile at any size. ?s=300 -->
+<style>
+  * { margin: 0; }
+  html, body { background: transparent; overflow: hidden; }
+  img { position: absolute; left: 0; top: 0; }
+</style>
+</head>
+<body>
+<script>
+const s = Number(new URLSearchParams(location.search).get("s") ?? 300);
+for (const name of ["icon_rounded", "icon_foreground"]) {
+  document.body.insertAdjacentHTML("beforeend", `<img src="../src/app/MZikmund.App/Assets/Icons/${name}.svg" width="${s}" height="${s}">`);
+}
+</script>
+</body>
+</html>
