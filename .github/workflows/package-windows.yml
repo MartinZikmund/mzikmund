@@ -199,6 +199,17 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $layout = "$env:PROJECT_DIR/bin/Release/$env:TFM/win-x64/publish"
           $manifest = '${{ steps.manifest.outputs.manifest }}'
+
+          # The package depends on the Windows App Runtime framework and the runner has none.
+          # Install the one this build restored, the way the Store would.
+          $packages = (dotnet nuget locals global-packages --list) -replace '^global-packages:\s*', ''
+          $runtime = Get-ChildItem (Join-Path $packages 'microsoft.windowsappsdk.runtime') -Directory |
+            Sort-Object { [version]($_.Name -replace '-.*$', '') } | Select-Object -Last 1 |
+            ForEach-Object { Join-Path $_.FullName 'tools/MSIX/win10-x64/Microsoft.WindowsAppRuntime.2.msix' }
+          if (-not $runtime -or -not (Test-Path $runtime)) { throw "no Windows App Runtime package in $packages" }
+          Write-Host "Installing $runtime"
+          Add-AppxPackage -Path $runtime
+
           $started = Get-Date
           winapp run $layout --manifest $manifest --exe $env:APP_EXE --detach --json
           if ($LASTEXITCODE -ne 0) { throw "winapp run failed with exit code $LASTEXITCODE" }
