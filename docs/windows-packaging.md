@@ -64,7 +64,7 @@ The Windows App Runtime is not in the package: `winapp package` adds it as a fra
 installs it. Measured in December 2026: x64 32 MB, ARM64 31 MB, bundle 64 MB.
 
 A Debug build doesn't trim, so a trimming problem only shows up in a Release package. The workflow's smoke launch
-registers the x64 layout, starts it and fails if the app isn't running 15 seconds later.
+installs the x64 package from the bundle (signed with a throwaway certificate) next to the Windows App Runtime, starts it and fails if the app isn't running 20 seconds later.
 
 ## Related
 

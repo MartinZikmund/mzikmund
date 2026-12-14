@@ -191,17 +191,33 @@ jobs:
           print(f"{os.path.basename(bundle)}: version {got}, {len(payloads)} packages, {size:.1f} MB")
           PY
 
-      # Registers the real x64 layout and proves it survives startup: a trimmed build can be green
-      # and still crash at launch.
+      # Installs the real x64 package from the bundle and proves it survives startup: a trimmed
+      # build can be green and still crash at launch.
       - name: Smoke launch the packaged app
         shell: pwsh
+        env:
+          BUNDLE: ${{ steps.pack.outputs.bundle }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $layout = "$env:PROJECT_DIR/bin/Release/$env:TFM/win-x64/publish"
-          $manifest = '${{ steps.manifest.outputs.manifest }}'
+          $work = Join-Path $env:RUNNER_TEMP 'smoke'
+          New-Item $work -ItemType Directory -Force | Out-Null
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
 
-          # The package depends on the Windows App Runtime framework and the runner has none.
-          # Install the one this build restored, the way the Store would.
+          $msix = Join-Path $work 'app-x64.msix'
+          $zip = [IO.Compression.ZipFile]::OpenRead($env:BUNDLE)
+          try {
+            $entry = $zip.Entries | Where-Object Name -like '*_x64.msix' | Select-Object -First 1
+            if (-not $entry) { throw "no x64 package in $env:BUNDLE" }
+            [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $msix, $true)
+          }
+          finally { $zip.Dispose() }
+
+          $zip = [IO.Compression.ZipFile]::OpenRead($msix)
+          try { [IO.Compression.ZipFileExtensions]::ExtractToFile($zip.GetEntry('AppxManifest.xml'), "$work/AppxManifest.xml", $true) }
+          finally { $zip.Dispose() }
+          [xml]$manifest = Get-Content "$work/AppxManifest.xml"
+
+          # The runner has no Windows App Runtime. Install the one this build restored, the way the Store would.
           $packages = (dotnet nuget locals global-packages --list) -replace '^global-packages:\s*', ''
           $runtime = Get-ChildItem (Join-Path $packages 'microsoft.windowsappsdk.runtime') -Directory |
             Sort-Object { [version]($_.Name -replace '-.*$', '') } | Select-Object -Last 1 |
@@ -210,27 +226,37 @@ jobs:
           Write-Host "Installing $runtime"
           Add-AppxPackage -Path $runtime
 
-          $started = Get-Date
-          $launch = winapp run $layout --manifest $manifest --exe $env:APP_EXE --detach --json | Out-String
-          if ($LASTEXITCODE -ne 0) { throw "winapp run failed with exit code $LASTEXITCODE" }
-          $appId = ($launch | ConvertFrom-Json).ProcessId
-          Write-Host "Started PID $appId"
+          # Sign the copy with a throwaway certificate; the uploaded bundle stays unsigned.
+          $pfx = Join-Path $work 'smoke.pfx'
+          winapp cert generate --manifest "$work/AppxManifest.xml" --output $pfx
+          if ($LASTEXITCODE -ne 0) { throw "winapp cert generate failed" }
+          winapp sign $msix $pfx
+          if ($LASTEXITCODE -ne 0) { throw "winapp sign failed" }
+          winapp cert install $pfx
+          if ($LASTEXITCODE -ne 0) { throw "winapp cert install failed" }
 
+          Add-AppxPackage -Path $msix
+          $package = Get-AppxPackage -Name $manifest.Package.Identity.Name
+          $started = Get-Date
+          Start-Process "shell:AppsFolder\$($package.PackageFamilyName)!$($manifest.Package.Applications.Application.Id)"
+
+          $name = [IO.Path]::GetFileNameWithoutExtension($env:APP_EXE)
           try {
-            Start-Sleep -Seconds 15
-            if (-not (Get-Process -Id $appId -ErrorAction SilentlyContinue)) {
+            Start-Sleep -Seconds 20
+            $proc = Get-Process -Name $name -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (-not $proc) {
               Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = $started.AddSeconds(-5) } -ErrorAction SilentlyContinue |
-                Where-Object ProviderName -in 'Application Error', '.NET Runtime', 'Windows Error Reporting' | Select-Object -First 4 |
+                Where-Object ProviderName -in 'Application Error', '.NET Runtime' | Select-Object -First 3 |
                 ForEach-Object { Write-Host $_.Message }
-              throw "the packaged app exited within 15 s of launch"
+              throw "the packaged app is not running 20 s after launch"
             }
-            Write-Host "The packaged app (PID $appId) is still running after 15 s."
-            winapp ui screenshot -a $appId --output "$env:RUNNER_TEMP/smoke.png"
+            Write-Host "The packaged app (PID $($proc.Id)) is still running after 20 s."
+            winapp ui screenshot -a $proc.Id --output "$env:RUNNER_TEMP/smoke.png"
             if ($LASTEXITCODE -ne 0) { Write-Host "::warning::smoke screenshot failed" }
           }
           finally {
-            Stop-Process -Id $appId -Force -ErrorAction SilentlyContinue
-            winapp unregister --manifest $manifest
+            Get-Process -Name $name -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+            Remove-AppxPackage -Package $package.PackageFullName -ErrorAction SilentlyContinue
             $global:LASTEXITCODE = 0
           }
 
