@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Store screenshot frames, 3840x2160. ?f=1..8 -->
+<style>
+  @font-face { font-family: "Inter"; src: url("../src/app/MZikmund.App/Assets/Fonts/Inter-Regular.ttf"); font-weight: 400; }
+  @font-face { font-family: "Inter"; src: url("../src/app/MZikmund.App/Assets/Fonts/Inter-SemiBold.ttf"); font-weight: 600; }
+  * { margin: 0; box-sizing: border-box; }
+  body { width: 3840px; height: 2160px; overflow: hidden; position: relative; color: #fff; font-family: "Inter", "Segoe UI", sans-serif;
+    background: linear-gradient(135deg, #0a84e0 0%, #005fb8 48%, #003e92 100%); }
+  body.dark { background: linear-gradient(135deg, #12305c 0%, #0b1b36 55%, #070f20 100%); }
+  .glow { position: absolute; left: -500px; top: -900px; width: 2600px; height: 2600px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255,255,255,.22), transparent 70%); }
+  .ring { position: absolute; border-radius: 50%; border: 3px solid rgba(255,255,255,.1); }
+
+  .copy { position: absolute; top: 0; bottom: 0; width: 1040px; display: flex; flex-direction: column; justify-content: center; }
+  .left .copy { left: 200px; }
+  .right .copy { right: 200px; }
+  .step { font-size: 44px; font-weight: 600; letter-spacing: 6px; text-transform: uppercase; color: #99ebff; margin-bottom: 44px; }
+  h1 { font-size: 132px; line-height: 1.06; font-weight: 600; letter-spacing: -3px; text-wrap: balance; }
+  p { margin-top: 56px; font-size: 60px; line-height: 1.34; color: rgba(255,255,255,.84); text-wrap: pretty; }
+
+  .brand { position: absolute; bottom: 150px; display: flex; align-items: center; gap: 36px; font-size: 54px; font-weight: 600; }
+  .left .brand { left: 200px; }
+  .right .brand { right: 200px; }
+  .brand .tile { position: relative; width: 120px; height: 120px; filter: drop-shadow(0 14px 30px rgba(0,20,60,.45)); }
+  .brand .tile img { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  .shot { position: absolute; top: 50%; width: 2290px; border-radius: 22px; display: block; transform: translateY(-50%);
+    box-shadow: 0 70px 160px rgba(0,16,50,.6), 0 0 0 2px rgba(255,255,255,.16); }
+  .left .shot { left: 1390px; }
+  .right .shot { right: 1390px; }
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<script>
+const f = Number(new URLSearchParams(location.search).get("f") ?? 1);
+const frames = [
+  ["home", "The whole site, one click away", "Latest posts and videos greet you the moment the app opens."],
+  ["blog", "Every post, ready to read", "Years of articles on .NET, Uno Platform, WinUI and Windows development."],
+  ["post", "Made for reading", "Clean typography, highlighted code and no browser tabs to get lost in."],
+  ["videos-dark", "Talks and tutorials", "The newest videos from the YouTube channel, one click from playing."],
+  ["comments-dark", "Join the conversation", "Sign in to comment, reply and upvote right next to the post."],
+  ["search", "Find it in a few keystrokes", "Search posts, apps, tags and categories. A small typo is forgiven."],
+  ["apps", "Apps for Windows and beyond", "Browse everything Martin builds and jump straight to the store."],
+  ["speaking", "Conference talks", "Sessions and workshops from NDC, Techorama, .NET Conf and more."],
+];
+const [shot, title, sub] = frames[f - 1];
+const side = f % 2 === 0 ? "right" : "left";
+document.body.classList.add(side);
+if (shot.endsWith("-dark")) document.body.classList.add("dark");
+const add = html => document.body.insertAdjacentHTML("beforeend", html);
+add(`<div class="ring" style="${side === "left" ? "right" : "left"}:-700px;bottom:-900px;width:2400px;height:2400px"></div>`);
+add(`<div class="ring" style="${side === "left" ? "right" : "left"}:-400px;bottom:-600px;width:1800px;height:1800px"></div>`);
+add(`<section class="copy"><div class="step">${String(f).padStart(2, "0")}</div><h1>${title}</h1><p>${sub}</p></section>`);
+add(`<div class="brand"><div class="tile"><img src="../src/app/MZikmund.App/Assets/Icons/icon_rounded.svg"><img src="../src/app/MZikmund.App/Assets/Icons/icon_foreground.svg"></div><span>Martin Zikmund</span></div>`);
+add(`<img class="shot" src="raw/${shot}.png">`);
+</script>
+</body>
+</html>

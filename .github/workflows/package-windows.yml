@@ -1,88 +1,292 @@
 name: Build Windows Packages
 
+# Publishes the WinAppSDK head for each architecture and packs them into one
+# .msixbundle with the winapp CLI. The bundle is what goes to Partner Center.
+# See docs/windows-packaging.md.
+
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - "release/v**"
+  pull_request:
+    branches:
+      - main
+      - "release/**"
+    paths:
+      - ".github/workflows/package-windows.yml"
+      - "src/app/MZikmund.App/Package.appxmanifest"
+      - "src/app/MZikmund.App/MZikmund.App.csproj"
+      - "src/app/MZikmund.App/Properties/PublishProfiles/**"
+      - "src/Directory.Build.targets"
+      - "global.json"
+      - "version.json"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
-
-  create_package:
-
-    strategy:
-      matrix:
-        configuration: [Release]
-        platform: [x86,x64,ARM64]
-
-    runs-on: windows-latest  # For a list of available runner types, refer to
-                             # https://help.github.com/en/actions/reference/workflow-syntax-for-github-actions#jobsjob_idruns-on
-
+  package:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    outputs:
+      artifact: ${{ env.PACKAGE_NAME }}_${{ steps.manifest.outputs.version }}
+    defaults:
+      run:
+        shell: bash
     env:
-      Solution_Fullname: src/MZikmund.sln
-      App_Project_Fullname: src/app/MZikmund.App/MZikmund.App.csproj
-      App_Project_Path: src/app/MZikmund.App
-      STEP_TIMEOUT_MINUTES: 60
+      DOTNET_NOLOGO: 1
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      APP_EXE: MZikmund.App.exe
+      PACKAGE_NAME: MartinZikmund
+      PROJECT_DIR: src/app/MZikmund.App
+      PROJECT_FILE: src/app/MZikmund.App/MZikmund.App.csproj
+      TFM: net11.0-windows10.0.26100
+      # Windows 11 has no x86 edition, and the app never shipped an x86 package.
+      ARCHITECTURES: x64 arm64
+      # Partner Center > Product identity. A package with other values is rejected on upload.
+      STORE_IDENTITY_NAME: 5143MartinZikmund.MartinZikmund
+      STORE_PUBLISHER: CN=5EDFBB6C-AD5D-4B76-B479-1C5F44017714
+      STORE_PUBLISHER_DISPLAY_NAME: Martin Zikmund
 
     steps:
-    - uses: actions/checkout@v3
-      with:
-        fetch-depth: 0
-
-    - name: Install Dependencies
-      timeout-minutes: ${{ fromJSON(env.STEP_TIMEOUT_MINUTES) }}
-      uses: "./.github/steps/install_dependencies"
-
-    # Add  MSBuild to the PATH: https://github.com/microsoft/setup-msbuild
-    - name: Setup MSBuild
-      uses: microsoft/setup-msbuild@v1.3.1
-
-    - name: Install nbgv tool
-      run: dotnet tool install -g nbgv
-
-    - name: Set Package Version
-      id: version
-      run: |
-        $version = nbgv get-version -v SimpleVersion
-        Write-Host "Version: $version"
-        $manifestPath = "${{ env.App_Project_Path }}/Package.appxmanifest"
-        $content = Get-Content $manifestPath -Raw
-        $content = $content -replace 'Version="\d+\.\d+\.\d+\.\d+"', "Version=`"$version.0`""
-        Set-Content $manifestPath -Value $content
-        Write-Host "Updated Package.appxmanifest with version $version.0"
-
-    # Restore the application to populate the obj folder with RuntimeIdentifiers
-    - name: Restore the application
-      run: msbuild $env:App_Project_Fullname /t:Restore /p:Configuration=$env:Configuration /p:PublishReadyToRun=true
-      env:
-        Configuration: ${{ matrix.configuration }}
-
-    # Create the app package by building and packaging the project
-    - name: Create the app package
-      run: msbuild $env:App_Project_Fullname /p:TargetFramework=net11.0-windows10.0.26100 /p:Configuration=$env:Configuration /p:Platform=$env:Platform /p:UapAppxPackageBuildMode=$env:Appx_Package_Build_Mode /p:AppxBundle=$env:Appx_Bundle /p:AppxPackageDir="$env:Appx_Package_Dir" /p:GenerateAppxPackageOnBuild=true
-      env:
-        Appx_Bundle: Never
-        Appx_Package_Build_Mode: CI
-        Appx_Package_Dir: Packages\
-        Configuration: ${{ matrix.configuration }}
-        Platform: ${{ matrix.platform }}
-
-    # Upload the MSIX package: https://github.com/marketplace/actions/upload-a-build-artifact
-    - name: Upload MSIX package
-      uses: actions/upload-artifact@v4
-      with:
-        name: MSIX_Package_${{ matrix.platform }}
-        path: ${{ env.App_Project_Path }}\\Packages
-
-  merge:
-    runs-on: windows-latest
-    needs: create_package
-    steps:
-      - name: Merge Artifacts
-        uses: actions/upload-artifact/merge@v4
+      # Full history: Nerdbank.GitVersioning counts commits for the version.
+      - uses: actions/checkout@v4
         with:
-          name: MSIX
-          delete-merged: true
-          pattern: MSIX_Package_*
-          retention-days: 10
+          fetch-depth: 0
+
+      - name: NuGet cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-windows-${{ hashFiles('**/*.csproj', '**/Directory.Packages.props', '**/global.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Setup winapp CLI
+        uses: microsoft/setup-WinAppCli@v0.2
+        with:
+          # Pinned: winapp is a 0.x preview.
+          version: 'v0.7.1'
+
+      # AppTargetFrameworks limits the two app projects to the Windows head, so the job needs no
+      # Android, iOS or WASM workload. A global TargetFrameworks would also reach the net11.0
+      # shared projects and break their restore (NETSDK1005).
+      # -p:Platform has to go with -r, or the build fails with NETSDK1032.
+      - name: Publish each architecture
+        run: |
+          set -euo pipefail
+          for arch in $ARCHITECTURES; do
+            case "$arch" in
+              x64)   platform=x64 ;;
+              arm64) platform=ARM64 ;;
+              x86)   platform=x86 ;;
+              *) echo "::error::unsupported architecture '$arch'"; exit 1 ;;
+            esac
+            echo "::group::publish win-$arch"
+            dotnet publish "$PROJECT_FILE" -c Release -f "$TFM" \
+              -r "win-$arch" -p:Platform="$platform" \
+              -p:AppTargetFrameworks="$TFM" \
+              -p:GenerateAppxPackageOnBuild=false
+            echo "::endgroup::"
+          done
+
+      # An untrimmed layout is roughly twice the size and still builds green.
+      - name: Verify the layouts were trimmed
+        run: |
+          set -euo pipefail
+          for arch in $ARCHITECTURES; do
+            linked="$(find "$PROJECT_DIR/obj" -path "*win-$arch/linked/MZikmund.App.dll" | head -1 || true)"
+            [ -n "$linked" ] || { echo "::error::no ILLink output for win-$arch - the layout was not trimmed"; exit 1; }
+            echo "Trimmed: $linked"
+          done
+
+      # The generated manifest carries the real version; the checked-in one says 0.0.0.0.
+      - name: Locate and verify the generated manifest
+        id: manifest
+        run: |
+          set -euo pipefail
+          first="${ARCHITECTURES%% *}"
+          manifest="$(find "$PROJECT_DIR/obj" -path "*win-$first/unoresizetizer/m/Package.appxmanifest" | head -1 || true)"
+          [ -n "$manifest" ] || { echo "::error::no generated Package.appxmanifest for win-$first"; exit 1; }
+          echo "manifest=$manifest" >> "$GITHUB_OUTPUT"
+          MANIFEST="$manifest" python - <<'PY'
+          import os, re, sys, xml.etree.ElementTree as ET
+          ns = {"d": "http://schemas.microsoft.com/appx/manifest/foundation/windows10"}
+          root = ET.parse(os.environ["MANIFEST"]).getroot()
+          identity = root.find("d:Identity", ns)
+          display = root.find("d:Properties/d:PublisherDisplayName", ns)
+          version = identity.get("Version")
+          bad = False
+          for label, got, want in [
+              ("Identity/@Name", identity.get("Name"), os.environ["STORE_IDENTITY_NAME"]),
+              ("Identity/@Publisher", identity.get("Publisher"), os.environ["STORE_PUBLISHER"]),
+              ("PublisherDisplayName", display.text if display is not None else None, os.environ["STORE_PUBLISHER_DISPLAY_NAME"]),
+          ]:
+              if got != want:
+                  print(f"::error::manifest {label} is '{got}', expected '{want}'")
+                  bad = True
+              else:
+                  print(f"{label} = {got}")
+          # The Store rejects a package whose fourth version part is not 0.
+          if not re.fullmatch(r"\d+\.\d+\.\d+\.0", version or ""):
+              print(f"::error::Identity/@Version is '{version}', expected X.Y.Z.0")
+              bad = True
+          else:
+              print(f"Identity/@Version = {version}")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"version={version}\n")
+          sys.exit(1 if bad else 0)
+          PY
+
+      # Unsigned on purpose: the Store signs every package itself.
+      # Run from the project folder: winapp reads the restored package list of the project in the
+      # current directory to add the Windows App Runtime dependency. From anywhere else it leaves
+      # the dependency out without a word, and the app dies at startup with REGDB_E_CLASSNOTREG.
+      - name: Pack the .msixbundle
+        id: pack
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/stage"
+          mkdir -p "$stage"
+          manifest="$(pwd -W)/${{ steps.manifest.outputs.manifest }}"
+          cd "$PROJECT_DIR"
+          layouts=()
+          for arch in $ARCHITECTURES; do
+            layout="bin/Release/$TFM/win-$arch/publish"
+            [ -f "$layout/$APP_EXE" ] || { echo "::error::missing $layout/$APP_EXE"; exit 1; }
+            layouts+=("$layout")
+          done
+          bundle="$stage/${PACKAGE_NAME}_${{ steps.manifest.outputs.version }}.msixbundle"
+          winapp package "${layouts[@]}" \
+            --manifest "$manifest" \
+            --exe "$APP_EXE" \
+            --no-sign \
+            --output "$bundle"
+          echo "bundle=$bundle" >> "$GITHUB_OUTPUT"
+
+      - name: Verify the bundle
+        run: |
+          set -euo pipefail
+          python - "${{ steps.pack.outputs.bundle }}" "${{ steps.manifest.outputs.version }}" <<'PY'
+          import io, os, re, sys, zipfile
+          bundle, want = sys.argv[1], sys.argv[2]
+          with zipfile.ZipFile(bundle) as z:
+              manifest = z.read("AppxMetadata/AppxBundleManifest.xml").decode("utf-8", "replace")
+              payloads = [i for i in z.infolist() if i.filename.endswith(".msix")]
+              for p in payloads:
+                  with zipfile.ZipFile(io.BytesIO(z.read(p))) as package:
+                      inner = package.read("AppxManifest.xml").decode("utf-8", "replace")
+                  runtime = re.search(r'<PackageDependency[^>]*Name="(Microsoft\.WindowsAppRuntime\.[^"]+)"[^>]*MinVersion="([^"]+)"', inner)
+                  if not runtime:
+                      sys.exit(f"::error::{p.filename} has no Windows App Runtime dependency - it would crash at startup")
+                  print(f"{p.filename}: needs {runtime.group(1)} {runtime.group(2)}")
+          got = re.search(r'<Identity[^>]*\bVersion="([^"]+)"', manifest).group(1)
+          if got != want:
+              sys.exit(f"::error::bundle version {got} != manifest version {want}")
+          expected = len(os.environ["ARCHITECTURES"].split())
+          if len(payloads) != expected:
+              sys.exit(f"::error::bundle holds {len(payloads)} packages, expected {expected}")
+          size = os.path.getsize(bundle) / 1048576
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              summary.write(f"### {os.path.basename(bundle)}\n\n| Package | Size |\n|---|---|\n")
+              for p in payloads:
+                  summary.write(f"| {p.filename} | {p.file_size / 1048576:.1f} MB |\n")
+              summary.write(f"| **bundle** | **{size:.1f} MB** |\n")
+          print(f"{os.path.basename(bundle)}: version {got}, {len(payloads)} packages, {size:.1f} MB")
+          PY
+
+      - name: Upload the .msixbundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.PACKAGE_NAME }}_${{ steps.manifest.outputs.version }}
+          path: ${{ runner.temp }}/stage
+          if-no-files-found: error
+          retention-days: 30
+
+  # Installs the real x64 package from the bundle and proves it survives startup: a trimmed
+  # build can be green and still crash at launch.
+  smoke:
+    needs: package
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.package.outputs.artifact }}
+          path: bundle
+
+      - name: Smoke launch the packaged app
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $work = Join-Path $env:RUNNER_TEMP 'smoke'
+          New-Item $work -ItemType Directory -Force | Out-Null
+
+          $bundle = Get-ChildItem bundle -Filter *.msixbundle | Select-Object -First 1
+          if (-not $bundle) { throw "no .msixbundle in the artifact" }
+          $msix = Join-Path $work 'app-x64.msix'
+          $zip = [IO.Compression.ZipFile]::OpenRead($bundle.FullName)
+          try {
+            $entry = $zip.Entries | Where-Object Name -like '*_x64.msix' | Select-Object -First 1
+            if (-not $entry) { throw "no x64 package in $($bundle.Name)" }
+            [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $msix, $true)
+          }
+          finally { $zip.Dispose() }
+
+          # Registered as a loose layout, so the unsigned package needs no certificate.
+          $layout = Join-Path $work 'layout'
+          [IO.Compression.ZipFile]::ExtractToDirectory($msix, $layout)
+          'AppxSignature.p7x', 'AppxBlockMap.xml', '[Content_Types].xml' |
+            ForEach-Object { Remove-Item -LiteralPath (Join-Path $layout $_) -ErrorAction SilentlyContinue }
+          Remove-Item (Join-Path $layout 'AppxMetadata') -Recurse -ErrorAction SilentlyContinue
+          [xml]$manifest = Get-Content (Join-Path $layout 'AppxManifest.xml')
+
+          # Install the Windows App Runtime the package asks for, the way the Store would.
+          # GetAttribute, because .Name on an XML element is the element's own name.
+          $dependency = $manifest.Package.Dependencies.PackageDependency |
+            Where-Object { $_.GetAttribute('Name') -like 'Microsoft.WindowsAppRuntime.*' }
+          $runtimeName = $dependency.GetAttribute('Name')
+          $runtimeMin = [version]$dependency.GetAttribute('MinVersion')
+          $has = Get-AppxPackage -Name $runtimeName |
+            Where-Object { $_.Architecture -eq 'X64' -and [version]$_.Version -ge $runtimeMin }
+          if (-not $has) {
+            $version = $runtimeMin.ToString(3)
+            Write-Host "Downloading Microsoft.WindowsAppSDK.Runtime $version"
+            Invoke-WebRequest "https://www.nuget.org/api/v2/package/Microsoft.WindowsAppSDK.Runtime/$version" -OutFile "$work/runtime.zip" -UseBasicParsing
+            [IO.Compression.ZipFile]::ExtractToDirectory("$work/runtime.zip", "$work/runtime")
+            Add-AppxPackage -Path "$work/runtime/tools/MSIX/win10-x64/$runtimeName.msix"
+          }
+          Get-AppxPackage *WindowsAppRuntime* | Format-Table Name, Version, Architecture -AutoSize | Out-String | Write-Host
+
+          Add-AppxPackage -Register (Join-Path $layout 'AppxManifest.xml')
+          $package = Get-AppxPackage -Name $manifest.Package.Identity.GetAttribute('Name')
+          $application = $manifest.Package.Applications.Application
+          $exe = [IO.Path]::GetFileNameWithoutExtension($application.GetAttribute('Executable'))
+          $started = Get-Date
+          Start-Process "shell:AppsFolder\$($package.PackageFamilyName)!$($application.GetAttribute('Id'))"
+          try {
+            Start-Sleep -Seconds 20
+            $proc = Get-Process -Name $exe -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (-not $proc) {
+              Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = $started.AddSeconds(-5) } -ErrorAction SilentlyContinue |
+                Where-Object ProviderName -in 'Application Error', '.NET Runtime' | Select-Object -First 3 |
+                ForEach-Object { Write-Host $_.Message }
+              throw "the packaged app is not running 20 s after launch"
+            }
+            Write-Host "The packaged app (PID $($proc.Id)) is still running after 20 s."
+          }
+          finally {
+            Get-Process -Name $exe -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+            Remove-AppxPackage -Package $package.PackageFullName -ErrorAction SilentlyContinue
+          }

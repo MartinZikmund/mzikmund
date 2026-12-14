@@ -138,7 +138,7 @@ Use Uno APP MCP to test the desktop app.
 
 - `fullbuild.yml`: Builds and tests full solution on push/PR to main/release branches
 - `azure-publish.yml`: Deploys web app to the `staging` slot of Azure App Service, then swaps it into production once `/health` responds (main branch, OIDC auth). All slot config is sticky, so staging carries its own copy of production's settings
-- `package-windows.yml`: Creates MSIX packages (manual trigger, x86/x64/ARM64 matrix)
+- `package-windows.yml`: Builds the Store `.msixbundle` (x64 + ARM64) with the winapp CLI and smoke-launches it; manual trigger, `release/v*` pushes and PRs touching packaging files. See `docs/windows-packaging.md`; the Store listing and its images are in `docs/store-listing.md` and `docs/store-art.md`
 - `static-web-apps-deploy.yml`: Deploys Uno WASM app to Azure Static Web Apps
 - `todo.yml`: Converts TODO comments to GitHub issues
 

@@ -31,7 +31,7 @@
 			EntryPoint="$targetentrypoint$">
 			<uap:VisualElements
 				DisplayName="ms-resource:ApplicationName"
-				Description="Martin Zikmund App"
+				Description="The blog, videos and comments of mzikmund.dev in a native app."
 				BackgroundColor="transparent">
 				<uap:SplashScreen />
 				<uap:DefaultTile/>
