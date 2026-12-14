@@ -12,4 +12,20 @@
 			<ApplicationDisplayVersion>$(BuildVersionSimple)</ApplicationDisplayVersion>
 		</PropertyGroup>
 	</Target>
+
+	<!--
+		Uno.Resizetizer hands the Windows splash images to MSBuild's MSIX packaging only, so a
+		publish folder has none and the manifest's splash_screen.png points at nothing.
+		The Store rejects such a package on upload.
+	-->
+	<Target Name="IncludeUnoSplashScreenInPublish"
+			Condition="'$(TargetPlatformIdentifier)' == 'windows' and '$(UnoSingleProject)' == 'true' and '$(_UnoIntermediateSplashScreen)' != ''"
+			AfterTargets="ComputeResolvedFilesToPublishList">
+		<ItemGroup>
+			<_UnoSplashScreenToPublish Include="$(_UnoIntermediateSplashScreen)**\*.png" />
+			<ResolvedFileToPublish Include="@(_UnoSplashScreenToPublish)"
+								   RelativePath="%(Filename)%(Extension)"
+								   CopyToPublishDirectory="PreserveNewest" />
+		</ItemGroup>
+	</Target>
 </Project>
