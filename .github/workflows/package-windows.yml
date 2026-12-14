@@ -244,23 +244,28 @@ jobs:
           [xml]$manifest = Get-Content (Join-Path $layout 'AppxManifest.xml')
 
           # Install the Windows App Runtime the package asks for, the way the Store would.
-          $dependency = $manifest.Package.Dependencies.PackageDependency | Where-Object Name -like 'Microsoft.WindowsAppRuntime.*'
-          $has = Get-AppxPackage -Name $dependency.Name |
-            Where-Object { $_.Architecture -eq 'Arm64' -and [version]$_.Version -ge [version]$dependency.MinVersion }
+          # GetAttribute, because .Name on an XML element is the element's own name.
+          $dependency = $manifest.Package.Dependencies.PackageDependency |
+            Where-Object { $_.GetAttribute('Name') -like 'Microsoft.WindowsAppRuntime.*' }
+          $runtimeName = $dependency.GetAttribute('Name')
+          $runtimeMin = [version]$dependency.GetAttribute('MinVersion')
+          $has = Get-AppxPackage -Name $runtimeName |
+            Where-Object { $_.Architecture -eq 'Arm64' -and [version]$_.Version -ge $runtimeMin }
           if (-not $has) {
-            $version = ([version]$dependency.MinVersion).ToString(3)
+            $version = $runtimeMin.ToString(3)
             Write-Host "Downloading Microsoft.WindowsAppSDK.Runtime $version"
-            Invoke-WebRequest "https://www.nuget.org/api/v2/package/Microsoft.WindowsAppSDK.Runtime/$version" -OutFile "$work/runtime.zip"
+            Invoke-WebRequest "https://www.nuget.org/api/v2/package/Microsoft.WindowsAppSDK.Runtime/$version" -OutFile "$work/runtime.zip" -UseBasicParsing
             [IO.Compression.ZipFile]::ExtractToDirectory("$work/runtime.zip", "$work/runtime")
-            Add-AppxPackage -Path "$work/runtime/tools/MSIX/win10-arm64/$($dependency.Name).msix"
+            Add-AppxPackage -Path "$work/runtime/tools/MSIX/win10-arm64/$runtimeName.msix"
           }
           Get-AppxPackage *WindowsAppRuntime* | Format-Table Name, Version, Architecture -AutoSize | Out-String | Write-Host
 
           Add-AppxPackage -Register (Join-Path $layout 'AppxManifest.xml')
-          $package = Get-AppxPackage -Name $manifest.Package.Identity.Name
-          $exe = [IO.Path]::GetFileNameWithoutExtension($manifest.Package.Applications.Application.Executable)
+          $package = Get-AppxPackage -Name $manifest.Package.Identity.GetAttribute('Name')
+          $application = $manifest.Package.Applications.Application
+          $exe = [IO.Path]::GetFileNameWithoutExtension($application.GetAttribute('Executable'))
           $started = Get-Date
-          Start-Process "shell:AppsFolder\$($package.PackageFamilyName)!$($manifest.Package.Applications.Application.Id)"
+          Start-Process "shell:AppsFolder\$($package.PackageFamilyName)!$($application.GetAttribute('Id'))"
           try {
             Start-Sleep -Seconds 20
             $proc = Get-Process -Name $exe -ErrorAction SilentlyContinue | Select-Object -First 1
