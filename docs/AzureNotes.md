@@ -29,21 +29,25 @@ The WASM app (mzikmund.app and its pull request previews on the Static Web App's
 ## Short links (mzik.dev)
 
 `mzik.dev/<slug>` is served by the main site: `ShortLinkRedirectMiddleware` answers every request whose host is
-`ShortLinks:Host` (it also reads `X-Forwarded-Host`, so the Front Door origin host header can stay as it is).
-Nothing to deploy separately; the domain only has to reach the same App Service:
+`ShortLinks:Host`. Nothing is deployed separately; the domain reaches the same App Service through Front Door,
+set up the same way as mzikmund.dev:
 
-1. **DNS**: the root domain cannot be a CNAME. Easiest is to do what mzikmund.dev does: create an Azure DNS zone
-   for `mzik.dev` in resource group `mzikmund`, point the Namecheap nameservers at it, and add an alias `A` record
-   for `@` (and a CNAME for `www`) targeting the Front Door endpoint.
-2. **Front Door** (`frontdoor-mzikmund`): add `mzik.dev` and `www.mzik.dev` under *Domains* with an AFD-managed
-   certificate, validate through the `_dnsauth` TXT record, and associate both with the route that serves
-   `mzikmund.dev`. Keep "Redirect all traffic to HTTPS" on: `.dev` is HSTS-preloaded.
-3. **Certificate renewal**: with the zone in Azure DNS, `frontdoor-revalidation.yml` picks the new root domain up
-   by itself. With DNS left at Namecheap it cannot write the token, and the `_dnsauth` record has to be updated
-   by hand whenever the domain drops into *Pending revalidation*.
-4. **Check**: `curl -I https://mzik.dev` should answer `302` to `https://mzikmund.dev/`, and an unknown slug
-   `302` to `/link-not-found`. Before DNS is live, `curl -I -H "X-Forwarded-Host: mzik.dev" https://mzikmund.dev/x`
-   exercises the same code.
+1. **DNS**: Azure DNS zone `mzik.dev` in resource group `mzikmund`, with the Namecheap nameservers pointed at it.
+   It holds an alias `A` record for `@` and a CNAME for `www`, both targeting Front Door endpoint
+   `webapp-mzikmund`, plus the `asuid` / `asuid.www` and `_dnsauth` / `_dnsauth.www` TXT records below.
+2. **Front Door** (`frontdoor-mzikmund`): custom domains `mzik-dev` and `www-mzik-dev` with AFD-managed
+   certificates, validated through `_dnsauth`, and associated with `default-route`. The route redirects HTTP to
+   HTTPS, which `.dev` needs anyway (HSTS preload).
+3. **App Service** (`webapp-mzikmund`): the origin has no host header override, so Front Door passes `mzik.dev`
+   through and both host names must be bound on the web app (no TLS binding; verified through `asuid`).
+   Without the binding App Service answers 404 before the site sees the request.
+4. **Certificate renewal**: the zone is in Azure DNS, so `frontdoor-revalidation.yml` covers the new root domain.
+5. **Check**: `curl -I https://mzik.dev` answers `302` to `https://mzikmund.dev/`, and an unknown slug `302` to
+   `/link-not-found`.
+
+Bind the host names and attach the domains to the route only once the short link code is deployed; before that
+mzik.dev would serve a copy of the whole site. In Git Bash prefix `az` commands that take resource IDs with
+`MSYS_NO_PATHCONV=1`.
 
 Links are managed in the app under Admin > Short links. A 301 is cached by browsers for good, so repeat visits
 from the same browser are not counted and a changed target does not reach people who already followed it;
