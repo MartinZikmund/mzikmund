@@ -89,7 +89,7 @@ Vertical slice architecture organized by feature domain:
 - `Controllers/`: Public endpoints (PostsController, CategoriesController, TagsController, SearchController, SyndicationController)
 - `Controllers/Admin/`: Admin endpoints with `[Authorize(Policy = "AdminPolicy")]` (PostsAdminController, CategoriesAdminController, TagsAdminController, FilesAdminController, ImagesAdminController)
 
-**Data layer entities**: `PostEntity`, `CategoryEntity`, `TagEntity`, `PostCategoryEntity`, `PostTagEntity`, `PostRevisionEntity`. Post statuses: `Draft`, `Published`, `Deleted`. A `Published` post with a future `PublishedDate` is scheduled: public queries hide it through `IsPublishedAndVisible` until the date passes, with no background job involved. EF Core Fluent API configurations in `Entities/Configurations/`.
+**Data layer entities**: `PostEntity`, `CategoryEntity`, `TagEntity`, `PostCategoryEntity`, `PostTagEntity`, `PostRevisionEntity`, `ShortLinkEntity`. Post statuses: `Draft`, `Published`, `Deleted`. A `Published` post with a future `PublishedDate` is scheduled: public queries hide it through `IsPublishedAndVisible` until the date passes, with no background job involved. EF Core Fluent API configurations in `Entities/Configurations/`.
 
 **Key services**: `IMarkdownConverter` (Markdig), `IPostContentProcessor` (image optimization, link handling), `IFeedGenerator` (RSS/Atom/OPML via `Syndication/`), `IBlobStorage` (Azure Blob Storage), `ICache` (in-memory), `IDateProvider` (testable DateTime abstraction).
 
@@ -97,7 +97,9 @@ Vertical slice architecture organized by feature domain:
 
 **Ads** (`Services/Ads/` in Web.Core, `[Ads]` in appsettings): Google AdSense. `InArticleAdPlacer` weaves up to `Ads:InArticle:MaxAds` slots into the rendered post HTML, only between a full paragraph and a heading or another paragraph, never next to code, embeds, images, lists, tables or quotes, and spaced by prose word counts. Only `Post.cshtml.cs` calls it, so previews, embeds and feeds stay ad-free. In post Markdown, `<!-- no-ads -->` opts a post out and `<!-- ad -->` on its own line picks the spot by hand (same safety rules, and it turns automatic placement off for that post). `Scripts/AdSlots.ts` requests each slot just before it scrolls into view and collapses ones that cannot fill. The label must stay "Advertisements": AdSense allows only that or "Sponsored Links".
 
-**Middleware**: `ReallySimpleDiscoveryMiddleware` (RSD endpoint), `LegacyUrlRedirectRule` (URL rewriting for old blog URLs).
+**Short links** (`Features/ShortLinks/`, `[ShortLinks]` in appsettings): `ShortLinkRedirectMiddleware` runs first in the pipeline and answers every request to the short domain (`ShortLinks:Host`, `mzik.dev`): a slug redirects to its target with the query string carried over, the bare domain to the site, anything unknown to `/link-not-found` on the main site. A link stores either a URL or a `PostId`; post links resolve the post's URL on every click and are created automatically when a post is published (`PostShortLinkBehavior`, commands marked `IEnsuresPostShortLink`). Handlers use `DatabaseContext` directly, like comments. Managed from the app (Admin > Short links) through `api/v1/admin/shortlinks`. DNS and Front Door setup is in `docs/AzureNotes.md`.
+
+**Middleware**: `ReallySimpleDiscoveryMiddleware` (RSD endpoint), `ShortLinkRedirectMiddleware` (see above), `LegacyUrlRedirectRule` (URL rewriting for old blog URLs).
 
 **Startup** (`Program.cs`): Auto-migrates database, configures CORS policy `"WasmAppPolicy"` for WASM app, JWT Bearer auth with Auth0, Swagger in Development mode.
 

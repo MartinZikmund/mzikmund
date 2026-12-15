@@ -123,6 +123,9 @@ public sealed partial class WindowShell : Page, IWindowShell
 			case "TagsManager":
 				NavigateTopLevel<TagsManagerViewModel>();
 				break;
+			case "ShortLinksManager":
+				NavigateTopLevel<ShortLinksManagerViewModel>();
+				break;
 			case "CategoriesManager":
 				NavigateTopLevel<CategoriesManagerViewModel>();
 				break;

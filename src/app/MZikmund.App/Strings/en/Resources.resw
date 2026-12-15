@@ -864,4 +864,70 @@
   <data name="TalkCode" xml:space="preserve">
     <value>Code</value>
   </data>
+  <data name="ShortLinks" xml:space="preserve">
+    <value>Short links</value>
+  </data>
+  <data name="ShortLink" xml:space="preserve">
+    <value>Short link</value>
+  </data>
+  <data name="AddShortLink" xml:space="preserve">
+    <value>Add short link</value>
+  </data>
+  <data name="EditShortLink" xml:space="preserve">
+    <value>Edit short link</value>
+  </data>
+  <data name="SearchShortLinks" xml:space="preserve">
+    <value>Filter short links</value>
+  </data>
+  <data name="ShortLinkCountFormat" xml:space="preserve">
+    <value>{0} short links</value>
+  </data>
+  <data name="NoShortLinksFound" xml:space="preserve">
+    <value>No short links yet</value>
+  </data>
+  <data name="CopyShortLink" xml:space="preserve">
+    <value>Copy short link</value>
+  </data>
+  <data name="ShortLinkPostFormat" xml:space="preserve">
+    <value>Post: {0}</value>
+  </data>
+  <data name="ShortLinkClicksFormat" xml:space="preserve">
+    <value>{0} clicks</value>
+  </data>
+  <data name="ShortLinkSlug" xml:space="preserve">
+    <value>Slug</value>
+  </data>
+  <data name="ShortLinkSlugDescription" xml:space="preserve">
+    <value>Lowercase letters, digits, - and _. Leave empty for a random one.</value>
+  </data>
+  <data name="ShortLinkTarget" xml:space="preserve">
+    <value>Target</value>
+  </data>
+  <data name="ShortLinkTargetDescription" xml:space="preserve">
+    <value>A full URL, or a site path such as /speaking.</value>
+  </data>
+  <data name="ShortLinkPost" xml:space="preserve">
+    <value>Post</value>
+  </data>
+  <data name="ShortLinkPostDescription" xml:space="preserve">
+    <value>Follows the post, even when its route changes.</value>
+  </data>
+  <data name="ShortLinkPermanent" xml:space="preserve">
+    <value>Redirect type</value>
+  </data>
+  <data name="ShortLinkPermanentOn" xml:space="preserve">
+    <value>Permanent (301)</value>
+  </data>
+  <data name="ShortLinkPermanentOff" xml:space="preserve">
+    <value>Temporary (302)</value>
+  </data>
+  <data name="ShortLinkFailed" xml:space="preserve">
+    <value>Could not get the short link</value>
+  </data>
+  <data name="ShortLinkCopiedFormat" xml:space="preserve">
+    <value>Copied {0}</value>
+  </data>
+  <data name="ShortLinkEditorHint" xml:space="preserve">
+    <value>Creates the post's short link if it has none, and copies it.</value>
+  </data>
 </root>

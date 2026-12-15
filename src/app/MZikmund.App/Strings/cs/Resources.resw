@@ -864,4 +864,70 @@
   <data name="TalkCode" xml:space="preserve">
     <value>Kód</value>
   </data>
+  <data name="ShortLinks" xml:space="preserve">
+    <value>Krátké odkazy</value>
+  </data>
+  <data name="ShortLink" xml:space="preserve">
+    <value>Krátký odkaz</value>
+  </data>
+  <data name="AddShortLink" xml:space="preserve">
+    <value>Přidat krátký odkaz</value>
+  </data>
+  <data name="EditShortLink" xml:space="preserve">
+    <value>Upravit krátký odkaz</value>
+  </data>
+  <data name="SearchShortLinks" xml:space="preserve">
+    <value>Filtrovat krátké odkazy</value>
+  </data>
+  <data name="ShortLinkCountFormat" xml:space="preserve">
+    <value>Krátké odkazy: {0}</value>
+  </data>
+  <data name="NoShortLinksFound" xml:space="preserve">
+    <value>Zatím žádné krátké odkazy</value>
+  </data>
+  <data name="CopyShortLink" xml:space="preserve">
+    <value>Kopírovat krátký odkaz</value>
+  </data>
+  <data name="ShortLinkPostFormat" xml:space="preserve">
+    <value>Článek: {0}</value>
+  </data>
+  <data name="ShortLinkClicksFormat" xml:space="preserve">
+    <value>Kliknutí: {0}</value>
+  </data>
+  <data name="ShortLinkSlug" xml:space="preserve">
+    <value>Zkratka</value>
+  </data>
+  <data name="ShortLinkSlugDescription" xml:space="preserve">
+    <value>Malá písmena, číslice, - a _. Prázdné pole znamená náhodnou zkratku.</value>
+  </data>
+  <data name="ShortLinkTarget" xml:space="preserve">
+    <value>Cíl</value>
+  </data>
+  <data name="ShortLinkTargetDescription" xml:space="preserve">
+    <value>Celá adresa URL, nebo cesta na webu, např. /speaking.</value>
+  </data>
+  <data name="ShortLinkPost" xml:space="preserve">
+    <value>Článek</value>
+  </data>
+  <data name="ShortLinkPostDescription" xml:space="preserve">
+    <value>Sleduje článek, i když se změní jeho cesta.</value>
+  </data>
+  <data name="ShortLinkPermanent" xml:space="preserve">
+    <value>Typ přesměrování</value>
+  </data>
+  <data name="ShortLinkPermanentOn" xml:space="preserve">
+    <value>Trvalé (301)</value>
+  </data>
+  <data name="ShortLinkPermanentOff" xml:space="preserve">
+    <value>Dočasné (302)</value>
+  </data>
+  <data name="ShortLinkFailed" xml:space="preserve">
+    <value>Krátký odkaz se nepodařilo získat</value>
+  </data>
+  <data name="ShortLinkCopiedFormat" xml:space="preserve">
+    <value>Zkopírováno: {0}</value>
+  </data>
+  <data name="ShortLinkEditorHint" xml:space="preserve">
+    <value>Vytvoří krátký odkaz článku, pokud žádný nemá, a zkopíruje ho.</value>
+  </data>
 </root>

@@ -8,6 +8,7 @@ using MZikmund.Web.Configuration;
 using MZikmund.Web.Configuration.Connections;
 using MZikmund.Web.Core.Content.Meta;
 using MZikmund.Web.Core.Features.Search;
+using MZikmund.Web.Core.Features.ShortLinks;
 using MZikmund.Web.Core.Features.Speaking;
 using MZikmund.Web.Core.Features.Videos.RssParsing;
 using MZikmund.Web.Core.Infrastructure;
@@ -16,8 +17,8 @@ using MZikmund.Web.Core.Properties;
 using MZikmund.Web.Core.Services;
 using MZikmund.Web.Core.Services.Blobs;
 using MZikmund.Web.Core.Services.Comments;
-using MZikmund.Web.Core.Services.OpenSource;
 using MZikmund.Web.Core.Services.Demos;
+using MZikmund.Web.Core.Services.OpenSource;
 using MZikmund.Web.Core.Syndication;
 using MZikmund.Web.Data;
 using MZikmund.Web.Data.Extensions;
@@ -49,6 +50,7 @@ void ConfigureServices(IServiceCollection services, IConfiguration configuration
 	services.Configure<SupabaseOptions>(configuration.GetSection("Supabase"));
 	services.Configure<TurnstileOptions>(configuration.GetSection("Turnstile"));
 	services.Configure<GitHubOptions>(configuration.GetSection("GitHub"));
+	services.Configure<ShortLinksOptions>(configuration.GetSection("ShortLinks"));
 
 	services.AddSiteResponseCompression();
 	services.AddScoped<CommentsEnabledFilter>();
@@ -133,6 +135,9 @@ void ConfigureServices(IServiceCollection services, IConfiguration configuration
 
 		// Rebuilds the search index after every command marked IInvalidatesSearchIndex.
 		config.AddOpenBehavior(typeof(SearchIndexInvalidationBehavior<,>));
+
+		// Gives a published post its short link after every command marked IEnsuresPostShortLink.
+		config.AddOpenBehavior(typeof(PostShortLinkBehavior<,>));
 	});
 
 	services.AddSingleton<IDateProvider, DateProvider>();
@@ -147,6 +152,9 @@ void ConfigureServices(IServiceCollection services, IConfiguration configuration
 
 async Task Configure(WebApplication app)
 {
+	// First, so the site's own redirect rules never claim a slug on the short domain.
+	app.UseMiddleware<ShortLinkRedirectMiddleware>();
+
 	app.UseRewriter(new RewriteOptions()
 		.Add(new LegacyUrlRedirectRule())
 		.AddRedirectToNonWwwPermanent()

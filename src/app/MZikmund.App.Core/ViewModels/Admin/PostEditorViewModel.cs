@@ -7,6 +7,7 @@ using MZikmund.Business.Models;
 using MZikmund.DataContracts.Blog;
 using MZikmund.Models.Dialogs;
 using MZikmund.Services.Account;
+using MZikmund.Services.Clipboard;
 using MZikmund.Services.Dialogs;
 using MZikmund.Services.Loading;
 using MZikmund.Services.Localization;
@@ -30,6 +31,7 @@ public partial class PostEditorViewModel : PageViewModel
 	private readonly ILoadingIndicator _loadingIndicator;
 	private readonly IPostContentProcessor _postContentProcessor;
 	private readonly ITimerFactory _timerFactory;
+	private readonly IClipboardService _clipboard;
 	private readonly IOptions<AppConfig> _appConfig;
 	private readonly ILogger<PostEditorViewModel> _logger;
 	private readonly ILogger<MediaBrowserDialogViewModel> _mediaBrowserLogger;
@@ -49,6 +51,7 @@ public partial class PostEditorViewModel : PageViewModel
 		ILoadingIndicator loadingIndicator,
 		IPostContentProcessor postContentProcessor,
 		ITimerFactory timerFactory,
+		IClipboardService clipboard,
 		IOptions<AppConfig> appConfig,
 		ILogger<PostEditorViewModel> logger,
 		ILogger<MediaBrowserDialogViewModel> mediaBrowserLogger)
@@ -59,6 +62,7 @@ public partial class PostEditorViewModel : PageViewModel
 		_loadingIndicator = loadingIndicator;
 		_postContentProcessor = postContentProcessor;
 		_timerFactory = timerFactory;
+		_clipboard = clipboard;
 		_appConfig = appConfig;
 		_logger = logger;
 		_mediaBrowserLogger = mediaBrowserLogger;
@@ -94,7 +98,18 @@ public partial class PostEditorViewModel : PageViewModel
 	[ObservableProperty]
 	[NotifyPropertyChangedFor(nameof(IsExistingPost))]
 	[NotifyCanExecuteChangedFor(nameof(OpenPreviewCommand))]
+	[NotifyCanExecuteChangedFor(nameof(CopyShortLinkCommand))]
 	public partial PostAdmin? Post { get; set; } = null;
+
+	/// <summary>The post's short link without the scheme, once it has been fetched.</summary>
+	[ObservableProperty]
+	[NotifyPropertyChangedFor(nameof(HasShortLinkText))]
+	[NotifyPropertyChangedFor(nameof(ShortLinkCopiedText))]
+	public partial string ShortLinkText { get; set; } = "";
+
+	public bool HasShortLinkText => ShortLinkText.Length > 0;
+
+	public string ShortLinkCopiedText => string.Format(CultureInfo.CurrentCulture, Localizer.Instance.GetString("ShortLinkCopiedFormat"), ShortLinkText);
 
 	[ObservableProperty]
 	public partial bool IsPublished { get; set; }
@@ -246,6 +261,39 @@ public partial class PostEditorViewModel : PageViewModel
 	private async Task OpenPreviewAsync() =>
 		await Launcher.LaunchUriAsync(new Uri(new Uri(_appConfig.Value.WebUrl!), "/blog/preview/" + Post?.PreviewToken));
 
+	[RelayCommand(CanExecute = nameof(IsExistingPost))]
+	private async Task CopyShortLinkAsync()
+	{
+		if (Post is not { } post)
+		{
+			return;
+		}
+
+		try
+		{
+			var response = await _api.EnsurePostShortLinkAsync(post.Id);
+			if (!response.IsSuccessStatusCode || response.Content is not { } link)
+			{
+				await ShowShortLinkErrorAsync(response.Error?.Message ?? response.StatusCode.ToString());
+				return;
+			}
+
+			_clipboard.CopyText(link.ShortUrl);
+			ShortLinkText = link.ShortUrl.Replace("https://", "", StringComparison.OrdinalIgnoreCase);
+		}
+		catch (Exception ex) when (ex is ApiException or HttpRequestException or AuthenticationFailedException or TaskCanceledException)
+		{
+			_logger.LogError(ex, "Getting the short link failed");
+			await ShowShortLinkErrorAsync(ex.Message);
+		}
+	}
+
+	private Task<ContentDialogResult> ShowShortLinkErrorAsync(string detail) =>
+		_dialogService.ShowStatusMessageAsync(
+			StatusMessageDialogType.Error,
+			Localizer.Instance.GetString("ShortLinkFailed"),
+			detail);
+
 	[RelayCommand]
 	private async Task SaveAsync()
 	{
@@ -282,6 +330,7 @@ public partial class PostEditorViewModel : PageViewModel
 			// Kept before anything else can fail: without it the next save would create a duplicate post.
 			post.Id = savedPost.Id;
 			OnPropertyChanged(nameof(IsExistingPost));
+			CopyShortLinkCommand.NotifyCanExecuteChanged();
 			ApplyServerPublishState(savedPost.IsPublished, savedPost.PublishedDate);
 
 			// Edits typed while the request was in flight are not part of this save.

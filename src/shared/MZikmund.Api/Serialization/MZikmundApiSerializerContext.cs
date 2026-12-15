@@ -6,6 +6,7 @@ using MZikmund.DataContracts.Blobs;
 using MZikmund.DataContracts.Blog;
 using MZikmund.DataContracts.Blog.Comments;
 using MZikmund.DataContracts.Search;
+using MZikmund.DataContracts.ShortLinks;
 using MZikmund.DataContracts.Speaking;
 using MZikmund.DataContracts.Storage;
 using MZikmund.DataContracts.Videos;
@@ -141,6 +142,13 @@ namespace MZikmund.Api.Serialization;
 [JsonSerializable(typeof(IEnumerable<CommentReportDto>))]
 [JsonSerializable(typeof(PagedResponse<CommentReportDto>))]
 [JsonSerializable(typeof(ApiResponse<PagedResponse<CommentReportDto>>))]
+
+// Short link types
+[JsonSerializable(typeof(ShortLink))]
+[JsonSerializable(typeof(ShortLink[]))]
+[JsonSerializable(typeof(ApiResponse<ShortLink>))]
+[JsonSerializable(typeof(ApiResponse<ShortLink[]>))]
+[JsonSerializable(typeof(long))]
 
 // Common types
 [JsonSerializable(typeof(ApiResponse<object?>))]

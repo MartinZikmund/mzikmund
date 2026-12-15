@@ -131,6 +131,11 @@
                             Icon="{extensions:MzFontIcon GlyphKey=MzGlyphFolder}"
                             Tag="CategoriesManager" />
                         <mux:NavigationViewItem
+                            AutomationProperties.AutomationId="NavAdminShortLinks"
+                            Content="{extensions:Localize Key=ShortLinks}"
+                            Icon="{extensions:MzFontIcon GlyphKey=MzGlyphLink}"
+                            Tag="ShortLinksManager" />
+                        <mux:NavigationViewItem
                             x:Name="NavAdminComments"
                             AutomationProperties.AutomationId="NavAdminComments"
                             Content="{extensions:Localize Key=Comments}"

@@ -5,6 +5,8 @@ using Moq;
 using MZikmund.Api.Client;
 using MZikmund.Business.Models;
 using MZikmund.DataContracts.Blog;
+using MZikmund.DataContracts.ShortLinks;
+using MZikmund.Services.Clipboard;
 using MZikmund.Services.Dialogs;
 using MZikmund.Services.Loading;
 using MZikmund.Services.Navigation;
@@ -19,6 +21,7 @@ namespace MZikmund.App.Core.Tests.ViewModels;
 public class PostEditorViewModelTests
 {
 	private readonly Mock<IMZikmundApi> _api = new();
+	private readonly Mock<IClipboardService> _clipboard = new();
 
 	public PostEditorViewModelTests() => TestLocalization.EnsureConfigured();
 
@@ -30,6 +33,7 @@ public class PostEditorViewModelTests
 			Mock.Of<ILoadingIndicator>(),
 			Mock.Of<IPostContentProcessor>(),
 			Mock.Of<ITimerFactory>(),
+			_clipboard.Object,
 			Options.Create(new AppConfig { WebUrl = "https://example.test" }),
 			NullLogger<PostEditorViewModel>.Instance,
 			NullLogger<MediaBrowserDialogViewModel>.Instance);
@@ -53,6 +57,30 @@ public class PostEditorViewModelTests
 	private static PostAdmin Live() => new() { Id = Guid.NewGuid(), Title = "Live", RouteName = "live", IsPublished = true, PublishedDate = DateTimeOffset.UtcNow.AddDays(-1) };
 
 	private static PostAdmin Scheduled() => new() { Id = Guid.NewGuid(), Title = "Scheduled", RouteName = "scheduled", IsPublished = true, PublishedDate = DateTimeOffset.UtcNow.AddDays(3) };
+
+	[Fact]
+	public async Task CopyShortLink_FetchesThePostsLinkAndCopiesIt()
+	{
+		var post = Live();
+		_api.Setup(a => a.EnsurePostShortLinkAsync(post.Id))
+			.ReturnsAsync(Ok(new ShortLink { Slug = "ab3d", PostId = post.Id, ShortUrl = "https://mzik.dev/ab3d" }));
+		var viewModel = OpenPost(post);
+
+		await viewModel.CopyShortLinkCommand.ExecuteAsync(null);
+
+		_clipboard.Verify(c => c.CopyText("https://mzik.dev/ab3d"));
+		Assert.Equal("mzik.dev/ab3d", viewModel.ShortLinkText);
+	}
+
+	[Fact]
+	public void CopyShortLink_IsUnavailableUntilThePostIsSaved()
+	{
+		_api.Setup(a => a.GetPostForAdminAsync(It.IsAny<Guid>())).ReturnsAsync(Failed<PostAdmin>());
+		var viewModel = CreateViewModel();
+		viewModel.ViewNavigatedTo(null);
+
+		Assert.False(viewModel.CopyShortLinkCommand.CanExecute(null));
+	}
 
 	[Fact]
 	public void ScheduledPost_CountsDownInsteadOfClaimingToBeLive()

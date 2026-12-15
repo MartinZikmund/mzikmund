@@ -1,0 +1,29 @@
+@page "/link-not-found"
+@model LinkNotFoundModel
+@{
+    MetaTags.Title = "Short link not found";
+}
+
+@section Head {
+    <meta name="robots" content="noindex, follow" />
+}
+
+<div class="error-page">
+    <h1 class="error-page__title">Short link not found</h1>
+    @if (Model.ShortUrl is not null)
+    {
+        <p class="error-page__lead">
+            <code>@Model.ShortUrl</code> does not lead anywhere. It may have a typo, or the link has been retired.
+        </p>
+    }
+    else
+    {
+        <p class="error-page__lead">That short link does not lead anywhere. It may have a typo, or the link has been retired.</p>
+    }
+
+    <div class="error-page__actions">
+        <a class="btn btn--accent" asp-page="/Blog/Index">Browse the blog</a>
+        <a class="btn btn--standard" asp-page="/Index">Go to the home page</a>
+        <a class="btn btn--standard" href="/search">Search the site</a>
+    </div>
+</div>
