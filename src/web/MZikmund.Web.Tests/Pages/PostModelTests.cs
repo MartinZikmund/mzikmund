@@ -49,7 +49,7 @@ public class PostModelTests
 		Post post = new() { Id = Guid.NewGuid(), Title = "Title", Content = "body" };
 		var mediator = MediatorFor(post);
 		mediator
-			.Setup(x => x.Send(new EnsurePostShortLinkCommand(post.Id), It.IsAny<CancellationToken>()))
+			.Setup(x => x.Send(new GetPostShortLinkQuery(post.Id), It.IsAny<CancellationToken>()))
 			.ReturnsAsync(new ShortLink { Slug = "ab3d", ShortUrl = "https://mzik.dev/ab3d" });
 		var model = CreateModel(mediator, Processor());
 
@@ -59,12 +59,23 @@ public class PostModelTests
 	}
 
 	[Fact]
+	public async Task OnGet_WhenThePostHasNoShortLink_SharesItsOwnUrl()
+	{
+		Post post = new() { Id = Guid.NewGuid(), Title = "Title", Content = "body" };
+		var model = CreateModel(MediatorFor(post), Processor());
+
+		await model.OnGet("a-post", null, null);
+
+		Assert.Null(model.ShareUrl);
+	}
+
+	[Fact]
 	public async Task OnGet_WhenTheShortLinkFails_RendersThePostAndSharesItsOwnUrl()
 	{
 		Post post = new() { Id = Guid.NewGuid(), Title = "Title", Content = "body" };
 		var mediator = MediatorFor(post);
 		mediator
-			.Setup(x => x.Send(It.IsAny<EnsurePostShortLinkCommand>(), It.IsAny<CancellationToken>()))
+			.Setup(x => x.Send(It.IsAny<GetPostShortLinkQuery>(), It.IsAny<CancellationToken>()))
 			.ThrowsAsync(new InvalidOperationException("db down"));
 		var model = CreateModel(mediator, Processor());
 
