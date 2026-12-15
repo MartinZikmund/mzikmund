@@ -25,3 +25,26 @@ The WASM app (mzikmund.app and its pull request previews on the Static Web App's
 
    Recreate these if the Front Door profile or rule set is ever rebuilt, and update both places if the
    Static Web App is replaced (its default host changes).
+
+## Short links (mzik.dev)
+
+`mzik.dev/<slug>` is served by the main site: `ShortLinkRedirectMiddleware` answers every request whose host is
+`ShortLinks:Host` (it also reads `X-Forwarded-Host`, so the Front Door origin host header can stay as it is).
+Nothing to deploy separately; the domain only has to reach the same App Service:
+
+1. **DNS**: the root domain cannot be a CNAME. Easiest is to do what mzikmund.dev does: create an Azure DNS zone
+   for `mzik.dev` in resource group `mzikmund`, point the Namecheap nameservers at it, and add an alias `A` record
+   for `@` (and a CNAME for `www`) targeting the Front Door endpoint.
+2. **Front Door** (`frontdoor-mzikmund`): add `mzik.dev` and `www.mzik.dev` under *Domains* with an AFD-managed
+   certificate, validate through the `_dnsauth` TXT record, and associate both with the route that serves
+   `mzikmund.dev`. Keep "Redirect all traffic to HTTPS" on: `.dev` is HSTS-preloaded.
+3. **Certificate renewal**: with the zone in Azure DNS, `frontdoor-revalidation.yml` picks the new root domain up
+   by itself. With DNS left at Namecheap it cannot write the token, and the `_dnsauth` record has to be updated
+   by hand whenever the domain drops into *Pending revalidation*.
+4. **Check**: `curl -I https://mzik.dev` should answer `302` to `https://mzikmund.dev/`, and an unknown slug
+   `302` to `/link-not-found`. Before DNS is live, `curl -I -H "X-Forwarded-Host: mzik.dev" https://mzikmund.dev/x`
+   exercises the same code.
+
+Links are managed in the app under Admin > Short links. A 301 is cached by browsers for good, so repeat visits
+from the same browser are not counted and a changed target does not reach people who already followed it;
+use 302 for anything that may move.
