@@ -108,17 +108,16 @@ public class PostModel : PageModel, IPostPageModel
 		return Page();
 	}
 
-	// Posts from before short links existed get theirs on the first visit.
 	private async Task<string?> GetShareUrlAsync()
 	{
 		try
 		{
-			var link = await _mediator.Send(new EnsurePostShortLinkCommand(BlogPost.Id), HttpContext?.RequestAborted ?? default);
+			var link = await _mediator.Send(new GetPostShortLinkQuery(BlogPost.Id), HttpContext?.RequestAborted ?? default);
 			return string.IsNullOrEmpty(link?.ShortUrl) ? null : link.ShortUrl;
 		}
 		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
-			// The post must render even when its short link cannot be read or created.
+			// The post must render even when its short link cannot be read.
 			_logger.LogWarning(ex, "Failed to get the short link for post {PostId}.", BlogPost.Id);
 			return null;
 		}

@@ -3,8 +3,10 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MZikmund.DataContracts.Blog;
 using MZikmund.Web.Core.Features.Posts;
+using MZikmund.Web.Core.Features.ShortLinks;
 using MZikmund.Web.Core.Features.Sitemap;
 using MZikmund.Web.Core.Services;
+using MZikmund.Web.Filters;
 
 namespace MZikmund.Web.Controllers.Admin;
 
@@ -13,6 +15,7 @@ namespace MZikmund.Web.Controllers.Admin;
 /// </summary>
 [ApiController]
 [Authorize(Policy = "AdminPolicy")]
+[ShortLinksExceptionFilter]
 [Route("api/v1/admin/posts")]
 public class PostsAdminController : Controller
 {
@@ -48,8 +51,17 @@ public class PostsAdminController : Controller
 	/// <returns>The requested blog post.</returns>
 	[HttpGet]
 	[Route("{id}")]
-	public async Task<IActionResult> GetById(Guid id) =>
-		Ok(await _mediator.Send(new GetPostByIdForAdminQuery(id)));
+	public async Task<IActionResult> GetById(Guid id)
+	{
+		var post = await _mediator.Send(new GetPostByIdForAdminQuery(id));
+		if (post is not null && await _mediator.Send(new GetPostShortLinkQuery(id)) is { } link)
+		{
+			post.ShortLinkSlug = link.Slug;
+			post.ShortLinkUrl = link.ShortUrl;
+		}
+
+		return Ok(post);
+	}
 
 	/// <summary>
 	/// Creates a blog post.

@@ -63,13 +63,4 @@ public class ShortLinksAdminController : Controller
 		await _mediator.Send(new DeleteShortLinkCommand(linkId));
 		return NoContent();
 	}
-
-	/// <summary>
-	/// Gets the short link of a post, creating it on first use.
-	/// </summary>
-	/// <param name="postId">Post ID.</param>
-	[HttpPut]
-	[Route("posts/{postId}")]
-	public async Task<IActionResult> EnsureForPost(Guid postId) =>
-		Ok(await _mediator.Send(new EnsurePostShortLinkCommand(postId)));
 }

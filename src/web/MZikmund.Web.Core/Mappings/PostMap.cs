@@ -10,7 +10,10 @@ public class PostMap : Profile
 	{
 		// Public mapping - Post doesn't include PreviewToken
 		CreateMap<PostEntity, Post>()
-			.ForMember(dto => dto.IsPublished, options => options.MapFrom(entity => entity.Status == PostStatus.Published));
+			.ForMember(dto => dto.IsPublished, options => options.MapFrom(entity => entity.Status == PostStatus.Published))
+			// Filled in from the ShortLink table where it is needed.
+			.ForMember(dto => dto.ShortLinkSlug, options => options.Ignore())
+			.ForMember(dto => dto.ShortLinkUrl, options => options.Ignore());
 
 		// Admin mapping - PostAdmin includes PreviewToken
 		CreateMap<PostEntity, PostAdmin>()
