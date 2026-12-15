@@ -19,9 +19,9 @@ public static class AboutContent
 	public static IReadOnlyList<TimelineEntry> Timeline { get; } = new TimelineEntry[]
 	{
 		new("2020 – now", "Senior Lead Software Engineer", "Uno Platform", "Porting WinUI internals to C#, leading a team of developers and steering where the framework goes next. Now as a freelancer."),
-		// TODO(Martin): one line on what you did at PwC and CertiCon.
-		new("2017 – 2021", "Senior Advisor", "PwC", null),
+		new("2017 – 2021", "Senior Advisor", "PwC", "Technical lead on cloud-based web and data services: the architecture, data-heavy .NET APIs on Azure and code reviews."),
 		new("2014 – 2020", "Mobile and web service developer", "Hexagon", "Geospatial mobile apps and the cloud services behind them."),
+		// TODO(Martin): one line on what you did at CertiCon.
 		new("2013 – 2018", "Software Engineer, R&D", "CertiCon", null),
 		new("2012 – 2019", "Software engineering studies", "Charles University, Prague", "A bachelor's in software systems, then a master's in software engineering. Microsoft Student Partner and Xamarin Student Partner along the way."),
 		new("2009 – 2013", "Developer", "TonyGames", "Where it all started: my first paid work as a developer."),
