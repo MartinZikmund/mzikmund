@@ -138,10 +138,113 @@
     padding-block: var(--mz-section-gap);
   }
 
-  .error-page__icon {
-    width: var(--mz-space-8);
-    height: var(--mz-space-8);
-    color: var(--mz-text-tertiary);
+  .error-page__art {
+    width: min(100%, 18.5rem);
+    height: auto;
+    margin-block-end: var(--mz-space-2);
+    overflow: visible;
+
+    .brick rect,
+    .brick-gap,
+    .lock-body,
+    .pause {
+      stroke-width: 1.5;
+    }
+
+    .brick rect {
+      fill: var(--mz-bg-tertiary);
+      stroke: var(--mz-stroke-control-strong);
+    }
+
+    .brick--accent rect {
+      fill: var(--mz-accent-fill);
+      stroke: var(--mz-accent-fill-hover);
+    }
+
+    .brick-ground {
+      stroke: var(--mz-stroke-divider);
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+
+    .brick-gap {
+      fill: none;
+      stroke: var(--mz-text-tertiary);
+      stroke-dasharray: 5 4;
+    }
+
+    .lock-body,
+    .pause {
+      fill: var(--mz-accent-fill);
+      stroke: var(--mz-accent-fill-hover);
+    }
+
+    .lock-shackle,
+    .spark {
+      fill: none;
+      stroke: var(--mz-accent-text);
+      stroke-width: 4;
+      stroke-linecap: round;
+    }
+
+    .spark {
+      stroke-width: 3;
+    }
+
+    .lock-hole {
+      fill: var(--mz-text-on-accent);
+    }
+
+    // The one moment of motion: the missing brick hovers over its gap.
+    @include mz.motion-safe {
+      .brick-float {
+        animation: error-brick-hover 3.2s ease-in-out infinite;
+      }
+    }
+  }
+
+  @keyframes error-brick-hover {
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+
+  .error-page__code {
+    @include mz.type(body-small);
+    color: var(--mz-text-secondary);
+    margin-block-end: calc(var(--mz-space-3) * -1);
+  }
+
+  .error-page__search {
+    max-width: var(--mz-measure-narrow);
+  }
+
+  .error-page__recent {
+    display: grid;
+    gap: var(--mz-space-2);
+  }
+
+  .error-page__recent-title {
+    @include mz.type(subtitle);
+  }
+
+  .error-page__posts {
+    display: grid;
+    gap: var(--mz-space-2);
+    list-style: none;
+    padding: 0;
+
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      column-gap: var(--mz-space-3);
+    }
+
+    time {
+      @include mz.type(body-small);
+      color: var(--mz-text-secondary);
+    }
   }
 
   .error-page__title {

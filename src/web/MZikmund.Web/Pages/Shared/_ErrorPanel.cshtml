@@ -1,0 +1,124 @@
+@model ErrorPanelModel
+@using MZikmund.Web.Core.Features.ErrorPages
+@using Microsoft.AspNetCore.Html
+@{
+    var content = Model.Content;
+
+    // Bricks are 60x28 with two studs on top; positions are the top-left corner.
+    static IHtmlContent Brick(int x, int y, string? modifier = null) => new HtmlString(
+        $"""<g class="brick {modifier}"><rect x="{x + 12}" y="{y - 5}" width="12" height="6" rx="1.5"/><rect x="{x + 36}" y="{y - 5}" width="12" height="6" rx="1.5"/><rect x="{x}" y="{y}" width="60" height="28" rx="3"/></g>""");
+}
+
+<div class="error-page">
+    <svg class="error-page__art error-page__art--@content.Kind.ToString().ToLowerInvariant()" viewBox="0 0 292 160" aria-hidden="true" focusable="false">
+        <line class="brick-ground" x1="4" y1="141" x2="288" y2="141" />
+        @switch (content.Kind)
+        {
+            case ErrorPageKind.NotFound:
+                @Brick(20, 112)
+                @Brick(84, 112)
+                @Brick(212, 112)
+                @Brick(52, 82)
+                @Brick(116, 82)
+                @Brick(180, 82)
+                <rect class="brick-gap" x="148" y="112" width="60" height="28" rx="3" />
+                <g class="brick-float">@Brick(148, 44, "brick--accent")</g>
+                break;
+            case ErrorPageKind.Forbidden:
+                @Brick(20, 112)
+                @Brick(84, 112)
+                @Brick(148, 112)
+                @Brick(212, 112)
+                @Brick(52, 82)
+                @Brick(116, 82)
+                @Brick(180, 82)
+                <path class="lock-shackle" d="M130 50v-8a16 16 0 0 1 32 0v8" />
+                <rect class="lock-body" x="124" y="50" width="44" height="30" rx="4" />
+                <circle class="lock-hole" cx="146" cy="63" r="4" />
+                <rect class="lock-hole" x="144.5" y="64" width="3" height="9" rx="1.5" />
+                break;
+            case ErrorPageKind.Unavailable:
+                @Brick(20, 112)
+                @Brick(84, 112)
+                @Brick(148, 112)
+                @Brick(52, 82)
+                @Brick(116, 82, "brick--accent")
+                <rect class="pause" x="214" y="60" width="9" height="34" rx="2" />
+                <rect class="pause" x="234" y="60" width="9" height="34" rx="2" />
+                break;
+            case ErrorPageKind.ServerError:
+                @Brick(20, 112)
+                @Brick(84, 112)
+                <g class="brick-tumbled" transform="rotate(-28 190 128)">@Brick(160, 112, "brick--accent")</g>
+                <g class="brick-tumbled" transform="rotate(12 240 126)">@Brick(214, 112)</g>
+                <path class="spark" d="M150 70l6 12M174 56l-2 14M196 74l-9 8M132 88l-12 -4" />
+                break;
+            default:
+                @Brick(84, 112)
+                @Brick(148, 112, "brick--accent")
+                <rect class="brick-gap" x="212" y="112" width="60" height="28" rx="3" />
+                break;
+        }
+    </svg>
+
+    <p class="error-page__code">Error @content.StatusCode</p>
+    <h1 class="error-page__title">@content.Title</h1>
+    <p class="error-page__lead">@content.Lead</p>
+
+    <form class="search-page__form error-page__search" action="/search" method="get" role="search">
+        <label class="input-group search-page__field">
+            <span class="visually-hidden">Search the site</span>
+            <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+            <input class="input" type="search" name="q" value="@Model.SearchQuery" maxlength="@MZikmund.Web.Core.Features.Search.SearchIndex.MaxQueryLength"
+                   placeholder="Search posts, apps and topics" autocomplete="off" spellcheck="false" enterkeyhint="search">
+        </label>
+        <button class="btn btn--accent" type="submit">Search</button>
+    </form>
+
+    <div class="error-page__actions">
+        @if (content.CanRetry)
+        {
+            @* The error page renders at the URL that failed, so an empty href retries it. *@
+            <a class="btn btn--standard" href="">Try again</a>
+        }
+        <a class="btn btn--standard" asp-page="/Index">Home</a>
+        <a class="btn btn--standard" asp-page="/Blog/Index">Blog</a>
+        @if (content.Kind == ErrorPageKind.Forbidden)
+        {
+            <a class="btn btn--standard" asp-page="/Contact">Contact me</a>
+        }
+    </div>
+
+    @if (Model.RecentPosts.Count > 0)
+    {
+        <section class="error-page__recent" aria-labelledby="error-recent-title">
+            <h2 class="error-page__recent-title" id="error-recent-title">Fresh from the blog</h2>
+            <ul class="error-page__posts">
+                @foreach (var post in Model.RecentPosts)
+                {
+                    var date = post.PublishedDate ?? post.LastModifiedDate;
+                    <li>
+                        <a asp-page="/Blog/Post" asp-route-routename="@post.RouteName">@post.Title</a>
+                        @if (date.HasValue)
+                        {
+                            <time datetime="@date.Value.ToString("yyyy-MM-dd")">@date.Value.ToString("MMM d, yyyy")</time>
+                        }
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+
+    @if (content.ShowRequestId && !string.IsNullOrEmpty(Model.RequestId))
+    {
+        <div class="infobar">
+            <svg class="icon infobar__icon" aria-hidden="true"><use href="#i-flag"></use></svg>
+            <div class="infobar__body">
+                <strong class="infobar__title">Keeps happening?</strong>
+                <a href="https://github.com/MartinZikmund/mzikmund/issues" target="_blank" rel="noopener">Report it on GitHub</a>
+                and include this request ID:
+                <code class="error-page__id">@Model.RequestId</code>
+            </div>
+        </div>
+    }
+</div>
