@@ -14,4 +14,7 @@ public interface IPostPageModel
 
 	/// <summary>Null when not shown, e.g. on the draft preview.</summary>
 	RelatedPostsResult? RelatedPosts { get; }
+
+	/// <summary>Short link to share instead of the page's own URL, when the post has one.</summary>
+	string? ShareUrl => null;
 }

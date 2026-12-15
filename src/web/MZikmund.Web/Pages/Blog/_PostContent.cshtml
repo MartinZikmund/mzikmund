@@ -37,7 +37,7 @@
         }
 
         @{
-            var postUrl = $"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.Path}";
+            var postUrl = Model.ShareUrl ?? $"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.Path}";
             var shareTitle = Model.BlogPost!.Title;
             var encUrl = Uri.EscapeDataString(postUrl);
             var encTitle = Uri.EscapeDataString(shareTitle);
