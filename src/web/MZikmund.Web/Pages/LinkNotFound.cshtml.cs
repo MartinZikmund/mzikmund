@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Options;
 using MZikmund.Web.Configuration;
+using MZikmund.Web.Core.Features.ErrorPages;
 
 namespace MZikmund.Web.Pages;
 
@@ -17,22 +18,27 @@ public class LinkNotFoundModel : PageModel
 
 	public LinkNotFoundModel(IOptions<ShortLinksOptions> options) => _options = options.Value;
 
-	/// <summary>The short URL that was followed, when the request names one.</summary>
-	public string? ShortUrl { get; private set; }
+	public ErrorPanelModel Panel { get; private set; } = null!;
 
 	public void OnGet(string? slug)
 	{
 		Response.StatusCode = StatusCodes.Status404NotFound;
 
 		slug = slug?.Trim('/');
-		if (!string.IsNullOrWhiteSpace(slug) && !string.IsNullOrEmpty(_options.Host))
-		{
-			if (slug.Length > MaxShownSlugLength)
-			{
-				slug = slug[..MaxShownSlugLength] + "…";
-			}
+		var hasSlug = !string.IsNullOrWhiteSpace(slug) && !string.IsNullOrEmpty(_options.Host);
+		var shown = hasSlug && slug!.Length > MaxShownSlugLength ? slug[..MaxShownSlugLength] + "…" : slug;
 
-			ShortUrl = $"{_options.Host}/{slug}";
-		}
+		Panel = new()
+		{
+			Content = ErrorPageContent.For(StatusCodes.Status404NotFound) with
+			{
+				Title = "This short link leads nowhere",
+				Lead = hasSlug
+					? $"{_options.Host}/{shown} does not point at anything. It may have a typo, or the link has been retired. A search might find what you were after."
+					: "That short link does not point at anything. It may have a typo, or the link has been retired. A search might find what you were after.",
+				ShowRecentPosts = false,
+			},
+			SearchQuery = hasSlug ? ErrorSearchWords.FromPath("/" + slug) : string.Empty,
+		};
 	}
 }
