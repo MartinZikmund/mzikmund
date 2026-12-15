@@ -11,6 +11,7 @@ using MZikmund.DataContracts.Serialization;
 using MZikmund.Infrastructure;
 using MZikmund.Services.Account;
 using MZikmund.Services.Caching;
+using MZikmund.Services.Clipboard;
 using MZikmund.Services.Comments;
 using MZikmund.Services.Dialogs;
 using MZikmund.Services.Endpoints;
@@ -145,6 +146,7 @@ public partial class MZikmundApp : Application, IApplication
 		services.AddScoped<SpeakingViewModel>();
 		services.AddScoped<SettingsViewModel>();
 		services.AddScoped<TagsManagerViewModel>();
+		services.AddScoped<ShortLinksManagerViewModel>();
 		services.AddScoped<CategoriesManagerViewModel>();
 		services.AddScoped<AddOrUpdateCategoryDialogViewModel>();
 		services.AddScoped<AddOrUpdateTagDialogViewModel>();
@@ -169,6 +171,7 @@ public partial class MZikmundApp : Application, IApplication
 		services.AddScoped<IWindowShellProvider, WindowShellProvider>();
 		services.AddScoped<ITimerFactory, TimerFactory>();
 		services.AddSingleton<ILauncherService, LauncherService>();
+		services.AddSingleton<IClipboardService, ClipboardService>();
 		services.AddScoped<ICommentsBadgeService, CommentsBadgeService>();
 		services.AddSingleton<IUserService, UserService>();
 		services.AddScoped<ISignInPrompt, SignInPrompt>();

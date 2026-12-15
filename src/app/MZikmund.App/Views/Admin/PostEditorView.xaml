@@ -209,6 +209,30 @@
                             Text="{x:Bind ViewModel.PostRouteName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
                         <StackPanel Spacing="8">
+                            <TextBlock Text="{xaml:Localize Key=ShortLink}" />
+                            <Button
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Left"
+                                AutomationProperties.AutomationId="EditorCopyShortLink"
+                                Command="{x:Bind ViewModel.CopyShortLinkCommand}"
+                                ToolTipService.ToolTip="{xaml:Localize Key=ShortLinkEditorHint}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon
+                                        FontFamily="{ThemeResource SymbolThemeFontFamily}"
+                                        FontSize="16"
+                                        Glyph="{StaticResource MzGlyphCopy}" />
+                                    <TextBlock Text="{xaml:Localize Key=CopyShortLink}" />
+                                </StackPanel>
+                            </Button>
+                            <TextBlock
+                                AutomationProperties.AutomationId="EditorShortLinkText"
+                                IsTextSelectionEnabled="True"
+                                Style="{StaticResource MzMetaTextStyle}"
+                                Text="{x:Bind ViewModel.ShortLinkCopiedText, Mode=OneWay}"
+                                Visibility="{x:Bind ViewModel.HasShortLinkText, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="8">
                             <TextBlock Text="{xaml:Localize Key=Categories}" />
                             <Button
                                 HorizontalAlignment="Stretch"
