@@ -181,35 +181,123 @@ public class ShortLinkCommandHandlerTests
 	}
 
 	[Fact]
-	public async Task EnsurePostLink_CreatesAPermanentLinkOnce()
+	public async Task SetPostLink_CreatesAPermanentLinkWithTheChosenSlug()
 	{
 		using CommentsDbFixture fixture = new();
 		using var db = fixture.CreateContext();
 		var post = AddPost(db);
 		await db.SaveChangesAsync(None);
-		EnsurePostShortLinkHandler handler = new(db, DateProvider(), Options());
+		SetPostShortLinkHandler handler = new(db, DateProvider(), Options());
 
-		var first = await handler.Handle(new EnsurePostShortLinkCommand(post.Id), None);
-		var second = await handler.Handle(new EnsurePostShortLinkCommand(post.Id), None);
+		var link = await handler.Handle(new SetPostShortLinkCommand(post.Id, " Uno7 "), None);
 
-		Assert.Equal(first.Id, second.Id);
-		Assert.Equal(first.Slug, second.Slug);
-		Assert.True(first.IsPermanent);
-		Assert.Equal(post.Id, first.PostId);
-		Assert.Equal("Hello world", first.PostTitle);
-		Assert.True(ShortLinkRules.IsValidSlug(first.Slug));
+		Assert.Equal("uno7", link.Slug);
+		Assert.Equal("https://mzik.dev/uno7", link.ShortUrl);
+		Assert.True(link.IsPermanent);
+		Assert.Equal(post.Id, link.PostId);
+		Assert.Equal("Hello world", link.PostTitle);
+	}
+
+	[Fact]
+	public async Task SetPostLink_RenamesTheExistingLinkAndKeepsItsClicks()
+	{
+		using CommentsDbFixture fixture = new();
+		using var db = fixture.CreateContext();
+		var post = AddPost(db);
+		var existing = AddLink(db, "8txm", postId: post.Id);
+		existing.ClickCount = 5;
+		await db.SaveChangesAsync(None);
+		SetPostShortLinkHandler handler = new(db, DateProvider(), Options());
+
+		var link = await handler.Handle(new SetPostShortLinkCommand(post.Id, "uno7"), None);
+
+		Assert.Equal(existing.Id, link.Id);
+		Assert.Equal("uno7", link.Slug);
+		Assert.Equal(5, link.ClickCount);
 		Assert.Single(await db.ShortLink.ToListAsync(None));
 	}
 
 	[Fact]
-	public async Task EnsurePostLink_UnknownPost_IsNotFound()
+	public async Task SetPostLink_SlugOfAnotherLink_IsAConflict()
 	{
 		using CommentsDbFixture fixture = new();
 		using var db = fixture.CreateContext();
-		EnsurePostShortLinkHandler handler = new(db, DateProvider(), Options());
+		var post = AddPost(db);
+		AddLink(db, "taken");
+		await db.SaveChangesAsync(None);
+		SetPostShortLinkHandler handler = new(db, DateProvider(), Options());
+
+		await Assert.ThrowsAsync<ShortLinkConflictException>(() =>
+			handler.Handle(new SetPostShortLinkCommand(post.Id, "taken"), None));
+	}
+
+	[Fact]
+	public async Task SetPostLink_UnknownPost_IsNotFound()
+	{
+		using CommentsDbFixture fixture = new();
+		using var db = fixture.CreateContext();
+		SetPostShortLinkHandler handler = new(db, DateProvider(), Options());
 
 		await Assert.ThrowsAsync<ShortLinkNotFoundException>(() =>
-			handler.Handle(new EnsurePostShortLinkCommand(Guid.NewGuid()), None));
+			handler.Handle(new SetPostShortLinkCommand(Guid.NewGuid(), "uno7"), None));
+	}
+
+	[Fact]
+	public async Task ValidatePostSlug_ReturnsItNormalized_AndAllowsThePostsOwnSlug()
+	{
+		using CommentsDbFixture fixture = new();
+		using var db = fixture.CreateContext();
+		var post = AddPost(db);
+		AddLink(db, "mine", postId: post.Id);
+		await db.SaveChangesAsync(None);
+		ValidatePostShortLinkSlugHandler handler = new(db);
+
+		Assert.Equal("fresh", await handler.Handle(new ValidatePostShortLinkSlugQuery(" Fresh ", null), None));
+		Assert.Equal("mine", await handler.Handle(new ValidatePostShortLinkSlugQuery("mine", post.Id), None));
+	}
+
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public async Task ValidatePostSlug_TakenByAnotherLink_IsAConflict(bool forNewPost)
+	{
+		using CommentsDbFixture fixture = new();
+		using var db = fixture.CreateContext();
+		var other = AddPost(db, "other");
+		AddLink(db, "taken", postId: other.Id);
+		AddLink(db, "manual");
+		await db.SaveChangesAsync(None);
+		ValidatePostShortLinkSlugHandler handler = new(db);
+		Guid? postId = forNewPost ? null : Guid.NewGuid();
+
+		await Assert.ThrowsAsync<ShortLinkConflictException>(() => handler.Handle(new ValidatePostShortLinkSlugQuery("taken", postId), None));
+		await Assert.ThrowsAsync<ShortLinkConflictException>(() => handler.Handle(new ValidatePostShortLinkSlugQuery("manual", postId), None));
+	}
+
+	[Fact]
+	public async Task ValidatePostSlug_InvalidSlug_IsRejected()
+	{
+		using CommentsDbFixture fixture = new();
+		using var db = fixture.CreateContext();
+		ValidatePostShortLinkSlugHandler handler = new(db);
+
+		await Assert.ThrowsAsync<ShortLinkValidationException>(() => handler.Handle(new ValidatePostShortLinkSlugQuery("bad slug", null), None));
+	}
+
+	[Fact]
+	public async Task GetPostLink_ReturnsTheLinkOrNull()
+	{
+		using CommentsDbFixture fixture = new();
+		using var db = fixture.CreateContext();
+		var linked = AddPost(db, "linked");
+		var plain = AddPost(db, "plain");
+		AddLink(db, "uno7", postId: linked.Id);
+		await db.SaveChangesAsync(None);
+		GetPostShortLinkHandler handler = new(db, Options());
+
+		Assert.Equal("https://mzik.dev/uno7", (await handler.Handle(new GetPostShortLinkQuery(linked.Id), None))!.ShortUrl);
+		Assert.Null(await handler.Handle(new GetPostShortLinkQuery(plain.Id), None));
+		Assert.Single(await db.ShortLink.ToListAsync(None));
 	}
 
 	[Fact]

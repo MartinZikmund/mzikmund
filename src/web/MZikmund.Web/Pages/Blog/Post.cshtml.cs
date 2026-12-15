@@ -8,6 +8,7 @@ using MZikmund.DataContracts.Blog.Comments;
 using MZikmund.Web.Configuration;
 using MZikmund.Web.Core.Features.Comments;
 using MZikmund.Web.Core.Features.Posts;
+using MZikmund.Web.Core.Features.ShortLinks;
 using MZikmund.Web.Core.Services;
 using MZikmund.Web.Services;
 
@@ -59,6 +60,8 @@ public class PostModel : PageModel, IPostPageModel
 
 	public RelatedPostsResult? RelatedPosts { get; private set; }
 
+	public string? ShareUrl { get; private set; }
+
 	/// <summary>
 	/// Null when Comments:Enabled is false, in which case the section is not rendered at all.
 	/// </summary>
@@ -78,6 +81,7 @@ public class PostModel : PageModel, IPostPageModel
 		ReadingTimeMinutes = await _readingTime.GetMinutesAsync(BlogPost.Id, BlogPost.LastModifiedDate, BlogPost.Content);
 
 		RelatedPosts = await _mediator.Send(new GetRelatedPostsQuery(BlogPost));
+		ShareUrl = await GetShareUrlAsync();
 
 		// Validate and sanitize hero image URL
 		// Only allow http:// and https:// URLs for security
@@ -102,6 +106,21 @@ public class PostModel : PageModel, IPostPageModel
 		}
 
 		return Page();
+	}
+
+	private async Task<string?> GetShareUrlAsync()
+	{
+		try
+		{
+			var link = await _mediator.Send(new GetPostShortLinkQuery(BlogPost.Id), HttpContext?.RequestAborted ?? default);
+			return string.IsNullOrEmpty(link?.ShortUrl) ? null : link.ShortUrl;
+		}
+		catch (Exception ex) when (ex is not OperationCanceledException)
+		{
+			// The post must render even when its short link cannot be read.
+			_logger.LogWarning(ex, "Failed to get the short link for post {PostId}.", BlogPost.Id);
+			return null;
+		}
 	}
 
 	private async Task<CommentsSectionModel> LoadCommentsAsync(Guid? highlightCommentId, string? sort)

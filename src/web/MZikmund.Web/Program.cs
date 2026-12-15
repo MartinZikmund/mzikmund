@@ -136,7 +136,7 @@ void ConfigureServices(IServiceCollection services, IConfiguration configuration
 		// Rebuilds the search index after every command marked IInvalidatesSearchIndex.
 		config.AddOpenBehavior(typeof(SearchIndexInvalidationBehavior<,>));
 
-		// Gives a published post its short link after every command marked IEnsuresPostShortLink.
+		// Saves the short link slug carried by every command marked ISavesPostShortLink.
 		config.AddOpenBehavior(typeof(PostShortLinkBehavior<,>));
 	});
 

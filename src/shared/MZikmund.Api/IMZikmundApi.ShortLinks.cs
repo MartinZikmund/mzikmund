@@ -20,9 +20,4 @@ public partial interface IMZikmundApi
 	[Delete("/v1/admin/shortlinks/{linkId}")]
 	[Headers("Authorization: Bearer")]
 	Task<IApiResponse> DeleteShortLinkAsync(Guid linkId); // 204 No Content: a typed response would fail to deserialize the empty body
-
-	/// <summary>Gets the post's short link, creating it on first use.</summary>
-	[Put("/v1/admin/shortlinks/posts/{postId}")]
-	[Headers("Authorization: Bearer")]
-	Task<ApiResponse<ShortLink>> EnsurePostShortLinkAsync(Guid postId);
 }

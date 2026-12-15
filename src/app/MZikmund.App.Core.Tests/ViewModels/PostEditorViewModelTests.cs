@@ -5,7 +5,7 @@ using Moq;
 using MZikmund.Api.Client;
 using MZikmund.Business.Models;
 using MZikmund.DataContracts.Blog;
-using MZikmund.DataContracts.ShortLinks;
+using MZikmund.Models.Dialogs;
 using MZikmund.Services.Clipboard;
 using MZikmund.Services.Dialogs;
 using MZikmund.Services.Loading;
@@ -22,6 +22,7 @@ public class PostEditorViewModelTests
 {
 	private readonly Mock<IMZikmundApi> _api = new();
 	private readonly Mock<IClipboardService> _clipboard = new();
+	private readonly Mock<IDialogService> _dialogs = new();
 
 	public PostEditorViewModelTests() => TestLocalization.EnsureConfigured();
 
@@ -29,7 +30,7 @@ public class PostEditorViewModelTests
 		new(
 			_api.Object,
 			Mock.Of<IWindowShellProvider>(),
-			Mock.Of<IDialogService>(),
+			_dialogs.Object,
 			Mock.Of<ILoadingIndicator>(),
 			Mock.Of<IPostContentProcessor>(),
 			Mock.Of<ITimerFactory>(),
@@ -58,28 +59,118 @@ public class PostEditorViewModelTests
 
 	private static PostAdmin Scheduled() => new() { Id = Guid.NewGuid(), Title = "Scheduled", RouteName = "scheduled", IsPublished = true, PublishedDate = DateTimeOffset.UtcNow.AddDays(3) };
 
-	[Fact]
-	public async Task CopyShortLink_FetchesThePostsLinkAndCopiesIt()
+	private PostEditorViewModel NewPost()
 	{
-		var post = Live();
-		_api.Setup(a => a.EnsurePostShortLinkAsync(post.Id))
-			.ReturnsAsync(Ok(new ShortLink { Slug = "ab3d", PostId = post.Id, ShortUrl = "https://mzik.dev/ab3d" }));
-		var viewModel = OpenPost(post);
-
-		await viewModel.CopyShortLinkCommand.ExecuteAsync(null);
-
-		_clipboard.Verify(c => c.CopyText("https://mzik.dev/ab3d"));
-		Assert.Equal("mzik.dev/ab3d", viewModel.ShortLinkText);
+		var viewModel = CreateViewModel();
+		viewModel.ViewNavigatedTo(null);
+		viewModel.PostTitle = "Fresh";
+		return viewModel;
 	}
 
 	[Fact]
-	public void CopyShortLink_IsUnavailableUntilThePostIsSaved()
+	public async Task NewPost_WithoutAShortLink_IsNotSaved()
 	{
-		_api.Setup(a => a.GetPostForAdminAsync(It.IsAny<Guid>())).ReturnsAsync(Failed<PostAdmin>());
-		var viewModel = CreateViewModel();
-		viewModel.ViewNavigatedTo(null);
+		var viewModel = NewPost();
 
+		await viewModel.SaveCommand.ExecuteAsync(null);
+
+		_api.Verify(a => a.AddPostAsync(It.IsAny<Post>()), Times.Never);
+		_dialogs.Verify(d => d.ShowStatusMessageAsync(StatusMessageDialogType.Error, It.IsAny<string>(), "ShortLinkRequired"));
+	}
+
+	[Theory]
+	[InlineData("bad slug")]
+	[InlineData("-uno")]
+	public async Task InvalidShortLink_IsNotSaved(string slug)
+	{
+		var viewModel = NewPost();
+		viewModel.ShortLinkSlug = slug;
+
+		await viewModel.SaveCommand.ExecuteAsync(null);
+
+		_api.Verify(a => a.AddPostAsync(It.IsAny<Post>()), Times.Never);
+		_dialogs.Verify(d => d.ShowStatusMessageAsync(StatusMessageDialogType.Error, It.IsAny<string>(), "ShortLinkInvalid"));
+	}
+
+	[Fact]
+	public async Task NewPost_SendsTheNormalizedShortLink_AndCanCopyItOnceSaved()
+	{
+		var id = Guid.NewGuid();
+		Post? sent = null;
+		_api.Setup(a => a.AddPostAsync(It.IsAny<Post>()))
+			.Callback((Post body) => sent = body)
+			.ReturnsAsync(Ok<Post>(new() { Id = id, ShortLinkSlug = "uno7", ShortLinkUrl = "https://mzik.dev/uno7" }));
+		_api.Setup(a => a.GetPostForAdminAsync(id)).ReturnsAsync(Ok(new PostAdmin { Id = id, RouteName = "fresh" }));
+		var viewModel = NewPost();
+		viewModel.ShortLinkSlug = " Uno7 ";
 		Assert.False(viewModel.CopyShortLinkCommand.CanExecute(null));
+
+		await viewModel.SaveCommand.ExecuteAsync(null);
+
+		Assert.Equal("uno7", sent!.ShortLinkSlug);
+		Assert.Equal("uno7", viewModel.ShortLinkSlug);
+		Assert.True(viewModel.CopyShortLinkCommand.CanExecute(null));
+
+		viewModel.CopyShortLinkCommand.Execute(null);
+
+		_clipboard.Verify(c => c.CopyText("https://mzik.dev/uno7"));
+	}
+
+	[Fact]
+	public async Task ExistingPost_MaySaveWithoutAShortLink()
+	{
+		var post = Draft();
+		var viewModel = OpenPost(post);
+		Post? sent = null;
+		_api.Setup(a => a.UpdatePostAsync(post.Id, It.IsAny<Post>()))
+			.Callback((Guid _, Post body) => sent = body)
+			.ReturnsAsync(Ok<Post>(new() { Id = post.Id }));
+
+		await viewModel.SaveCommand.ExecuteAsync(null);
+
+		Assert.NotNull(sent);
+		Assert.Null(sent.ShortLinkSlug);
+	}
+
+	[Fact]
+	public void ExistingPost_ShowsItsShortLinkAndCanCopyIt()
+	{
+		var post = Live();
+		post.ShortLinkSlug = "uno7";
+		post.ShortLinkUrl = "https://mzik.dev/uno7";
+
+		var viewModel = OpenPost(post);
+
+		Assert.Equal("uno7", viewModel.ShortLinkSlug);
+		Assert.False(viewModel.IsDirty);
+		Assert.True(viewModel.CopyShortLinkCommand.CanExecute(null));
+	}
+
+	[Fact]
+	public void EditingTheShortLink_MarksThePostDirty()
+	{
+		var viewModel = OpenPost(Draft());
+
+		viewModel.ShortLinkSlug = "uno7";
+
+		Assert.True(viewModel.IsDirty);
+	}
+
+	[Fact]
+	public async Task TakenShortLink_ShowsTheServersReason()
+	{
+		HttpResponseMessage response = new(HttpStatusCode.Conflict)
+		{
+			Content = new StringContent("""{"status":409,"detail":"The slug 'uno7' is already taken."}""", System.Text.Encoding.UTF8, "application/problem+json"),
+		};
+		var error = await ApiException.Create(new HttpRequestMessage(), HttpMethod.Post, response, new RefitSettings());
+		_api.Setup(a => a.AddPostAsync(It.IsAny<Post>())).ReturnsAsync(new ApiResponse<Post>(response, null, new RefitSettings(), error));
+		var viewModel = NewPost();
+		viewModel.ShortLinkSlug = "uno7";
+
+		await viewModel.SaveCommand.ExecuteAsync(null);
+
+		_dialogs.Verify(d => d.ShowStatusMessageAsync(StatusMessageDialogType.Error, It.IsAny<string>(), "The slug 'uno7' is already taken."));
 	}
 
 	[Fact]

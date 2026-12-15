@@ -6,5 +6,10 @@ using MZikmund.Web.Data.Entities;
 
 namespace MZikmund.Web.Core.Features.Posts;
 
-public record UpdatePostCommand(Guid Id, Post UpdatedPost) : IRequest<Post>, IInvalidatesSearchIndex, IEnsuresPostShortLink;
+public record UpdatePostCommand(Guid Id, Post UpdatedPost) : IRequest<Post>, IInvalidatesSearchIndex, ISavesPostShortLink
+{
+	string? ISavesPostShortLink.ShortLinkSlug => UpdatedPost.ShortLinkSlug;
+
+	Guid? ISavesPostShortLink.ExistingPostId => Id;
+}
 

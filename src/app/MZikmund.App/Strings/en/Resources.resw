@@ -921,13 +921,19 @@
   <data name="ShortLinkPermanentOff" xml:space="preserve">
     <value>Temporary (302)</value>
   </data>
-  <data name="ShortLinkFailed" xml:space="preserve">
-    <value>Could not get the short link</value>
-  </data>
   <data name="ShortLinkCopiedFormat" xml:space="preserve">
     <value>Copied {0}</value>
   </data>
   <data name="ShortLinkEditorHint" xml:space="preserve">
-    <value>Creates the post's short link if it has none, and copies it.</value>
+    <value>mzik.dev/… Required for new posts. Lowercase letters, digits, - and _.</value>
+  </data>
+  <data name="ShortLinkEditorPlaceholder" xml:space="preserve">
+    <value>e.g. uno7</value>
+  </data>
+  <data name="ShortLinkRequired" xml:space="preserve">
+    <value>Give the post a short link before saving it.</value>
+  </data>
+  <data name="ShortLinkInvalid" xml:space="preserve">
+    <value>The short link can only use lowercase letters, digits, - and _, and must start and end with a letter or digit.</value>
   </data>
 </root>
