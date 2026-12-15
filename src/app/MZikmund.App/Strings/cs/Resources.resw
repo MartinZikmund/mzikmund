@@ -921,13 +921,19 @@
   <data name="ShortLinkPermanentOff" xml:space="preserve">
     <value>Dočasné (302)</value>
   </data>
-  <data name="ShortLinkFailed" xml:space="preserve">
-    <value>Krátký odkaz se nepodařilo získat</value>
-  </data>
   <data name="ShortLinkCopiedFormat" xml:space="preserve">
     <value>Zkopírováno: {0}</value>
   </data>
   <data name="ShortLinkEditorHint" xml:space="preserve">
-    <value>Vytvoří krátký odkaz článku, pokud žádný nemá, a zkopíruje ho.</value>
+    <value>mzik.dev/… U nových článků povinné. Malá písmena, číslice, - a _.</value>
+  </data>
+  <data name="ShortLinkEditorPlaceholder" xml:space="preserve">
+    <value>např. uno7</value>
+  </data>
+  <data name="ShortLinkRequired" xml:space="preserve">
+    <value>Před uložením zadejte krátký odkaz článku.</value>
+  </data>
+  <data name="ShortLinkInvalid" xml:space="preserve">
+    <value>Krátký odkaz může obsahovat jen malá písmena, číslice, - a _ a musí začínat i končit písmenem nebo číslicí.</value>
   </data>
 </root>

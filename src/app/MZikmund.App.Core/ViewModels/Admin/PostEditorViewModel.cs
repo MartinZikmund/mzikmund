@@ -5,6 +5,7 @@ using Microsoft.UI.Dispatching;
 using MZikmund.Api.Client;
 using MZikmund.Business.Models;
 using MZikmund.DataContracts.Blog;
+using MZikmund.DataContracts.ShortLinks;
 using MZikmund.Models.Dialogs;
 using MZikmund.Services.Account;
 using MZikmund.Services.Clipboard;
@@ -101,7 +102,11 @@ public partial class PostEditorViewModel : PageViewModel
 	[NotifyCanExecuteChangedFor(nameof(CopyShortLinkCommand))]
 	public partial PostAdmin? Post { get; set; } = null;
 
-	/// <summary>The post's short link without the scheme, once it has been fetched.</summary>
+	/// <summary>Slug of the post's short link, as typed.</summary>
+	[ObservableProperty]
+	public partial string ShortLinkSlug { get; set; } = "";
+
+	/// <summary>The short link that was just copied, without the scheme.</summary>
 	[ObservableProperty]
 	[NotifyPropertyChangedFor(nameof(HasShortLinkText))]
 	[NotifyPropertyChangedFor(nameof(ShortLinkCopiedText))]
@@ -208,6 +213,8 @@ public partial class PostEditorViewModel : PageViewModel
 
 	partial void OnPostRouteNameChanged(string value) => MarkDirty();
 
+	partial void OnShortLinkSlugChanged(string value) => MarkDirty();
+
 	partial void OnTagsChanged(string value) => MarkDirty();
 
 	partial void OnPostAbstractChanged(string value) => MarkDirty();
@@ -261,38 +268,17 @@ public partial class PostEditorViewModel : PageViewModel
 	private async Task OpenPreviewAsync() =>
 		await Launcher.LaunchUriAsync(new Uri(new Uri(_appConfig.Value.WebUrl!), "/blog/preview/" + Post?.PreviewToken));
 
-	[RelayCommand(CanExecute = nameof(IsExistingPost))]
-	private async Task CopyShortLinkAsync()
+	private bool CanCopyShortLink() => !string.IsNullOrEmpty(Post?.ShortLinkUrl);
+
+	[RelayCommand(CanExecute = nameof(CanCopyShortLink))]
+	private void CopyShortLink()
 	{
-		if (Post is not { } post)
+		if (Post?.ShortLinkUrl is { Length: > 0 } url)
 		{
-			return;
-		}
-
-		try
-		{
-			var response = await _api.EnsurePostShortLinkAsync(post.Id);
-			if (!response.IsSuccessStatusCode || response.Content is not { } link)
-			{
-				await ShowShortLinkErrorAsync(response.Error?.Message ?? response.StatusCode.ToString());
-				return;
-			}
-
-			_clipboard.CopyText(link.ShortUrl);
-			ShortLinkText = link.ShortUrl.Replace("https://", "", StringComparison.OrdinalIgnoreCase);
-		}
-		catch (Exception ex) when (ex is ApiException or HttpRequestException or AuthenticationFailedException or TaskCanceledException)
-		{
-			_logger.LogError(ex, "Getting the short link failed");
-			await ShowShortLinkErrorAsync(ex.Message);
+			_clipboard.CopyText(url);
+			ShortLinkText = url.Replace("https://", "", StringComparison.OrdinalIgnoreCase);
 		}
 	}
-
-	private Task<ContentDialogResult> ShowShortLinkErrorAsync(string detail) =>
-		_dialogService.ShowStatusMessageAsync(
-			StatusMessageDialogType.Error,
-			Localizer.Instance.GetString("ShortLinkFailed"),
-			detail);
 
 	[RelayCommand]
 	private async Task SaveAsync()
@@ -313,6 +299,22 @@ public partial class PostEditorViewModel : PageViewModel
 		Post.HeroImageUrl = HeroImageUrl;
 		Post.HeroImageAlt = HeroImageAlt;
 
+		// A new article must come with its short link; older ones may still go without.
+		var slug = ShortLinkRules.NormalizeSlug(ShortLinkSlug);
+		if (slug.Length == 0 && !IsExistingPost)
+		{
+			await ShowSaveErrorAsync(Localizer.Instance.GetString("ShortLinkRequired"));
+			return;
+		}
+
+		if (slug.Length > 0 && !ShortLinkRules.IsValidSlug(slug))
+		{
+			await ShowSaveErrorAsync(Localizer.Instance.GetString("ShortLinkInvalid"));
+			return;
+		}
+
+		Post.ShortLinkSlug = slug.Length > 0 ? slug : null;
+
 		var post = Post;
 		var savedVersion = _editVersion;
 		try
@@ -323,13 +325,24 @@ public partial class PostEditorViewModel : PageViewModel
 
 			if (!response.IsSuccessStatusCode || response.Content is not { } savedPost)
 			{
-				await ShowSaveErrorAsync(response.Error?.Content ?? response.ReasonPhrase ?? response.StatusCode.ToString());
+				await ShowSaveErrorAsync(ReadProblemDetail(response.Error?.Content) ?? response.Error?.Content ?? response.ReasonPhrase ?? response.StatusCode.ToString());
 				return;
 			}
 
 			// Kept before anything else can fail: without it the next save would create a duplicate post.
 			post.Id = savedPost.Id;
 			OnPropertyChanged(nameof(IsExistingPost));
+			if (savedPost.ShortLinkUrl is { Length: > 0 })
+			{
+				post.ShortLinkUrl = savedPost.ShortLinkUrl;
+				if (_editVersion == savedVersion)
+				{
+					_isPopulating = true;
+					ShortLinkSlug = savedPost.ShortLinkSlug ?? slug;
+					_isPopulating = false;
+				}
+			}
+
 			CopyShortLinkCommand.NotifyCanExecuteChanged();
 			ApplyServerPublishState(savedPost.IsPublished, savedPost.PublishedDate);
 
@@ -374,6 +387,29 @@ public partial class PostEditorViewModel : PageViewModel
 		catch (Exception ex) when (ex is ApiException or HttpRequestException or AuthenticationFailedException or TaskCanceledException)
 		{
 			_logger.LogWarning(ex, "Refreshing the saved post failed");
+		}
+	}
+
+	// The API explains a rejected save (for example a taken short link) in a ProblemDetails body.
+	private static string? ReadProblemDetail(string? body)
+	{
+		if (string.IsNullOrWhiteSpace(body))
+		{
+			return null;
+		}
+
+		try
+		{
+			using var document = System.Text.Json.JsonDocument.Parse(body);
+			return document.RootElement.ValueKind == System.Text.Json.JsonValueKind.Object &&
+				document.RootElement.TryGetProperty("detail", out var detail) &&
+				detail.ValueKind == System.Text.Json.JsonValueKind.String
+				? detail.GetString()
+				: null;
+		}
+		catch (System.Text.Json.JsonException)
+		{
+			return null;
 		}
 	}
 
@@ -649,6 +685,7 @@ public partial class PostEditorViewModel : PageViewModel
 			Categories = post.Categories.ToArray();
 			PostTitle = post.Title;
 			PostRouteName = post.RouteName;
+			ShortLinkSlug = post.ShortLinkSlug ?? "";
 			PostAbstract = post.Abstract;
 			HeroImageUrl = post.HeroImageUrl;
 			HeroImageAlt = post.HeroImageAlt;
