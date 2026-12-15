@@ -23,6 +23,7 @@ public class DatabaseContext : DbContext
 	public virtual DbSet<PostEntity> Post { get; set; }
 	public virtual DbSet<PostCategoryEntity> PostCategory { get; set; }
 	public virtual DbSet<PostTagEntity> PostTag { get; set; }
+	public virtual DbSet<ShortLinkEntity> ShortLink { get; set; }
 	public virtual DbSet<TagEntity> Tag { get; set; }
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -38,5 +39,6 @@ public class DatabaseContext : DbContext
 		modelBuilder.ApplyConfiguration(new CommentAuthorConfiguration());
 		modelBuilder.ApplyConfiguration(new CommentVoteConfiguration());
 		modelBuilder.ApplyConfiguration(new CommentReportConfiguration());
+		modelBuilder.ApplyConfiguration(new ShortLinkConfiguration());
 	}
 }
