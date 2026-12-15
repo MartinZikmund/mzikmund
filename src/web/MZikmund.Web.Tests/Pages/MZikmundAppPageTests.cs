@@ -21,17 +21,20 @@ public class MZikmundAppPageTests
 
 		Assert.Same(App, model.App);
 		Assert.Equal("https://mzikmund.app", model.WebUrl);
+		Assert.Equal("https://apps.microsoft.com/detail/9WZDNCRFJTQP", model.MicrosoftStoreUrl);
 	}
 
 	[Fact]
-	public void App_OnlyLinksToItsWebVersion()
+	public void App_LinksToTheMicrosoftStoreAndItsWebVersion()
 	{
-		// It isn't in any store yet; a store button here would be made up.
-		var link = Assert.Single(App.StoreLinks);
-
-		Assert.Equal(AppStore.Web, link.Store);
-		Assert.Equal("https://mzikmund.app", link.Url);
-		Assert.Equal(["Web"], App.Platforms);
+		// Only the stores it's really in; a button for any other would be made up.
+		Assert.Equal(
+			[
+				new AppStoreLink(AppStore.Microsoft, "https://apps.microsoft.com/detail/9WZDNCRFJTQP"),
+				new AppStoreLink(AppStore.Web, "https://mzikmund.app"),
+			],
+			App.StoreLinks);
+		Assert.Equal(["Windows", "Web"], App.Platforms);
 	}
 
 	[Fact]
