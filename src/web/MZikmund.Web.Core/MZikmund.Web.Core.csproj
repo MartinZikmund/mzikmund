@@ -5,6 +5,10 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<FrameworkReference Include="Microsoft.AspNetCore.App" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<PackageReference Include="Azure.Storage.Blobs" />
 		<PackageReference Include="Edi.SyndicationFeed.ReaderWriter" />
 		<PackageReference Include="HtmlSanitizer" />
@@ -12,11 +16,8 @@
 		<PackageReference Include="Markdig" />
 		<PackageReference Include="Markdown.ColorCode" />
 		<PackageReference Include="AutoMapper" />
-		<PackageReference Include="Microsoft.AspNetCore.Rewrite" />
-		<PackageReference Include="Microsoft.AspNetCore.StaticFiles" />
 		<PackageReference Include="Newtonsoft.Json" />
 		<PackageReference Include="MediatR" />
-		<PackageReference Include="Microsoft.Extensions.Http" />
 		<PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" />
 		<PackageReference Include="System.ServiceModel.Syndication" />
 	</ItemGroup>

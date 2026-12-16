@@ -28,7 +28,7 @@ public class SearchViewModelTests
 		NullLogger<SearchViewModel>.Instance);
 
 	private static ApiResponse<T> Response<T>(T? content, HttpStatusCode status = HttpStatusCode.OK) =>
-		new(new HttpResponseMessage(status), content, new RefitSettings());
+		new(new HttpResponseMessage(status) { RequestMessage = new() }, content, new RefitSettings());
 
 	private static SearchResultItem Post(string title, Guid? id = null) => new()
 	{

@@ -25,7 +25,7 @@ public class AppsViewModelTests
 		NullLogger<AppsViewModel>.Instance);
 
 	private static ApiResponse<T> Response<T>(T? content, HttpStatusCode status = HttpStatusCode.OK) =>
-		new(new HttpResponseMessage(status), content, new RefitSettings());
+		new(new HttpResponseMessage(status) { RequestMessage = new() }, content, new RefitSettings());
 
 	private static AppDto App(string name, string? iconUrl = "/apps/x/icon.png", string? liveDemoUrl = null) => new()
 	{

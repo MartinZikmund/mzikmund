@@ -30,7 +30,7 @@ public class PostViewModelTests
 			NullLogger<CommentsViewModel>.Instance);
 
 	private static ApiResponse<Post> PostResponse(Post? post, HttpStatusCode status = HttpStatusCode.OK) =>
-		new(new HttpResponseMessage(status), post, new RefitSettings());
+		new(new HttpResponseMessage(status) { RequestMessage = new() }, post, new RefitSettings());
 
 	[Theory]
 	[InlineData(true, 200, false)]

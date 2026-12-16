@@ -23,7 +23,7 @@ public class FeedGenerator : IFeedGenerator
 		IHttpContextAccessor httpContextAccessor,
 		ISiteConfiguration siteConfiguration)
 	{
-		var baseUrl = httpContextAccessor.HttpContext.Request.GetBaseUrl();
+		var baseUrl = (httpContextAccessor.HttpContext ?? throw new InvalidOperationException("Feeds are generated only within a request.")).Request.GetBaseUrl();
 		HostUrl = baseUrl!;
 		HeadTitle = siteConfiguration.General.DefaultTitle;
 		HeadDescription = siteConfiguration.General.DefaultDescription;

@@ -7,14 +7,10 @@ using MZikmund.Api.Handlers;
 using MZikmund.Api.Serialization;
 using MZikmund.App.Core.Infrastructure;
 using MZikmund.Business.Models;
-using MZikmund.DataContracts.Serialization;
-using MZikmund.Infrastructure;
 using MZikmund.Services.Account;
-using MZikmund.Services.Caching;
 using MZikmund.Services.Clipboard;
 using MZikmund.Services.Comments;
 using MZikmund.Services.Dialogs;
-using MZikmund.Services.Endpoints;
 using MZikmund.Services.Launching;
 using MZikmund.Services.Loading;
 using MZikmund.Services.Navigation;
@@ -95,12 +91,6 @@ public partial class MZikmundApp : Application, IApplication
 
 				}, enableUnoLogging: true)
 				.UseLocalization()
-				.UseHttp((context, services) => services
-#if DEBUG
-				// DelegatingHandler will be automatically injected into Refit Client
-				.AddTransient<DelegatingHandler, DebugHttpHandler>()
-#endif
-				.AddRefitClient<IApiClient>(context))
 				.UseDefaultServiceProvider((context, options) =>
 				{
 					options.ValidateScopes = true;
@@ -190,13 +180,13 @@ public partial class MZikmundApp : Application, IApplication
 			throw new InvalidOperationException("API URL is not set in configuration");
 		}
 
-		return RestService.For<IMZikmundApi>(apiUrl, new RefitSettings()
+		return RestService.ForGenerated<IMZikmundApi>(apiUrl, new RefitSettings()
 		{
 			AuthorizationHeaderValueGetter = GetTokenAsync,
 			ContentSerializer = new SystemTextJsonContentSerializer(MZikmundApiSerializerContext.Default.Options),
 		});
 
-		async Task<string> GetTokenAsync(HttpRequestMessage message, CancellationToken cancellationToken)
+		async ValueTask<string> GetTokenAsync(HttpRequestMessage message, CancellationToken cancellationToken)
 		{
 			return await provider.GetRequiredService<IUserService>().GetAccessTokenAsync(cancellationToken);
 		}

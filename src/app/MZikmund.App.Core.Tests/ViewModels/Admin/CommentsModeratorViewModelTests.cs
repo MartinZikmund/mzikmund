@@ -27,7 +27,7 @@ public class CommentsModeratorViewModelTests
 	private CommentsModeratorViewModel CreateViewModel() =>
 		new(_api.Object, Mock.Of<IDialogService>(), Mock.Of<ICommentsBadgeService>(), NullLogger<CommentsModeratorViewModel>.Instance);
 
-	private static ApiResponse<T> Ok<T>(T content) => new(new HttpResponseMessage(HttpStatusCode.OK), content, new RefitSettings());
+	private static ApiResponse<T> Ok<T>(T content) => new(new HttpResponseMessage(HttpStatusCode.OK) { RequestMessage = new() }, content, new RefitSettings());
 
 	private static CommentModerationDto Entry() => new()
 	{

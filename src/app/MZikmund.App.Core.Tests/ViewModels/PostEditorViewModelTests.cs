@@ -40,10 +40,10 @@ public class PostEditorViewModelTests
 			NullLogger<MediaBrowserDialogViewModel>.Instance);
 
 	private static ApiResponse<T> Ok<T>(T content) =>
-		new(new HttpResponseMessage(HttpStatusCode.OK), content, new RefitSettings());
+		new(new HttpResponseMessage(HttpStatusCode.OK) { RequestMessage = new() }, content, new RefitSettings());
 
 	private static ApiResponse<T> Failed<T>() where T : class =>
-		new(new HttpResponseMessage(HttpStatusCode.InternalServerError), null, new RefitSettings());
+		new(new HttpResponseMessage(HttpStatusCode.InternalServerError) { RequestMessage = new() }, null, new RefitSettings());
 
 	private PostEditorViewModel OpenPost(PostAdmin post)
 	{
@@ -161,6 +161,7 @@ public class PostEditorViewModelTests
 	{
 		HttpResponseMessage response = new(HttpStatusCode.Conflict)
 		{
+			RequestMessage = new(),
 			Content = new StringContent("""{"status":409,"detail":"The slug 'uno7' is already taken."}""", System.Text.Encoding.UTF8, "application/problem+json"),
 		};
 		var error = await ApiException.Create(new HttpRequestMessage(), HttpMethod.Post, response, new RefitSettings());

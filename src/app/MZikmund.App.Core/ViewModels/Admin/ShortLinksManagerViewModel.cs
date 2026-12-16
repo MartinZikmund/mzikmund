@@ -158,7 +158,7 @@ public partial class ShortLinksManagerViewModel : PageViewModel
 				var response = await action();
 				if (!response.IsSuccessStatusCode)
 				{
-					error = ReadProblemDetail(response.Error?.Content) ?? response.Error?.Message ?? response.StatusCode.ToString();
+					error = ReadProblemDetail((response.Error as ApiException)?.Content) ?? response.Error?.Message ?? response.StatusCode.ToString();
 				}
 			}
 			catch (Exception ex)

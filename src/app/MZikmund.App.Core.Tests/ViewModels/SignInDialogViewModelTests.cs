@@ -21,11 +21,11 @@ public class SignInDialogViewModelTests
 
 	private SignInDialogViewModel CreateViewModel() => new(_userService.Object, _api.Object, null);
 
-	private static ApiResponse<T> Ok<T>(T content) => new(new HttpResponseMessage(HttpStatusCode.OK), content, new RefitSettings());
+	private static ApiResponse<T> Ok<T>(T content) => new(new HttpResponseMessage(HttpStatusCode.OK) { RequestMessage = new() }, content, new RefitSettings());
 
 	private static async Task<ApiResponse<T>> Failure<T>(HttpStatusCode status, string? body = null)
 	{
-		var message = new HttpResponseMessage(status);
+		var message = new HttpResponseMessage(status) { RequestMessage = new() };
 		if (body is not null)
 		{
 			message.Content = new StringContent(body);
