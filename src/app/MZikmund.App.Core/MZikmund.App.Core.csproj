@@ -57,6 +57,7 @@
 		<PackageReference Include="Newtonsoft.Json" />
 		<PackageReference Include="Humanizer" />
 		<PackageReference Include="System.IdentityModel.Tokens.Jwt" />
+		<PackageReference Include="Microsoft.Bcl.Cryptography" />
 	</ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="..\..\shared\MZikmund.Api\MZikmund.Api.csproj" />

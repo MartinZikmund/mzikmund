@@ -9,6 +9,7 @@
 		<!-- SqlClient 7 ships Entra ID (Active Directory) authentication separately; production connects with it. -->
 		<PackageReference Include="Microsoft.Data.SqlClient.Extensions.Azure" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Proxies" />
+		<PackageReference Include="Microsoft.Bcl.Cryptography" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Tools">
 		  <PrivateAssets>all</PrivateAssets>
 		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
