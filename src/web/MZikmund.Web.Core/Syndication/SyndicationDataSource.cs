@@ -32,8 +32,8 @@ public class SyndicationDataSource : ISyndicationDataSource
 		_postsRepository = postsRepository;
 		_postContentProcessor = postContentProcessor;
 		_siteConfiguration = siteConfiguration;
-		var acc = httpContextAccessor;
-		_baseUrl = $"{acc.HttpContext.Request.Scheme}://{acc.HttpContext.Request.Host}";
+		var request = (httpContextAccessor.HttpContext ?? throw new InvalidOperationException("Feeds are generated only within a request.")).Request;
+		_baseUrl = $"{request.Scheme}://{request.Host}";
 	}
 
 	public async Task<IReadOnlyList<FeedEntry>?> GetFeedDataAsync(string? categoryRouteName = null, string? tagRouteName = null)
