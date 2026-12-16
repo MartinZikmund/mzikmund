@@ -26,7 +26,7 @@ public class PostsManagerViewModelTests
 	private static ApiResponse<PagedResponse<PostListItem>> Page(int pageNumber, int totalCount, params string[] titles)
 	{
 		var posts = titles.Select(title => new PostListItem { Id = Guid.NewGuid(), Title = title, RouteName = title });
-		return new(new HttpResponseMessage(HttpStatusCode.OK), new(posts, pageNumber, PageSize, totalCount), new RefitSettings());
+		return new(new HttpResponseMessage(HttpStatusCode.OK) { RequestMessage = new() }, new(posts, pageNumber, PageSize, totalCount), new RefitSettings());
 	}
 
 	private static TaskCompletionSource<ApiResponse<PagedResponse<PostListItem>>> PendingPage() => new();
@@ -37,7 +37,7 @@ public class PostsManagerViewModelTests
 		var goesLive = DateTimeOffset.UtcNow.AddHours(1);
 		PostListItem post = new() { Id = Guid.NewGuid(), Title = "Soon", RouteName = "soon", IsPublished = true, PublishedDate = goesLive };
 		_api.Setup(a => a.GetAllPostsAsync(1)).ReturnsAsync(new ApiResponse<PagedResponse<PostListItem>>(
-			new HttpResponseMessage(HttpStatusCode.OK), new(new[] { post }, 1, PageSize, 1), new RefitSettings()));
+			new HttpResponseMessage(HttpStatusCode.OK) { RequestMessage = new() }, new(new[] { post }, 1, PageSize, 1), new RefitSettings()));
 
 		var viewModel = CreateViewModel();
 		await viewModel.RefreshCommand.ExecuteAsync(null);

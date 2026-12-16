@@ -23,12 +23,13 @@ public class ShortLinksManagerViewModelTests
 	private ShortLinksManagerViewModel CreateViewModel() =>
 		new(_api.Object, _dialogs.Object, Mock.Of<ILoadingIndicator>(), _clipboard.Object, NullLogger<ShortLinksManagerViewModel>.Instance);
 
-	private static ApiResponse<T> Ok<T>(T content) => new(new HttpResponseMessage(HttpStatusCode.OK), content, new RefitSettings());
+	private static ApiResponse<T> Ok<T>(T content) => new(new HttpResponseMessage(HttpStatusCode.OK) { RequestMessage = new() }, content, new RefitSettings());
 
 	private static async Task<ApiResponse<T>> ProblemAsync<T>(HttpStatusCode status, string detail)
 	{
 		HttpResponseMessage response = new(status)
 		{
+			RequestMessage = new(),
 			Content = new StringContent($$"""{"status":{{(int)status}},"detail":"{{detail}}"}""", System.Text.Encoding.UTF8, "application/problem+json"),
 		};
 		var error = await ApiException.Create(new HttpRequestMessage(), HttpMethod.Post, response, new RefitSettings());

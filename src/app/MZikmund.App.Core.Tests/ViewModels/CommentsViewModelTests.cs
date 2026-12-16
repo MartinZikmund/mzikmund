@@ -2,6 +2,7 @@ using System.Net;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using MZikmund.Api.Client;
+using MZikmund.Api.Serialization;
 using MZikmund.DataContracts;
 using MZikmund.DataContracts.Blog.Comments;
 using MZikmund.Models.Dialogs;
@@ -44,13 +45,13 @@ public class CommentsViewModelTests
 		IsOwn = false,
 	};
 
-	private static ApiResponse<T> Ok<T>(T content) => new(new HttpResponseMessage(HttpStatusCode.OK), content, new RefitSettings());
+	private static ApiResponse<T> Ok<T>(T content) => new(new HttpResponseMessage(HttpStatusCode.OK) { RequestMessage = new() }, content, new RefitSettings());
 
 	private static ApiResponse<PagedResponse<CommentDto>> Page(params CommentDto[] comments) => Ok(new PagedResponse<CommentDto>(comments, 1, CommentLimits.PageSize, comments.Length));
 
 	private static async Task<ApiResponse<T>> Failure<T>(HttpStatusCode status)
 	{
-		var message = new HttpResponseMessage(status);
+		var message = new HttpResponseMessage(status) { RequestMessage = new() };
 		var error = await ApiException.Create(new HttpRequestMessage(), HttpMethod.Get, message, new RefitSettings());
 		return new(message, default, new RefitSettings(), error);
 	}
@@ -174,8 +175,12 @@ public class CommentsViewModelTests
 	{
 		// Arrange
 		CapturingHandler handler = new();
-		RefitSettings settings = new() { AuthorizationHeaderValueGetter = (_, _) => Task.FromResult("token") };
-		var api = RestService.For<IMZikmundApi>(new HttpClient(handler) { BaseAddress = new Uri("https://localhost") }, settings);
+		RefitSettings settings = new()
+		{
+			AuthorizationHeaderValueGetter = (_, _) => ValueTask.FromResult("token"),
+			ContentSerializer = new SystemTextJsonContentSerializer(MZikmundApiSerializerContext.Default.Options),
+		};
+		var api = RestService.ForGenerated<IMZikmundApi>(new HttpClient(handler) { BaseAddress = new Uri("https://localhost") }, settings);
 
 		// Act
 		await api.CreateCommentAsync(Guid.NewGuid(), new CreateCommentRequest { Content = "Hello" });

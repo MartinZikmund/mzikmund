@@ -22,7 +22,6 @@
     -->
 		<UnoFeatures>
 			Hosting;
-			HttpRefit;
 			Configuration;
 			Serialization;
 			Mvvm;

@@ -19,8 +19,9 @@
     <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="11.0.1" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Proxies" Version="11.0.1" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.1" />
-    <!-- Held on 7.x: 8.x expects SqlClient 8, while EF Core 11 ships SqlClient 7 -->
-    <PackageVersion Include="Microsoft.Data.SqlClient.Extensions.Azure" Version="7.1.2" />
+    <!-- Above the 7.x EF Core 11 depends on, so the Azure extension can be on 8.x too -->
+    <PackageVersion Include="Microsoft.Data.SqlClient" Version="8.0.0" />
+    <PackageVersion Include="Microsoft.Data.SqlClient.Extensions.Azure" Version="8.0.0" />
     <!-- Pinned above the transitive 10.0.15 for GHSA-jhxf-6qff-p2jg -->
     <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.1" />
@@ -57,9 +58,7 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
     </PackageVersion>
-    <!-- Held on 8.x: Refit 9+ is not strong-named, so Uno.Extensions.Http.Refit (built against signed Refit) cannot bind to it -->
-    <PackageVersion Include="Refit" Version="8.0.0" />
-    <PackageVersion Include="Refit.Newtonsoft.Json" Version="8.0.0" />
+    <PackageVersion Include="Refit" Version="18.2.1" />
     <PackageVersion Include="Auth0.AspNetCore.Authentication" Version="1.12.0" />
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.1" />
     <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.25.0" />

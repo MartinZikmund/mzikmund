@@ -325,7 +325,8 @@ public partial class PostEditorViewModel : PageViewModel
 
 			if (!response.IsSuccessStatusCode || response.Content is not { } savedPost)
 			{
-				await ShowSaveErrorAsync(ReadProblemDetail(response.Error?.Content) ?? response.Error?.Content ?? response.ReasonPhrase ?? response.StatusCode.ToString());
+				var errorBody = (response.Error as ApiException)?.Content;
+				await ShowSaveErrorAsync(ReadProblemDetail(errorBody) ?? errorBody ?? response.ReasonPhrase ?? $"{response.StatusCode}");
 				return;
 			}
 

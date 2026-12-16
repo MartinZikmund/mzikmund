@@ -31,7 +31,7 @@ public class HomeViewModelTests
 	}
 
 	private static ApiResponse<T> Response<T>(T? content, HttpStatusCode status = HttpStatusCode.OK) =>
-		new(new HttpResponseMessage(status), content, new RefitSettings());
+		new(new HttpResponseMessage(status) { RequestMessage = new() }, content, new RefitSettings());
 
 	private void SetupPosts(params string[] titles) =>
 		_api.Setup(api => api.GetPostsAsync(1, It.IsAny<CancellationToken>()))

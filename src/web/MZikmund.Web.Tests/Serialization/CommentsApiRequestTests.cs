@@ -11,7 +11,7 @@ public class CommentsApiRequestTests
 	{
 		// Arrange
 		CapturingHandler handler = new();
-		var api = RestService.For<IMZikmundApi>(
+		var api = RestService.ForGenerated<IMZikmundApi>(
 			new HttpClient(handler) { BaseAddress = new Uri("https://example.test/api") });
 		var since = new DateTime(2026, 8, 1, 12, 0, 0, 123, DateTimeKind.Utc);
 
@@ -27,7 +27,7 @@ public class CommentsApiRequestTests
 	{
 		// Arrange
 		CapturingHandler handler = new();
-		var api = RestService.For<IMZikmundApi>(
+		var api = RestService.ForGenerated<IMZikmundApi>(
 			new HttpClient(handler) { BaseAddress = new Uri("https://example.test/api") });
 		var since = new DateTime(2026, 8, 1, 12, 0, 0, 123, DateTimeKind.Utc);
 

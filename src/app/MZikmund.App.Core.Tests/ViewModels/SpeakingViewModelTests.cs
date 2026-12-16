@@ -20,7 +20,7 @@ public class SpeakingViewModelTests
 	private SpeakingViewModel CreateViewModel() => new(_api.Object, _launcher.Object, NullLogger<SpeakingViewModel>.Instance);
 
 	private static ApiResponse<T> Response<T>(T? content, HttpStatusCode status = HttpStatusCode.OK) =>
-		new(new HttpResponseMessage(status), content, new RefitSettings());
+		new(new HttpResponseMessage(status) { RequestMessage = new() }, content, new RefitSettings());
 
 	private static TalkDto Talk(string title, DateOnly date, params string[] topics) => new()
 	{
