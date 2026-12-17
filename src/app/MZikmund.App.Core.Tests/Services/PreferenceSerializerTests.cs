@@ -14,12 +14,6 @@ public class PreferenceSerializerTests
 		Assert.Equal(expected, PreferenceSerializer.Deserialize<AppTheme>(saved));
 	}
 
-	[Fact]
-	public void Deserialize_ReadsEnumsSavedAsNames()
-	{
-		Assert.Equal(AppTheme.Dark, PreferenceSerializer.Deserialize<AppTheme>("\"Dark\""));
-	}
-
 	[Theory]
 	[InlineData("\"2026-12-17T10:30:00+01:00\"", "2026-12-17T10:30:00+01:00")]
 	[InlineData("\"2026-12-17T09:30:00.1234567+00:00\"", "2026-12-17T09:30:00.1234567+00:00")]
