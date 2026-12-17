@@ -12,6 +12,9 @@ public partial interface IMZikmundApi
 	[Get("/v1/posts/{postId}")]
 	Task<ApiResponse<Post>> GetPostAsync(Guid postId);
 
+	[Get("/v1/posts/by-route/{routeName}")]
+	Task<ApiResponse<Post>> GetPostByRouteNameAsync(string routeName);
+
 	[Get("/v1/admin/posts")]
 	[Headers("Authorization: Bearer")]
 	Task<ApiResponse<PagedResponse<PostListItem>>> GetAllPostsAsync(int pageNumber = 1);

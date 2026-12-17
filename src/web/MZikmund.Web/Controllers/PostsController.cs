@@ -43,6 +43,16 @@ public class PostsController : Controller
 		Ok(await _mediator.Send(new GetPostByIdQuery(id)));
 
 	/// <summary>
+	/// Gets a blog post by its route name, the last segment of its public URL.
+	/// </summary>
+	/// <param name="routeName">Post route name.</param>
+	/// <returns>The requested blog post, or 404 when there is none visible.</returns>
+	[HttpGet]
+	[Route("by-route/{routeName}")]
+	public async Task<IActionResult> GetByRouteName(string routeName) =>
+		await _mediator.Send(new GetPostByRouteNameQuery(routeName)) is { } post ? Ok(post) : NotFound();
+
+	/// <summary>
 	/// Gets a blog post by preview token (for preview purposes without authentication).
 	/// </summary>
 	/// <param name="previewToken">Preview token.</param>
