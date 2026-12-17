@@ -32,6 +32,7 @@ public sealed partial class PostView : PostViewBase
 		ViewModel.PropertyChanged += ViewModel_PropertyChanged;
 		UpdateCommentsColumn();
 		_webView.NavigationCompleted += WebView_NavigationCompleted;
+		_webView.NavigationStarting += WebView_NavigationStarting;
 		ActualThemeChanged += PostView_ActualThemeChanged;
 		await InitializeWebViewAsync();
 	}
@@ -49,6 +50,8 @@ public sealed partial class PostView : PostViewBase
 			}
 
 			ApplyColorScheme();
+			_webView.CoreWebView2.NewWindowRequested -= CoreWebView2_NewWindowRequested;
+			_webView.CoreWebView2.NewWindowRequested += CoreWebView2_NewWindowRequested;
 			NavigateToPost();
 		}
 		catch (Exception ex)
@@ -77,6 +80,12 @@ public sealed partial class PostView : PostViewBase
 	{
 		_loadGeneration++;
 		_webView.NavigationCompleted -= WebView_NavigationCompleted;
+		_webView.NavigationStarting -= WebView_NavigationStarting;
+		if (_isWebViewReady)
+		{
+			_webView.CoreWebView2.NewWindowRequested -= CoreWebView2_NewWindowRequested;
+		}
+
 		ActualThemeChanged -= PostView_ActualThemeChanged;
 		if (ViewModel is not null)
 		{
@@ -120,6 +129,24 @@ public sealed partial class PostView : PostViewBase
 
 	private void WebView_NavigationCompleted(Microsoft.UI.Xaml.Controls.WebView2 sender, Microsoft.Web.WebView2.Core.CoreWebView2NavigationCompletedEventArgs args) =>
 		ViewModel?.OnContentLoaded(args.IsSuccess, args.HttpStatusCode);
+
+	private void WebView_NavigationStarting(Microsoft.UI.Xaml.Controls.WebView2 sender, Microsoft.Web.WebView2.Core.CoreWebView2NavigationStartingEventArgs args)
+	{
+		if (ViewModel is not null && Uri.TryCreate(args.Uri, UriKind.Absolute, out var uri) && !ViewModel.HandleLink(uri))
+		{
+			args.Cancel = true;
+		}
+	}
+
+	private void CoreWebView2_NewWindowRequested(Microsoft.Web.WebView2.Core.CoreWebView2 sender, Microsoft.Web.WebView2.Core.CoreWebView2NewWindowRequestedEventArgs args)
+	{
+		// A new window never hosts post links: they either open natively or leave the app.
+		args.Handled = true;
+		if (ViewModel is not null && Uri.TryCreate(args.Uri, UriKind.Absolute, out var uri))
+		{
+			ViewModel.HandleLink(uri);
+		}
+	}
 
 	private void NavigateToPost()
 	{
