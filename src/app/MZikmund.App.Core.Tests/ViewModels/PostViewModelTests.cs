@@ -7,6 +7,7 @@ using MZikmund.Business.Models;
 using MZikmund.DataContracts.Blog;
 using MZikmund.Services.Account;
 using MZikmund.Services.Dialogs;
+using MZikmund.Services.Launching;
 using MZikmund.Services.Navigation;
 using MZikmund.ViewModels;
 using Refit;
@@ -16,9 +17,11 @@ namespace MZikmund.App.Core.Tests.ViewModels;
 public class PostViewModelTests
 {
 	private readonly Mock<IMZikmundApi> _api = new();
+	private readonly Mock<ILauncherService> _launcher = new();
+	private readonly Mock<INavigationService> _navigation = new();
 
 	private PostViewModel CreateViewModel() =>
-		new(_api.Object, Options.Create(new AppConfig { WebUrl = "https://example.test" }), CreateComments(), NullLogger<PostViewModel>.Instance);
+		new(_api.Object, Options.Create(new AppConfig { WebUrl = "https://example.test" }), CreateComments(), _launcher.Object, _navigation.Object, NullLogger<PostViewModel>.Instance);
 
 	private CommentsViewModel CreateComments() =>
 		new(
@@ -94,5 +97,73 @@ public class PostViewModelTests
 		viewModel.RetryCommand.Execute(null);
 
 		_api.Verify(a => a.GetPostAsync(It.IsAny<Guid>()), Times.Once);
+	}
+
+	private PostViewModel CreateNavigatedViewModel()
+	{
+		_api.Setup(a => a.GetPostAsync(It.IsAny<Guid>())).ReturnsAsync(PostResponse(new Post()));
+		var viewModel = CreateViewModel();
+		viewModel.ViewNavigatedTo(Guid.NewGuid());
+		return viewModel;
+	}
+
+	[Fact]
+	public void HandleLink_AllowsTheEmbedAnchors()
+	{
+		var viewModel = CreateNavigatedViewModel();
+
+		Assert.True(viewModel.HandleLink(new Uri(viewModel.EmbedUrl!, "#heading")));
+
+		_launcher.Verify(l => l.LaunchAsync(It.IsAny<Uri>()), Times.Never);
+	}
+
+	[Fact]
+	public void HandleLink_CancelsAndOpensExternalLinksInTheBrowser()
+	{
+		var viewModel = CreateNavigatedViewModel();
+		Uri external = new("https://github.com/MartinZikmund");
+
+		Assert.False(viewModel.HandleLink(external));
+
+		_launcher.Verify(l => l.LaunchAsync(external), Times.Once);
+	}
+
+	[Fact]
+	public void HandleLink_CancelsAndOpensCategoryLinksInTheBrowser()
+	{
+		var viewModel = CreateNavigatedViewModel();
+		Uri category = new("https://example.test/blog/categories/uno");
+
+		Assert.False(viewModel.HandleLink(category));
+
+		_launcher.Verify(l => l.LaunchAsync(category), Times.Once);
+	}
+
+	[Fact]
+	public async Task OpenPostAsync_NavigatesToTheResolvedPost()
+	{
+		var id = Guid.NewGuid();
+		_api.Setup(a => a.GetPostByRouteNameAsync("other-post")).ReturnsAsync(PostResponse(new Post { Id = id }));
+		var viewModel = CreateNavigatedViewModel();
+
+		await viewModel.OpenPostAsync("other-post", new Uri("https://example.test/blog/other-post"));
+
+		_navigation.Verify(n => n.Navigate<PostViewModel>(id), Times.Once);
+		_launcher.Verify(l => l.LaunchAsync(It.IsAny<Uri>()), Times.Never);
+	}
+
+	[Theory]
+	[InlineData(HttpStatusCode.NotFound)]
+	[InlineData(HttpStatusCode.InternalServerError)]
+	public async Task OpenPostAsync_FallsBackToTheBrowser_WhenThePostCannotBeResolved(HttpStatusCode status)
+	{
+		_api.Setup(a => a.GetPostByRouteNameAsync("gone")).ReturnsAsync(PostResponse(null, status));
+		var viewModel = CreateNavigatedViewModel();
+		Uri link = new("https://example.test/blog/gone");
+
+		await viewModel.OpenPostAsync("gone", link);
+
+		_launcher.Verify(l => l.LaunchAsync(link), Times.Once);
+		_navigation.Verify(n => n.Navigate<PostViewModel>(It.IsAny<object>()), Times.Never);
 	}
 }

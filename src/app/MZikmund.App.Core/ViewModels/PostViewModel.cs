@@ -2,6 +2,9 @@
 using MZikmund.Api.Client;
 using MZikmund.Business.Models;
 using MZikmund.DataContracts.Blog;
+using MZikmund.Services.Launching;
+using MZikmund.Services.Navigation;
+using MZikmund.Services.PostLinks;
 using Launcher = Windows.System.Launcher;
 
 namespace MZikmund.ViewModels;
@@ -10,14 +13,18 @@ public partial class PostViewModel : PageViewModel
 {
 	private readonly IMZikmundApi _api;
 	private readonly IOptions<AppConfig> _appConfig;
+	private readonly ILauncherService _launcher;
+	private readonly INavigationService _navigationService;
 	private readonly ILogger<PostViewModel> _logger;
 	private Guid _postId;
 
-	public PostViewModel(IMZikmundApi api, IOptions<AppConfig> appConfig, CommentsViewModel comments, ILogger<PostViewModel> logger)
+	public PostViewModel(IMZikmundApi api, IOptions<AppConfig> appConfig, CommentsViewModel comments, ILauncherService launcher, INavigationService navigationService, ILogger<PostViewModel> logger)
 	{
 		Comments = comments;
 		_api = api;
 		_appConfig = appConfig;
+		_launcher = launcher;
+		_navigationService = navigationService;
 		_logger = logger;
 	}
 
@@ -88,6 +95,64 @@ public partial class PostViewModel : PageViewModel
 	{
 		IsLoading = false;
 		HasError = !isSuccess || httpStatusCode >= 400;
+	}
+
+	/// <summary>
+	/// Decides whether the embed may load the link; anything else is handled here instead.
+	/// </summary>
+	/// <returns>True when the navigation should go ahead.</returns>
+	public bool HandleLink(Uri uri)
+	{
+		if (EmbedUrl is not { } embedUrl)
+		{
+			return true;
+		}
+
+		var action = PostLinkClassifier.Classify(embedUrl, WebRoot, uri);
+		switch (action.Kind)
+		{
+			case PostLinkKind.Allow:
+				return true;
+			case PostLinkKind.OpenPost:
+				_ = OpenPostAsync(action.RouteName!, uri);
+				break;
+			case PostLinkKind.OpenExternal:
+				_ = LaunchAsync(uri);
+				break;
+		}
+
+		return false;
+	}
+
+	public async Task OpenPostAsync(string routeName, Uri fallback)
+	{
+		try
+		{
+			var response = await _api.GetPostByRouteNameAsync(routeName);
+			if (response.Content is { } post)
+			{
+				_navigationService.Navigate<PostViewModel>(post.Id);
+				return;
+			}
+		}
+		catch (Exception ex)
+		{
+			_logger.LogWarning(ex, "Resolving a linked post failed");
+		}
+
+		await LaunchAsync(fallback);
+	}
+
+	private async Task LaunchAsync(Uri uri)
+	{
+		try
+		{
+			await _launcher.LaunchAsync(uri);
+		}
+		catch (Exception ex)
+		{
+			_logger.LogWarning(ex, "Opening a link from a post failed");
+		}
 	}
 
 	public event EventHandler? ReloadRequested;
