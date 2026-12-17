@@ -1,6 +1,4 @@
-﻿using Newtonsoft.Json;
-
-namespace MZikmund.Services.Preferences;
+﻿namespace MZikmund.Services.Preferences;
 
 public class PreferencesService : IPreferencesService
 {
@@ -41,11 +39,11 @@ public class PreferencesService : IPreferencesService
 		var container = roamed ? ApplicationData.Current.RoamingSettings : ApplicationData.Current.LocalSettings;
 		if (container.Values.ContainsKey(key))
 		{
-			container.Values[key] = JsonConvert.SerializeObject(value);
+			container.Values[key] = PreferenceSerializer.Serialize(value);
 		}
 		else
 		{
-			container.Values.Add(key, JsonConvert.SerializeObject(value));
+			container.Values.Add(key, PreferenceSerializer.Serialize(value));
 		}
 		_preferenceCache[key] = value!;
 	}
@@ -73,7 +71,7 @@ public class PreferencesService : IPreferencesService
 			try
 			{
 				var serialized = (string)value;
-				return JsonConvert.DeserializeObject<T>(serialized);
+				return PreferenceSerializer.Deserialize<T>(serialized);
 			}
 			catch
 			{

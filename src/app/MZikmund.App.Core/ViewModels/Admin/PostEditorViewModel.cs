@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.UI.Dispatching;
@@ -18,7 +19,6 @@ using MZikmund.Shared.Blog;
 using MZikmund.Shared.Extensions;
 using MZikmund.ViewModels.Items;
 using MZikmund.Web.Core.Services;
-using Newtonsoft.Json;
 using Refit;
 using Launcher = Windows.System.Launcher;
 
@@ -575,7 +575,7 @@ public partial class PostEditorViewModel : PageViewModel
 
 		try
 		{
-			var serialized = JsonConvert.SerializeObject(draft, Formatting.Indented);
+			var serialized = JsonSerializer.Serialize(draft, DraftJsonContext.Default.Post);
 			var fileName = $"{Post.Id}_{DateTime.UtcNow.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture)}.txt";
 			var draftFolder = await ApplicationData.Current.LocalFolder.CreateFolderAsync("Drafts", CreationCollisionOption.OpenIfExists);
 			var draftFile = await draftFolder.CreateFileAsync(fileName, CreationCollisionOption.ReplaceExisting);

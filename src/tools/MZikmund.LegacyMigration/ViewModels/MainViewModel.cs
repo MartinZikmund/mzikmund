@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -11,7 +13,6 @@ using MZikmund.LegacyMigration.Json;
 using MZikmund.LegacyMigration.Processors;
 using MZikmund.Web.Data;
 using MZikmund.Web.Data.Entities;
-using Newtonsoft.Json;
 using Windows.Storage;
 using Windows.Storage.Pickers;
 
@@ -60,11 +61,11 @@ internal sealed partial class MainViewModel : ObservableObject
 		}
 
 		var files = await SourceFolder.GetFilesAsync();
-		var posts = await Parse<Post>(files.FirstOrDefault(f => f.Name == EnrichedPostsFileName) ?? files.FirstOrDefault(f => f.Name == PostsFileName));
-		var postMeta = await Parse<PostMeta>(files.FirstOrDefault(files => files.Name == PostMetaFileName));
-		var terms = await Parse<Term>(files.FirstOrDefault(files => files.Name == TermsFileName));
-		var termTaxonomies = await Parse<TermTaxonomy>(files.FirstOrDefault(files => files.Name == TermTaxonomyFileName));
-		var termRelationships = await Parse<TermRelationship>(files.FirstOrDefault(files => files.Name == TermRelationshipsFileName));
+		var posts = await Parse(LegacyJsonContext.Default.IListPost, files.FirstOrDefault(f => f.Name == EnrichedPostsFileName) ?? files.FirstOrDefault(f => f.Name == PostsFileName));
+		var postMeta = await Parse(LegacyJsonContext.Default.IListPostMeta, files.FirstOrDefault(files => files.Name == PostMetaFileName));
+		var terms = await Parse(LegacyJsonContext.Default.IListTerm, files.FirstOrDefault(files => files.Name == TermsFileName));
+		var termTaxonomies = await Parse(LegacyJsonContext.Default.IListTermTaxonomy, files.FirstOrDefault(files => files.Name == TermTaxonomyFileName));
+		var termRelationships = await Parse(LegacyJsonContext.Default.IListTermRelationship, files.FirstOrDefault(files => files.Name == TermRelationshipsFileName));
 
 		var uniqueTaxonomies = termTaxonomies.Select(t => t.Taxonomy).Distinct();
 
@@ -177,18 +178,18 @@ internal sealed partial class MainViewModel : ObservableObject
 		}
 
 		var files = await SourceFolder.GetFilesAsync();
-		var posts = await Parse<Post>(files.FirstOrDefault(f => f.Name == PostsFileName));
+		var posts = await Parse(LegacyJsonContext.Default.IListPost, files.FirstOrDefault(f => f.Name == PostsFileName));
 		var enricher = new ExcerptEnricher(OpenAiApiKey);
-		var terms = await Parse<Term>(files.FirstOrDefault(files => files.Name == TermsFileName));
-		var termTaxonomies = await Parse<TermTaxonomy>(files.FirstOrDefault(files => files.Name == TermTaxonomyFileName));
-		var termRelationships = await Parse<TermRelationship>(files.FirstOrDefault(files => files.Name == TermRelationshipsFileName));
+		var terms = await Parse(LegacyJsonContext.Default.IListTerm, files.FirstOrDefault(files => files.Name == TermsFileName));
+		var termTaxonomies = await Parse(LegacyJsonContext.Default.IListTermTaxonomy, files.FirstOrDefault(files => files.Name == TermTaxonomyFileName));
+		var termRelationships = await Parse(LegacyJsonContext.Default.IListTermRelationship, files.FirstOrDefault(files => files.Name == TermRelationshipsFileName));
 
 		var uniqueTaxonomies = termTaxonomies.Select(t => t.Taxonomy).Distinct();
 
 		await enricher.EnrichAsync(posts, terms, termRelationships, termTaxonomies);
 
 		var targetFile = await SourceFolder.CreateFileAsync(EnrichedPostsFileName, CreationCollisionOption.ReplaceExisting);
-		var content = JsonConvert.SerializeObject(posts);
+		var content = JsonSerializer.Serialize(posts, LegacyJsonContext.Default.IListPost);
 		await FileIO.WriteTextAsync(targetFile, content);
 	}
 
@@ -205,7 +206,7 @@ internal sealed partial class MainViewModel : ObservableObject
 		await databaseContext.SaveChangesAsync();
 	}
 
-	private async Task<IList<T>> Parse<T>(StorageFile? sourceFile)
+	private async Task<IList<T>> Parse<T>(JsonTypeInfo<IList<T>> typeInfo, StorageFile? sourceFile)
 	{
 		if (sourceFile is null)
 		{
@@ -215,7 +216,7 @@ internal sealed partial class MainViewModel : ObservableObject
 		using var stream = await sourceFile.OpenStreamForReadAsync();
 
 		var json = await File.ReadAllTextAsync(sourceFile.Path);
-		var result = JsonConvert.DeserializeObject<IList<T>>(json);
+		var result = JsonSerializer.Deserialize(json, typeInfo);
 		if (result is null)
 		{
 			throw new InvalidOperationException("Could not parse JSON file.");
