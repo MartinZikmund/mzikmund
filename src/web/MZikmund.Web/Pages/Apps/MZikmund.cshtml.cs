@@ -13,6 +13,8 @@ public class MZikmundModel : PageModel
 
 	public string WebUrl => App.StoreLinks.First(link => link.Store == AppStore.Web).Url;
 
+	public string MicrosoftStoreUrl => App.StoreLinks.First(link => link.Store == AppStore.Microsoft).Url;
+
 	public void OnGet()
 	{
 	}

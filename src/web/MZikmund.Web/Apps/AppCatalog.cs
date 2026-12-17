@@ -96,9 +96,10 @@ public static class AppCatalog
 			Tagline: "This very website, as an app: the blog, the videos and the comments, built from the same repo.",
 			AccentColor: "#005fb8",
 			IconPath: "~/apps/mzikmund/icon.png",
-			Platforms: ["Web"],
+			Platforms: ["Windows", "Web"],
 			StoreLinks:
 			[
+				new(AppStore.Microsoft, "https://apps.microsoft.com/detail/9WZDNCRFJTQP"),
 				new(AppStore.Web, "https://mzikmund.app"),
 			],
 			PrivacyPolicyPath: "/Privacy",
