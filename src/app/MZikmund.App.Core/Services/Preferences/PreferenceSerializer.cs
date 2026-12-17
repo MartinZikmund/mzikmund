@@ -5,7 +5,7 @@ using System.Text.Json.Serialization.Metadata;
 namespace MZikmund.Services.Preferences;
 
 /// <summary>
-/// Reads and writes complex preferences in the format Newtonsoft.Json used to produce,
+/// Reads and writes complex preferences in the format the previous serializer (Json.NET) produced,
 /// so values users saved earlier keep loading.
 /// </summary>
 internal static class PreferenceSerializer

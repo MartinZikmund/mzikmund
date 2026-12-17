@@ -2,14 +2,14 @@ using MZikmund.Services.Preferences;
 
 namespace MZikmund.App.Core.Tests.Services;
 
-// Payloads below are exactly what Newtonsoft.Json wrote into the settings containers before the switch.
+// Payloads below are exactly what the previous serializer wrote into the settings containers before the switch.
 public class PreferenceSerializerTests
 {
 	[Theory]
 	[InlineData("0", AppTheme.System)]
 	[InlineData("1", AppTheme.Light)]
 	[InlineData("2", AppTheme.Dark)]
-	public void Deserialize_ReadsEnumsSavedByNewtonsoftAsNumbers(string saved, AppTheme expected)
+	public void Deserialize_ReadsEnumsSavedByPreviousSerializerAsNumbers(string saved, AppTheme expected)
 	{
 		Assert.Equal(expected, PreferenceSerializer.Deserialize<AppTheme>(saved));
 	}
@@ -18,7 +18,7 @@ public class PreferenceSerializerTests
 	[InlineData("\"2026-12-17T10:30:00+01:00\"", "2026-12-17T10:30:00+01:00")]
 	[InlineData("\"2026-12-17T09:30:00.1234567+00:00\"", "2026-12-17T09:30:00.1234567+00:00")]
 	[InlineData("\"2026-12-17T09:30:00Z\"", "2026-12-17T09:30:00+00:00")]
-	public void Deserialize_ReadsNullableDateTimeOffsetSavedByNewtonsoft(string saved, string expected)
+	public void Deserialize_ReadsNullableDateTimeOffsetSavedByPreviousSerializer(string saved, string expected)
 	{
 		var result = PreferenceSerializer.Deserialize<DateTimeOffset?>(saved);
 
