@@ -68,8 +68,8 @@ public class UpdatePostCommandHandler : IRequestHandler<UpdatePostCommand, Post>
 		if (postEditModel.IsPublished && post.Status != PostStatus.Published)
 		{
 			post.Status = PostStatus.Published;
-			// Use the provided published date, or default to now if not provided
-			post.PublishedDate = postEditModel.PublishedDate ?? _dateProvider.UtcNow;
+			// Provided date wins, then the date from an earlier publish, then now
+			post.PublishedDate = postEditModel.PublishedDate ?? post.PublishedDate ?? _dateProvider.UtcNow;
 		}
 		else if (postEditModel.IsPublished && post.Status == PostStatus.Published)
 		{
@@ -78,6 +78,11 @@ public class UpdatePostCommandHandler : IRequestHandler<UpdatePostCommand, Post>
 			{
 				post.PublishedDate = postEditModel.PublishedDate.Value;
 			}
+		}
+		else if (!postEditModel.IsPublished && post.Status == PostStatus.Published)
+		{
+			// Back to draft; PublishedDate stays so republishing can restore it
+			post.Status = PostStatus.Draft;
 		}
 
 		// If the post is already published, we shouldn't change its route name
