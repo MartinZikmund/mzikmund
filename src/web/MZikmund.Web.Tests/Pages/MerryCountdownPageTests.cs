@@ -1,3 +1,4 @@
+using MZikmund.Web.Apps;
 using MZikmund.Web.Pages.Apps;
 
 namespace MZikmund.Web.Tests.Pages;
@@ -25,5 +26,19 @@ public class MerryCountdownPageTests
 		Assert.Equal("Merry Countdown", model.App.Name);
 		Assert.NotEmpty(model.App.StoreLinks);
 		Assert.NotNull(model.App.IconPath);
+	}
+
+	[Fact]
+	public void App_LinksToAllThreeStores()
+	{
+		MerryCountdownModel model = new();
+
+		Assert.Equal(
+			[
+				new AppStoreLink(AppStore.Microsoft, "https://apps.microsoft.com/detail/9PBWQ0DVQ3F3"),
+				new AppStoreLink(AppStore.Apple, "https://apps.apple.com/app/merry-countdown/id6839269145"),
+				new AppStoreLink(AppStore.GooglePlay, "https://play.google.com/store/apps/details?id=dev.mzikmund.merrycountdown"),
+			],
+			model.App.StoreLinks);
 	}
 }

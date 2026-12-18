@@ -32,6 +32,7 @@ public static class AppCatalog
 			StoreLinks:
 			[
 				new(AppStore.Microsoft, "https://apps.microsoft.com/detail/9PBWQ0DVQ3F3"),
+				new(AppStore.Apple, "https://apps.apple.com/app/merry-countdown/id6839269145"),
 				new(AppStore.GooglePlay, "https://play.google.com/store/apps/details?id=dev.mzikmund.merrycountdown"),
 			],
 			PrivacyPolicyPath: "/Apps/MerryCountdown/PrivacyPolicy"),
