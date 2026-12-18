@@ -929,12 +929,6 @@ html[data-theme="dark"] .mc {
 	justify-content: center;
 }
 
-.mc-cta__note {
-	margin-block-start: 1.5rem;
-	color: #c5c1ea;
-	font-size: 0.95rem;
-}
-
 /* ---------- Support ---------- */
 
 .mc-support__grid {
