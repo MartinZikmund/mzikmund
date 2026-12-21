@@ -11,6 +11,8 @@ public interface IBlobStorage
 
 	Task<BlobStorageItem> AddAsync(BlobKind blobKind, string blobPath, Stream stream);
 
+	Task<Stream> OpenReadAsync(BlobKind blobKind, string blobPath, CancellationToken cancellationToken = default);
+
 	Task DeleteAsync(BlobKind blobKind, string blobPath);
 
 	Task<BlobStorageItem[]> ListAsync(BlobKind blobKind, string? prefix = null);

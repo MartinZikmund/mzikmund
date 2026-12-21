@@ -41,6 +41,8 @@ public class UploadImageHandler : IRequestHandler<UploadImageCommand, StorageIte
 
 		stream.Position = 0;
 		var originalWidth = GetOriginalWidth(stream, isGif);
+		stream.Position = 0;
+		var (pixelWidth, pixelHeight) = ImageSizeReader.Read(stream);
 		var fileSize = stream.Length;
 
 		stream.Position = 0;
@@ -77,7 +79,9 @@ public class UploadImageHandler : IRequestHandler<UploadImageCommand, StorageIte
 			FileName = fileName,
 			LastModified = lastModified,
 			Size = fileSize,
-			ContentType = contentType ?? "application/octet-stream"
+			ContentType = contentType ?? "application/octet-stream",
+			Width = pixelWidth,
+			Height = pixelHeight
 		};
 
 		_dbContext.BlobMetadata.Add(metadata);
