@@ -2,6 +2,7 @@
 using MZikmund.Api.Client;
 using MZikmund.Business.Models;
 using MZikmund.DataContracts.Blog;
+using MZikmund.Services.Account;
 using MZikmund.Services.Launching;
 using MZikmund.Services.Navigation;
 using MZikmund.Services.PostLinks;
@@ -15,16 +16,18 @@ public partial class PostViewModel : PageViewModel
 	private readonly IOptions<AppConfig> _appConfig;
 	private readonly ILauncherService _launcher;
 	private readonly INavigationService _navigationService;
+	private readonly IUserService _userService;
 	private readonly ILogger<PostViewModel> _logger;
 	private Guid _postId;
 
-	public PostViewModel(IMZikmundApi api, IOptions<AppConfig> appConfig, CommentsViewModel comments, ILauncherService launcher, INavigationService navigationService, ILogger<PostViewModel> logger)
+	public PostViewModel(IMZikmundApi api, IOptions<AppConfig> appConfig, CommentsViewModel comments, ILauncherService launcher, INavigationService navigationService, IUserService userService, ILogger<PostViewModel> logger)
 	{
 		Comments = comments;
 		_api = api;
 		_appConfig = appConfig;
 		_launcher = launcher;
 		_navigationService = navigationService;
+		_userService = userService;
 		_logger = logger;
 	}
 
@@ -65,7 +68,9 @@ public partial class PostViewModel : PageViewModel
 		IsCommentsOpen = false;
 
 		// The embed renders the hero itself, so the page can start loading before the API answers.
-		EmbedUrl = new Uri(WebRoot, $"embed/post/{postId}");
+		// The admin's own reads are not counted.
+		var query = _userService.IsAdmin ? "?views=off" : "";
+		EmbedUrl = new Uri(WebRoot, $"embed/post/{postId}{query}");
 		_ = LoadPostAsync();
 
 		// Loaded up front so the header can show the count before the panel opens.

@@ -19,9 +19,10 @@ public class PostViewModelTests
 	private readonly Mock<IMZikmundApi> _api = new();
 	private readonly Mock<ILauncherService> _launcher = new();
 	private readonly Mock<INavigationService> _navigation = new();
+	private readonly Mock<IUserService> _user = new();
 
 	private PostViewModel CreateViewModel() =>
-		new(_api.Object, Options.Create(new AppConfig { WebUrl = "https://example.test" }), CreateComments(), _launcher.Object, _navigation.Object, NullLogger<PostViewModel>.Instance);
+		new(_api.Object, Options.Create(new AppConfig { WebUrl = "https://example.test" }), CreateComments(), _launcher.Object, _navigation.Object, _user.Object, NullLogger<PostViewModel>.Instance);
 
 	private CommentsViewModel CreateComments() =>
 		new(
@@ -50,6 +51,32 @@ public class PostViewModelTests
 
 		Assert.Equal(expectedError, viewModel.HasError);
 		Assert.False(viewModel.IsLoading);
+	}
+
+	[Fact]
+	public void EmbedUrl_ForAReader_IsThePlainEmbedPage()
+	{
+		_api.Setup(a => a.GetPostAsync(It.IsAny<Guid>())).ReturnsAsync(PostResponse(new Post()));
+		var postId = Guid.NewGuid();
+		var viewModel = CreateViewModel();
+
+		viewModel.ViewNavigatedTo(postId);
+
+		Assert.Equal(new Uri($"https://example.test/embed/post/{postId}"), viewModel.EmbedUrl);
+	}
+
+	[Fact]
+	public void EmbedUrl_ForTheAdmin_TurnsReadCountingOff()
+	{
+		_api.Setup(a => a.GetPostAsync(It.IsAny<Guid>())).ReturnsAsync(PostResponse(new Post()));
+		_user.SetupGet(u => u.IsAdmin).Returns(true);
+		var postId = Guid.NewGuid();
+		var viewModel = CreateViewModel();
+
+		viewModel.ViewNavigatedTo(postId);
+
+		Assert.Equal(new Uri($"https://example.test/embed/post/{postId}?views=off"), viewModel.EmbedUrl);
+		Assert.True(viewModel.HandleLink(new Uri(viewModel.EmbedUrl!, "?views=off#heading")));
 	}
 
 	[Fact]
