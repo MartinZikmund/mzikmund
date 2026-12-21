@@ -1,0 +1,292 @@
+<local:DashboardViewBase
+    x:Class="MZikmund.Views.Admin.DashboardView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:MZikmund.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="using:MZikmund.Views.Admin"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="using:MZikmund.ViewModels.Admin"
+    xmlns:xaml="using:MZikmund.Extensions.Xaml"
+    Background="Transparent"
+    mc:Ignorable="d">
+
+    <local:DashboardViewBase.Resources>
+        <x:Double x:Key="DashboardChartHeight">160</x:Double>
+    </local:DashboardViewBase.Resources>
+
+    <ScrollViewer>
+        <Grid x:Name="PageRoot" Padding="{StaticResource MzPagePaddingCompact}">
+            <StackPanel Spacing="24" Style="{StaticResource MzPageContainerStackStyle}">
+                <Grid ColumnSpacing="16" RowSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="4">
+                        <TextBlock
+                            x:Name="PageTitle"
+                            Style="{StaticResource MzTitleLargeTextStyle}"
+                            Text="{x:Bind ViewModel.Title}" />
+                        <TextBlock Style="{StaticResource MzMetaTextStyle}" Text="{x:Bind local:DashboardView.FormatRange(ViewModel.From, ViewModel.To), Mode=OneWay}" />
+                    </StackPanel>
+                    <StackPanel
+                        Grid.Column="1"
+                        VerticalAlignment="Bottom"
+                        Orientation="Horizontal"
+                        Spacing="8">
+                        <RadioButtons
+                            AutomationProperties.AutomationId="DashboardRange"
+                            AutomationProperties.Name="{xaml:Localize Key=DashboardRange}"
+                            ItemsSource="{x:Bind ViewModel.RangeOptions}"
+                            MaxColumns="3"
+                            SelectedIndex="{x:Bind ViewModel.SelectedRangeIndex, Mode=TwoWay}" />
+                        <Button
+                            VerticalAlignment="Center"
+                            AutomationProperties.AutomationId="DashboardRefresh"
+                            AutomationProperties.Name="{xaml:Localize Key=Refresh}"
+                            Command="{x:Bind ViewModel.RefreshCommand}"
+                            ToolTipService.ToolTip="{xaml:Localize Key=Refresh}">
+                            <FontIcon
+                                FontFamily="{ThemeResource SymbolThemeFontFamily}"
+                                FontSize="16"
+                                Glyph="{StaticResource MzGlyphArrowClockwise}" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel Spacing="24" Visibility="{x:Bind ViewModel.HasData, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <!--  Key numbers  -->
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Padding="16" Style="{StaticResource MzLayerSurfaceStyle}">
+                            <StackPanel Spacing="4">
+                                <TextBlock Style="{StaticResource MzMetaTextStyle}" Text="{xaml:Localize Key=DashboardViews}" />
+                                <TextBlock
+                                    AutomationProperties.AutomationId="DashboardTotalViews"
+                                    Style="{StaticResource MzTitleTextStyle}"
+                                    Text="{x:Bind local:DashboardView.FormatNumber(ViewModel.TotalViews), Mode=OneWay}" />
+                                <TextBlock
+                                    Style="{StaticResource MzCaptionTextStyle}"
+                                    Text="{x:Bind local:DashboardView.FormatSplit(ViewModel.WebViews, ViewModel.AppViews), Mode=OneWay}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                        <Border
+                            Grid.Column="1"
+                            Padding="16"
+                            Style="{StaticResource MzLayerSurfaceStyle}">
+                            <StackPanel Spacing="4">
+                                <TextBlock Style="{StaticResource MzMetaTextStyle}" Text="{xaml:Localize Key=DashboardVisitors}" />
+                                <TextBlock
+                                    AutomationProperties.AutomationId="DashboardTotalVisitors"
+                                    Style="{StaticResource MzTitleTextStyle}"
+                                    Text="{x:Bind local:DashboardView.FormatNumber(ViewModel.TotalVisitors), Mode=OneWay}" />
+                                <TextBlock
+                                    Style="{StaticResource MzCaptionTextStyle}"
+                                    Text="{x:Bind local:DashboardView.FormatSplit(ViewModel.WebVisitors, ViewModel.AppVisitors), Mode=OneWay}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                        <Border
+                            Grid.Column="2"
+                            Padding="16"
+                            Style="{StaticResource MzLayerSurfaceStyle}">
+                            <StackPanel Spacing="4">
+                                <TextBlock Style="{StaticResource MzMetaTextStyle}" Text="{xaml:Localize Key=Comments}" />
+                                <TextBlock
+                                    AutomationProperties.AutomationId="DashboardComments"
+                                    Style="{StaticResource MzTitleTextStyle}"
+                                    Text="{x:Bind local:DashboardView.FormatCount(ViewModel.CommentCount), Mode=OneWay}" />
+                                <TextBlock
+                                    Style="{StaticResource MzCaptionTextStyle}"
+                                    Text="{xaml:Localize Key=DashboardCommentsNote}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!--  Views per day: one bar per day, scaled to the busiest one  -->
+                    <Border Padding="16" Style="{StaticResource MzLayerSurfaceStyle}">
+                        <StackPanel Spacing="12">
+                            <TextBlock Style="{StaticResource MzSubtitleTextStyle}" Text="{xaml:Localize Key=DashboardViewsPerDay}" />
+                            <ItemsRepeater
+                                x:Name="DailyChart"
+                                Height="{StaticResource DashboardChartHeight}"
+                                AutomationProperties.Name="{xaml:Localize Key=DashboardViewsPerDay}"
+                                controls:MzRepeater.ItemsSource="{x:Bind ViewModel.DailyBars}">
+                                <ItemsRepeater.Layout>
+                                    <!--  One row; MaximumRowsOrColumns follows the day count from code-behind.  -->
+                                    <UniformGridLayout
+                                        x:Name="DailyLayout"
+                                        ItemsStretch="Fill"
+                                        MinColumnSpacing="2"
+                                        MinItemHeight="{StaticResource DashboardChartHeight}"
+                                        MinItemWidth="2" />
+                                </ItemsRepeater.Layout>
+                                <ItemsRepeater.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:DashboardDayBar">
+                                        <Grid
+                                            Height="{StaticResource DashboardChartHeight}"
+                                            AutomationProperties.Name="{x:Bind local:DashboardView.FormatDay(Date, Views, Visitors)}"
+                                            Background="Transparent"
+                                            ToolTipService.ToolTip="{x:Bind local:DashboardView.FormatDay(Date, Views, Visitors)}">
+                                            <Border
+                                                Height="{x:Bind local:DashboardView.DayBarHeight(Fraction)}"
+                                                VerticalAlignment="Bottom"
+                                                Background="{ThemeResource MzAccentFillBrush}"
+                                                CornerRadius="2,2,0,0" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsRepeater.ItemTemplate>
+                            </ItemsRepeater>
+                            <Grid>
+                                <TextBlock Style="{StaticResource MzCaptionTextStyle}" Text="{x:Bind local:DashboardView.FormatDate(ViewModel.From), Mode=OneWay}" />
+                                <TextBlock
+                                    HorizontalAlignment="Right"
+                                    Style="{StaticResource MzCaptionTextStyle}"
+                                    Text="{x:Bind local:DashboardView.FormatDate(ViewModel.To), Mode=OneWay}" />
+                            </Grid>
+                            <TextBlock
+                                Style="{StaticResource MzMetaTextStyle}"
+                                Text="{xaml:Localize Key=DashboardNoViews}"
+                                TextWrapping="Wrap"
+                                Visibility="{x:Bind local:DashboardView.ShowWhenZero(ViewModel.TotalViews), Mode=OneWay}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  Most read posts  -->
+                    <Border Padding="16" Style="{StaticResource MzLayerSurfaceStyle}">
+                        <StackPanel Spacing="12">
+                            <TextBlock Style="{StaticResource MzSubtitleTextStyle}" Text="{xaml:Localize Key=DashboardTopPosts}" />
+                            <ItemsRepeater controls:MzRepeater.ItemsSource="{x:Bind ViewModel.TopPosts}">
+                                <ItemsRepeater.Layout>
+                                    <StackLayout Spacing="12" />
+                                </ItemsRepeater.Layout>
+                                <ItemsRepeater.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:DashboardTopPost">
+                                        <Grid ColumnSpacing="12" RowSpacing="4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="24" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+                                            <TextBlock
+                                                VerticalAlignment="Center"
+                                                Style="{StaticResource MzCountTextStyle}"
+                                                Text="{x:Bind Rank}" />
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                Style="{StaticResource MzRowTitleTextStyle}"
+                                                Text="{x:Bind Title}"
+                                                TextTrimming="CharacterEllipsis" />
+                                            <TextBlock
+                                                Grid.Column="2"
+                                                Style="{StaticResource MzMetaTextStyle}"
+                                                Text="{x:Bind local:DashboardView.FormatPostStats(Views, Visitors)}" />
+                                            <!--  Share of the most read post  -->
+                                            <ProgressBar
+                                                Grid.Row="1"
+                                                Grid.Column="1"
+                                                Grid.ColumnSpan="2"
+                                                AutomationProperties.AccessibilityView="Raw"
+                                                Maximum="1"
+                                                Value="{x:Bind Fraction}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsRepeater.ItemTemplate>
+                            </ItemsRepeater>
+                            <TextBlock
+                                Style="{StaticResource MzMetaTextStyle}"
+                                Text="{xaml:Localize Key=DashboardNoViews}"
+                                Visibility="{x:Bind local:DashboardView.ShowWhenZero(ViewModel.TotalViews), Mode=OneWay}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  Publishing calendar: posts per month over the last twelve months  -->
+                    <Border Padding="16" Style="{StaticResource MzLayerSurfaceStyle}">
+                        <StackPanel Spacing="12">
+                            <TextBlock Style="{StaticResource MzSubtitleTextStyle}" Text="{xaml:Localize Key=DashboardPublishing}" />
+                            <ItemsRepeater AutomationProperties.Name="{xaml:Localize Key=DashboardPublishing}" controls:MzRepeater.ItemsSource="{x:Bind ViewModel.PublishingCalendar}">
+                                <ItemsRepeater.Layout>
+                                    <UniformGridLayout
+                                        ItemsStretch="Fill"
+                                        MaximumRowsOrColumns="12"
+                                        MinColumnSpacing="4"
+                                        MinItemWidth="20" />
+                                </ItemsRepeater.Layout>
+                                <ItemsRepeater.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:DashboardMonth">
+                                        <StackPanel
+                                            AutomationProperties.Name="{x:Bind local:DashboardView.FormatMonthPosts(Year, Month, PostCount)}"
+                                            Spacing="4"
+                                            ToolTipService.ToolTip="{x:Bind local:DashboardView.FormatMonthPosts(Year, Month, PostCount)}">
+                                            <TextBlock
+                                                HorizontalAlignment="Center"
+                                                Style="{StaticResource MzCaptionTextStyle}"
+                                                Text="{x:Bind PostCount}" />
+                                            <Grid Height="64">
+                                                <Border
+                                                    Height="{x:Bind local:DashboardView.MonthBarHeight(Fraction)}"
+                                                    VerticalAlignment="Bottom"
+                                                    Background="{ThemeResource MzAccentFillBrush}"
+                                                    CornerRadius="2,2,0,0" />
+                                            </Grid>
+                                            <TextBlock
+                                                HorizontalAlignment="Center"
+                                                Style="{StaticResource MzCaptionTextStyle}"
+                                                Text="{x:Bind local:DashboardView.FormatMonth(Month)}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsRepeater.ItemTemplate>
+                            </ItemsRepeater>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock
+                        Style="{StaticResource MzCaptionTextStyle}"
+                        Text="{xaml:Localize Key=DashboardVisitorsNote}"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+
+                <ProgressRing
+                    IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
+                    Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+                <StackPanel Style="{StaticResource MzEmptyStatePanelStyle}" Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <FontIcon Glyph="{StaticResource MzGlyphWarning}" Style="{StaticResource MzEmptyStateIconStyle}" />
+                    <TextBlock Style="{StaticResource MzEmptyStateTitleTextStyle}" Text="{xaml:Localize Key=CouldNotLoadData}" />
+                    <TextBlock Style="{StaticResource MzEmptyStateBodyTextStyle}" Text="{xaml:Localize Key=AdminLoadErrorDescription}" />
+                    <Button
+                        HorizontalAlignment="Center"
+                        Command="{x:Bind ViewModel.RefreshCommand}"
+                        Content="{xaml:Localize Key=Retry}"
+                        Style="{StaticResource MzStandardButtonStyle}" />
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="MzTypeScale">
+                <VisualState x:Name="MzTypeScaleWide">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="768" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="PageTitle.Style" Value="{StaticResource MzTitleLargeWideTextStyle}" />
+                        <Setter Target="PageRoot.Padding" Value="{StaticResource MzPagePaddingWide}" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="MzTypeScaleCompact" />
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+    </ScrollViewer>
+</local:DashboardViewBase>

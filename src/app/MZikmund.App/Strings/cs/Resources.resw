@@ -936,4 +936,49 @@
   <data name="ShortLinkInvalid" xml:space="preserve">
     <value>Krátký odkaz může obsahovat jen malá písmena, číslice, - a _ a musí začínat i končit písmenem nebo číslicí.</value>
   </data>
+  <data name="Dashboard" xml:space="preserve">
+    <value>Přehled</value>
+  </data>
+  <data name="DashboardRange" xml:space="preserve">
+    <value>Období</value>
+  </data>
+  <data name="DashboardRangeFormat" xml:space="preserve">
+    <value>Posledních {0} dní</value>
+  </data>
+  <data name="DashboardViews" xml:space="preserve">
+    <value>Zobrazení</value>
+  </data>
+  <data name="DashboardVisitors" xml:space="preserve">
+    <value>Návštěvníci</value>
+  </data>
+  <data name="DashboardSplitFormat" xml:space="preserve">
+    <value>Web {0:N0} · Aplikace {1:N0}</value>
+  </data>
+  <data name="DashboardCommentsNote" xml:space="preserve">
+    <value>Viditelné komentáře přidané v tomto období</value>
+  </data>
+  <data name="DashboardViewsPerDay" xml:space="preserve">
+    <value>Zobrazení po dnech</value>
+  </data>
+  <data name="DashboardDayFormat" xml:space="preserve">
+    <value>{0}: zobrazení {1:N0}, návštěvníci {2:N0}</value>
+  </data>
+  <data name="DashboardTopPosts" xml:space="preserve">
+    <value>Nejčtenější články</value>
+  </data>
+  <data name="DashboardPostStatsFormat" xml:space="preserve">
+    <value>zobrazení {0:N0} · návštěvníci {1:N0}</value>
+  </data>
+  <data name="DashboardPublishing" xml:space="preserve">
+    <value>Publikované články po měsících</value>
+  </data>
+  <data name="DashboardMonthFormat" xml:space="preserve">
+    <value>{0}: článků {1}</value>
+  </data>
+  <data name="DashboardNoViews" xml:space="preserve">
+    <value>V tomto období zatím nebylo započítáno žádné čtení.</value>
+  </data>
+  <data name="DashboardVisitorsNote" xml:space="preserve">
+    <value>Čtení se počítají anonymně. Návštěvníci jsou unikátní čtenáři článku za jeden den, sečtení za celé období, takže kdo se vrátí jiný den, započítá se znovu.</value>
+  </data>
 </root>

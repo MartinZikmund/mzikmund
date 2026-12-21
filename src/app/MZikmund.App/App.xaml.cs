@@ -137,6 +137,7 @@ public partial class MZikmundApp : Application, IApplication
 		services.AddScoped<SettingsViewModel>();
 		services.AddScoped<TagsManagerViewModel>();
 		services.AddScoped<ShortLinksManagerViewModel>();
+		services.AddScoped<DashboardViewModel>();
 		services.AddScoped<CategoriesManagerViewModel>();
 		services.AddScoped<AddOrUpdateCategoryDialogViewModel>();
 		services.AddScoped<AddOrUpdateTagDialogViewModel>();
