@@ -16,7 +16,7 @@ partial class DatabaseContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261215154552_ShortLinks";
+    public override string LastMigrationId => "20261221173705_PostViewDaily";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -338,6 +338,30 @@ partial class DatabaseContextModelSnapshot : ModelSnapshot
                 b.ToTable("PostTag");
             });
 
+        modelBuilder.Entity("MZikmund.Web.Data.Entities.PostViewDailyEntity", b =>
+            {
+                b.Property<Guid>("PostId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date");
+
+                b.Property<int>("Source")
+                    .HasColumnType("int");
+
+                b.Property<int>("Views")
+                    .HasColumnType("int");
+
+                b.Property<int>("Visitors")
+                    .HasColumnType("int");
+
+                b.HasKey("PostId", "Date", "Source");
+
+                b.HasIndex("Date");
+
+                b.ToTable("PostViewDaily");
+            });
+
         modelBuilder.Entity("MZikmund.Web.Data.Entities.ShortLinkEntity", b =>
             {
                 b.Property<Guid>("Id")
@@ -495,6 +519,17 @@ partial class DatabaseContextModelSnapshot : ModelSnapshot
                 b.Navigation("Post");
 
                 b.Navigation("Tag");
+            });
+
+        modelBuilder.Entity("MZikmund.Web.Data.Entities.PostViewDailyEntity", b =>
+            {
+                b.HasOne("MZikmund.Web.Data.Entities.PostEntity", "Post")
+                    .WithMany()
+                    .HasForeignKey("PostId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Post");
             });
 
         modelBuilder.Entity("MZikmund.Web.Data.Entities.ShortLinkEntity", b =>
