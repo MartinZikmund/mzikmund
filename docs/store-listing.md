@@ -34,7 +34,8 @@ forgives a small typo.
 Sign in with Google, Apple or a one-time email code to join the conversation: comment, reply and upvote right next to
 the post you are reading. Reading never needs an account.
 
-The app follows your light or dark theme and speaks English and Czech. It has no ads and no analytics.
+The app follows your light or dark theme and speaks English and Czech. It has no ads and no tracking; the only
+thing counted is how often each article is read, anonymously and without cookies.
 
 It is also a real-world sample. The app is open source, built with .NET and Uno Platform from the same repository as
 the website, and runs on Windows, the web, Android, iOS, macOS and Linux from one codebase.
@@ -50,7 +51,7 @@ the website, and runs on Windows, the web, Android, iOS, macOS and Linux from on
 - Past and upcoming conference sessions
 - Light and dark theme
 - English and Czech
-- No ads and no analytics
+- No ads and no tracking
 - Open source, built with .NET and Uno Platform
 
 ## Search terms

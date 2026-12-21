@@ -14,6 +14,7 @@ import { TalkFilter } from "./TalkFilter";
 import { CopyText } from "./CopyText";
 import { AdSlots } from "./AdSlots";
 import { DemoEmbeds } from "./DemoEmbeds";
+import { ViewBeacon } from "./ViewBeacon";
 
 // Wires up the theme flyout. The theme itself was already applied by
 // theme-init.js, render-blocking, before first paint.
@@ -56,3 +57,6 @@ new AdSlots().init();
 
 // Click-to-load Uno Platform WebAssembly demos in posts.
 new DemoEmbeds().init();
+
+// Anonymous read count on post pages and the app's embed page.
+new ViewBeacon().init();

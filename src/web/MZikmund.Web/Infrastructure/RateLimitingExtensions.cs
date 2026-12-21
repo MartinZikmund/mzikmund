@@ -9,7 +9,7 @@ public static class RateLimitingExtensions
 {
 	/// <summary>
 	/// Registers the comment write policies plus a per-IP limiter that only applies to comment
-	/// writes, so admin uploads and post saves are never throttled.
+	/// writes, so admin uploads and post saves are never throttled. Also registers the view beacon policy.
 	/// </summary>
 	public static IServiceCollection AddCommentRateLimiting(this IServiceCollection services, RateLimitOptions limits)
 	{
@@ -33,9 +33,17 @@ public static class RateLimitingExtensions
 					.CreateLogger("MZikmund.RateLimiting");
 				if (logger is not null && logger.IsEnabled(LogLevel.Warning))
 				{
-					var partition = RateLimitPartitionKeys.ForRequest(context.HttpContext);
 					var path = context.HttpContext.Request.Path.Value;
-					logger.LogWarning("Rate limit hit for {Partition} on {Path}", partition, path);
+					if (RateLimitPolicies.IsPostView(context.HttpContext))
+					{
+						// The privacy policy promises view counting writes no IP anywhere.
+						logger.LogWarning("Rate limit hit on {Path}", path);
+					}
+					else
+					{
+						var partition = RateLimitPartitionKeys.ForRequest(context.HttpContext);
+						logger.LogWarning("Rate limit hit for {Partition} on {Path}", partition, path);
+					}
 				}
 
 				return ValueTask.CompletedTask;
@@ -68,6 +76,20 @@ public static class RateLimitingExtensions
 				RateLimitPartition.GetFixedWindowLimiter(
 					RateLimitPartitionKeys.ForRequest(httpContext),
 					_ => CreateFixedWindow(limits.CommentEdit)));
+
+			// Sliding, and per viewer rather than per connection: behind Front Door every connection
+			// comes from an edge node.
+			options.AddPolicy(RateLimitPolicies.PostView, httpContext =>
+				RateLimitPartition.GetSlidingWindowLimiter(
+					$"viewer:{ViewerIp.Resolve(httpContext) ?? "unknown"}",
+					_ => new SlidingWindowRateLimiterOptions
+					{
+						PermitLimit = limits.PostView.PermitLimit,
+						Window = limits.PostView.Window,
+						SegmentsPerWindow = 6,
+						QueueLimit = 0,
+						AutoReplenishment = true,
+					}));
 
 			options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
 				RateLimitPolicies.IsCommentWrite(httpContext)

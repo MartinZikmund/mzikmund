@@ -37,7 +37,8 @@
 
 	@* Mirrors Post.cshtml without the site chrome, the TOC or comments. The
 	   header markup follows _PostHero (this model is not an IPostPageModel). *@
-	<main role="main" class="site-main">
+	@* ViewBeacon.ts counts the read as one from the app. *@
+	<main role="main" class="site-main" data-view-post="@Model.BlogPost?.Id" data-view-source="app">
 		<div class="container">
 			<div class="article-layout">
 				<header class="post-hero article-layout__header">

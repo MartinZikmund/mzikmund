@@ -39,4 +39,9 @@ public class RateLimitOptions
 	/// Every comment write request, per client IP, on top of the per-endpoint policies. Default: 20 per minute.
 	/// </summary>
 	public RateLimitRule GlobalWrites { get; set; } = new() { PermitLimit = 20, WindowMinutes = 1 };
+
+	/// <summary>
+	/// View beacons, per viewer IP. Default: 30 per minute.
+	/// </summary>
+	public RateLimitRule PostView { get; set; } = new() { PermitLimit = 30, WindowMinutes = 1 };
 }

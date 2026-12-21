@@ -61,6 +61,7 @@ void ConfigureServices(IServiceCollection services, IConfiguration configuration
 	services.AddSingleton<ICache, Cache>();
 	services.AddSingleton<ReadingTimeProvider>();
 	services.AddSiteSearch();
+	services.AddPostViewCounting();
 	services.AddSingleton<IConnectionStringProvider, ConnectionStringProvider>();
 	AddDemos(services, configuration);
 	services.AddSingleton<IPostContentProcessor, PostContentProcessor>();

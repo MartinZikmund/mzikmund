@@ -7,7 +7,7 @@
 
 <div class="prose-page prose">
     <h1>Privacy Policy</h1>
-    <p class="prose-page__meta"><span>Effective date: October 14, 2026</span></p>
+    <p class="prose-page__meta"><span>Effective date: December 21, 2026</span></p>
 
     <p>Your privacy is important to us. This Privacy Policy explains what information mzikmund.dev
         ("the Site") and the companion Martin Zikmund app ("the App") collect, why, and what you can do
@@ -21,6 +21,27 @@
         including your IP address, browser user agent, the pages you requested and the time of the
         request — so we can keep the Site running and diagnose faults. Your colour theme preference
         (auto, light or dark) is stored in your own browser and is never sent to us.</p>
+    <p><strong>Counting reads.</strong> To see which articles are useful, the Site counts how often
+        each one is read, with its own code rather than a third-party analytics service. After an
+        article has been visible on your screen for a few seconds, the page sends our server the
+        article's identifier and whether it is being read on the Site or in the App. This uses no
+        cookies and stores nothing on your device. Like every request, it reaches our server with your
+        IP address and browser user agent, which the counting uses for two things only:</p>
+    <ul>
+        <li>To count each reader once per article per day, the server computes a one-way hash
+            (SHA-256) of your IP address, your user agent and the article identifier, combined with a
+            random value that is created every day, held only in the server's memory and never saved.
+            Only the hash is kept, in memory, to recognise a second read of the same article that day.
+            When the day ends (UTC) the hashes and the random value are discarded, so a hash cannot be
+            turned back into your IP address or matched with one from another day.</li>
+        <li>To limit how many reads a single IP address can report per minute, so the counts cannot be
+            flooded.</li>
+    </ul>
+    <p>Apart from the technical request records described above, the counting never writes your IP
+        address, your user agent or the hash anywhere. What we store in our database is only the daily totals for each article: how many
+        reads, how many different readers, and how many of each were on the Site or in the App. Those
+        totals contain nothing about you. Requests from programs that identify themselves as bots are
+        not counted, and neither are the administrator's own reads where the Site can tell.</p>
     <p>For diagnostics and basic usage statistics the Site uses Microsoft Application Insights, part of
         Microsoft Azure. When it is enabled, a script on each page sends page views, performance
         timings, errors and technical details such as your browser, operating system and IP address
@@ -113,8 +134,8 @@
         before accepting your comment.</p>
 
     <h2>8. Cookies and Browser Storage</h2>
-    <p>The Site itself does not use a consent banner of its own. The following items are stored in your
-        own browser:</p>
+    <p>The Site itself does not use a consent banner of its own. Counting reads (section 1) sets no
+        cookies and writes nothing to browser storage. The following items are stored in your own browser:</p>
     <ul>
         <li><strong>Your sign-in session.</strong> After you sign in, the Supabase client library keeps
             your session in your browser's local storage under the key <code>mz-auth</code>, plus a
@@ -137,12 +158,17 @@
 
     <h2>9. The App</h2>
     <p>The Martin Zikmund app talks to the same service as the Site and follows the same rules for
-        comments, sign-in and moderation. It contains no advertising and no analytics. When you sign
+        comments, sign-in and moderation. It contains no advertising and no analytics of its own.
+        Articles in the App are shown through a page of the Site, which counts the read anonymously
+        as described in section 1 and marks it as a read in the App. When you sign
         in, the App stores your session — your access and refresh tokens, and your email address and
         display name — in the app's own preferences on your device so that you stay signed in. Signing
         out removes it. The App does not run Cloudflare Turnstile; instead, comment rate limits apply
         as described in section 7.</p>
     <h2>10. Data Retention and Deletion</h2>
+    <p>The daily read totals described in section 1 contain no personal data and are kept for as long
+        as the Site runs. The hashes used to count different readers exist only in memory and are
+        discarded at the end of each day.</p>
     <p>Comments are kept for as long as the article they belong to is published.</p>
     <p>When you delete your own comment it stops being shown and is replaced by a placeholder, so that
         any replies underneath it are not orphaned. The underlying record — including the fact that you
@@ -162,7 +188,9 @@
         and delete it at any time, without contacting us.</p>
     <p>We process comment data in order to provide the commenting feature you asked to use, and we
         process spam-prevention and moderation data on the basis of our legitimate interest in keeping
-        the discussion usable.</p>
+        the discussion usable. Counting reads relies on our legitimate interest in knowing which
+        articles are useful, and uses your IP address and user agent only in the way described in
+        section 1.</p>
     <p>Write to us using the address in section 16 and we will respond within one month. If you believe
         we have handled your data badly, you may complain to your local data protection authority; in
         the Czech Republic this is the Office for Personal Data Protection
