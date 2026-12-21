@@ -114,6 +114,9 @@ public sealed partial class WindowShell : Page, IWindowShell
 			case "Contact":
 				NavigateTopLevel<ContactViewModel>();
 				break;
+			case "Dashboard":
+				NavigateTopLevel<DashboardViewModel>();
+				break;
 			case "PostsManager":
 				NavigateTopLevel<PostsManagerViewModel>();
 				break;

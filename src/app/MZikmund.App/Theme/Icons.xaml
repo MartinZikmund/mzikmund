@@ -31,6 +31,7 @@
 	<x:String x:Key="MzGlyphCircleHalfFill">&#xE790;</x:String> <!--  Color  -->
 	<x:String x:Key="MzGlyphDocumentPdf">&#xEA90;</x:String> <!--  PDF  -->
 	<x:String x:Key="MzGlyphLink">&#xE71B;</x:String> <!--  Link  -->
+	<x:String x:Key="MzGlyphDataArea">&#xE9D2;</x:String> <!--  AreaChart  -->
 	<x:String x:Key="MzGlyphMore">&#xE712;</x:String> <!--  More  -->
 	<x:String x:Key="MzGlyphCopy">&#xE8C8;</x:String> <!--  Copy  -->
 	<x:String x:Key="MzGlyphPerson">&#xE77B;</x:String> <!--  Contact  -->

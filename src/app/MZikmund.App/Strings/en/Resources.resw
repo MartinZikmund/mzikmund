@@ -936,4 +936,49 @@
   <data name="ShortLinkInvalid" xml:space="preserve">
     <value>The short link can only use lowercase letters, digits, - and _, and must start and end with a letter or digit.</value>
   </data>
+  <data name="Dashboard" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
+  <data name="DashboardRange" xml:space="preserve">
+    <value>Range</value>
+  </data>
+  <data name="DashboardRangeFormat" xml:space="preserve">
+    <value>Last {0} days</value>
+  </data>
+  <data name="DashboardViews" xml:space="preserve">
+    <value>Views</value>
+  </data>
+  <data name="DashboardVisitors" xml:space="preserve">
+    <value>Visitors</value>
+  </data>
+  <data name="DashboardSplitFormat" xml:space="preserve">
+    <value>Web {0:N0} · App {1:N0}</value>
+  </data>
+  <data name="DashboardCommentsNote" xml:space="preserve">
+    <value>Visible comments posted in this range</value>
+  </data>
+  <data name="DashboardViewsPerDay" xml:space="preserve">
+    <value>Views per day</value>
+  </data>
+  <data name="DashboardDayFormat" xml:space="preserve">
+    <value>{0}: {1:N0} views, {2:N0} visitors</value>
+  </data>
+  <data name="DashboardTopPosts" xml:space="preserve">
+    <value>Most read posts</value>
+  </data>
+  <data name="DashboardPostStatsFormat" xml:space="preserve">
+    <value>{0:N0} views · {1:N0} visitors</value>
+  </data>
+  <data name="DashboardPublishing" xml:space="preserve">
+    <value>Posts published per month</value>
+  </data>
+  <data name="DashboardMonthFormat" xml:space="preserve">
+    <value>{0}: {1} posts</value>
+  </data>
+  <data name="DashboardNoViews" xml:space="preserve">
+    <value>No reads counted in this range yet.</value>
+  </data>
+  <data name="DashboardVisitorsNote" xml:space="preserve">
+    <value>Reads are counted anonymously. Visitors are unique readers of a post on one day, added up over the range, so someone who comes back on another day counts again.</value>
+  </data>
 </root>

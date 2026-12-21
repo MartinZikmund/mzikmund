@@ -111,6 +111,11 @@
                     </mux:NavigationViewItem.InfoBadge>
                     <mux:NavigationViewItem.MenuItems>
                         <mux:NavigationViewItem
+                            AutomationProperties.AutomationId="NavAdminDashboard"
+                            Content="{extensions:Localize Key=Dashboard}"
+                            Icon="{extensions:MzFontIcon GlyphKey=MzGlyphDataArea}"
+                            Tag="Dashboard" />
+                        <mux:NavigationViewItem
                             AutomationProperties.AutomationId="NavAdminPosts"
                             Content="{extensions:Localize Key=Posts}"
                             Icon="{extensions:MzFontIcon GlyphKey=MzGlyphNews}"
