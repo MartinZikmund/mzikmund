@@ -26,7 +26,8 @@
 
 @* Source order is reading order: header, table of contents, article. From xl
    the TOC becomes the right-hand rail (see _article.scss). *@
-<div class="article-layout">
+@* data-view-post: ViewBeacon.ts counts the read. Not in _PostContent, which the draft preview shares. *@
+<div class="article-layout" data-view-post="@Model.BlogPost?.Id">
     @await Html.PartialAsync("_PostHero", Model)
 
     <aside id="toc-container" class="toc article-layout__aside@(hasToc ? "" : " is-empty")">

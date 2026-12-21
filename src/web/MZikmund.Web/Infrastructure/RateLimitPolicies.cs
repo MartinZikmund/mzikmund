@@ -20,6 +20,9 @@ public static class RateLimitPolicies
 	/// <summary>Edits and deletes of own comments, per author.</summary>
 	public const string CommentEdit = "comments-edit";
 
+	/// <summary>View beacons, per viewer IP.</summary>
+	public const string PostView = "post-view";
+
 	/// <summary>
 	/// True when the request is routed to an endpoint guarded by one of the comment write policies.
 	/// </summary>
@@ -28,4 +31,10 @@ public static class RateLimitPolicies
 		var policy = httpContext.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName;
 		return policy is CommentCreate or CommentVote or CommentReport or CommentEdit;
 	}
+
+	/// <summary>
+	/// True when the request is routed to the view beacon.
+	/// </summary>
+	public static bool IsPostView(HttpContext httpContext) =>
+		httpContext.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName == PostView;
 }
