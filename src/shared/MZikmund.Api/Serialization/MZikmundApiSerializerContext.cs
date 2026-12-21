@@ -8,6 +8,7 @@ using MZikmund.DataContracts.Blog.Comments;
 using MZikmund.DataContracts.Search;
 using MZikmund.DataContracts.ShortLinks;
 using MZikmund.DataContracts.Speaking;
+using MZikmund.DataContracts.Stats;
 using MZikmund.DataContracts.Storage;
 using MZikmund.DataContracts.Videos;
 using Refit;
@@ -149,6 +150,10 @@ namespace MZikmund.Api.Serialization;
 [JsonSerializable(typeof(ApiResponse<ShortLink>))]
 [JsonSerializable(typeof(ApiResponse<ShortLink[]>))]
 [JsonSerializable(typeof(long))]
+
+// Stats types
+[JsonSerializable(typeof(SiteStatsDto))]
+[JsonSerializable(typeof(ApiResponse<SiteStatsDto>))]
 
 // Common types
 [JsonSerializable(typeof(ApiResponse<object?>))]
