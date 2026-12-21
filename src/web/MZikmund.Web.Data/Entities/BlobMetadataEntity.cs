@@ -15,6 +15,11 @@ public class BlobMetadataEntity
 	public long Size { get; set; }
 
 	public string? ContentType { get; set; }
+
+	/// <summary>Pixel size of the original image. Null until known (non-images, or not yet backfilled).</summary>
+	public int? Width { get; set; }
+
+	public int? Height { get; set; }
 }
 
 public enum BlobKind

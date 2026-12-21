@@ -82,6 +82,15 @@ public class BlobStorage : IBlobStorage
 		return "application/octet-stream";
 	}
 
+	public async Task<Stream> OpenReadAsync(BlobKind blobKind, string blobPath, CancellationToken cancellationToken = default)
+	{
+		var blobClient = GetBlobContainerClient(blobKind).GetBlobClient(blobPath);
+		MemoryStream stream = new();
+		await blobClient.DownloadToAsync(stream, cancellationToken);
+		stream.Position = 0;
+		return stream;
+	}
+
 	public async Task DeleteAsync(BlobKind blobKind, string fileName)
 	{
 		var containerClient = GetBlobContainerClient(blobKind);

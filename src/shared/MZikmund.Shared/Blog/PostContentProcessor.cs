@@ -1,4 +1,5 @@
-﻿using System.Text.RegularExpressions;
+﻿using System.Net;
+using System.Text.RegularExpressions;
 
 namespace MZikmund.Web.Core.Services;
 
@@ -6,18 +7,33 @@ public partial class PostContentProcessor : IPostContentProcessor
 {
 	private readonly IMarkdownConverter _markdownConverter;
 
+	private readonly IImageDimensionProvider? _dimensionProvider;
+
 	public PostContentProcessor(
-		IMarkdownConverter markdownConverter)
+		IMarkdownConverter markdownConverter,
+		IImageDimensionProvider? dimensionProvider = null)
 	{
 		_markdownConverter = markdownConverter;
+		_dimensionProvider = dimensionProvider;
 	}
 
-	public Task<string> ProcessAsync(string postContent)
+	public async Task<string> ProcessAsync(string postContent)
 	{
 		var content = ReplaceGistUrlsWithEmbedScripts(postContent);
 		content = _markdownConverter.ToHtml(content);
 		content = AddLazyLoadingToImages(content);
-		return Task.FromResult(content);
+
+		if (_dimensionProvider is not null)
+		{
+			var sources = ImageSources(content);
+			if (sources.Count > 0)
+			{
+				var dimensions = await _dimensionProvider.GetAsync(sources);
+				content = AddDimensionsToImages(content, dimensions);
+			}
+		}
+
+		return content;
 	}
 
 	public Task<string> ProcessPreviewAsync(string postContent)
@@ -70,11 +86,48 @@ public partial class PostContentProcessor : IPostContentProcessor
 		});
 	}
 
+	// Tags that already carry a width or height are left alone.
+	public static string AddDimensionsToImages(string html, IReadOnlyDictionary<string, ImageDimensions> dimensions)
+	{
+		if (dimensions.Count == 0)
+		{
+			return html;
+		}
+
+		return ImgTagRegex().Replace(html, match =>
+		{
+			var tag = match.Value;
+			if (HasAttribute(tag, "width") || HasAttribute(tag, "height") || GetSource(tag) is not { } src ||
+				!dimensions.TryGetValue(src, out var size))
+			{
+				return tag;
+			}
+
+			return string.Concat(tag.AsSpan(0, 4), $" width=\"{size.Width}\" height=\"{size.Height}\"", tag.AsSpan(4));
+		});
+	}
+
+	private static List<string> ImageSources(string html) =>
+		ImgTagRegex().Matches(html)
+			.Select(m => GetSource(m.Value))
+			.OfType<string>()
+			.Distinct()
+			.ToList();
+
+	private static string? GetSource(string tag)
+	{
+		var match = SrcAttributeRegex().Match(tag);
+		return match.Success ? WebUtility.HtmlDecode(match.Groups[1].Value) : null;
+	}
+
 	private static bool HasAttribute(string tag, string name) =>
 		Regex.IsMatch(tag, $@"\s{name}(\s*=|[\s/>])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
 	[GeneratedRegex(@"<img(?=[\s/>])[^>]*>", RegexOptions.IgnoreCase)]
 	private static partial Regex ImgTagRegex();
+
+	[GeneratedRegex(@"\ssrc\s*=\s*""([^""]*)""", RegexOptions.IgnoreCase)]
+	private static partial Regex SrcAttributeRegex();
 
 	[GeneratedRegex(@"https://gist\.github\.com/[\w-]+/[\w-]+")]
 	private static partial Regex GistUrlRegex();

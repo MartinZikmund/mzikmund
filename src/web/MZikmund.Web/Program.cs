@@ -7,6 +7,7 @@ using MZikmund.Shared.Demos;
 using MZikmund.Web.Configuration;
 using MZikmund.Web.Configuration.Connections;
 using MZikmund.Web.Core.Content.Meta;
+using MZikmund.Web.Core.Features.Blobs;
 using MZikmund.Web.Core.Features.Search;
 using MZikmund.Web.Core.Features.ShortLinks;
 using MZikmund.Web.Core.Features.Speaking;
@@ -63,7 +64,10 @@ void ConfigureServices(IServiceCollection services, IConfiguration configuration
 	services.AddSiteSearch();
 	services.AddSingleton<IConnectionStringProvider, ConnectionStringProvider>();
 	AddDemos(services, configuration);
+	services.AddSingleton<IImageDimensionProvider, BlobImageDimensionProvider>();
 	services.AddSingleton<IPostContentProcessor, PostContentProcessor>();
+	services.AddScoped<ImageDimensionBackfiller>();
+	services.AddHostedService<ImageDimensionBackfillService>();
 	services.AddSingleton<IInArticleAdInjector, InArticleAdInjector>();
 	services.AddSingleton<ICommentContentRenderer, CommentContentRenderer>();
 	services.AddSingleton<IBlobUrlProvider, BlobUrlProvider>();

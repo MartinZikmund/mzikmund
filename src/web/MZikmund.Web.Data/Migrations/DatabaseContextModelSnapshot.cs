@@ -16,7 +16,7 @@ partial class DatabaseContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261215154552_ShortLinks";
+    public override string LastMigrationId => "20261221172954_BlobMetadataDimensions";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -50,6 +50,9 @@ partial class DatabaseContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(255)
                     .HasColumnType("nvarchar(255)");
 
+                b.Property<int?>("Height")
+                    .HasColumnType("int");
+
                 b.Property<int>("Kind")
                     .HasColumnType("int");
 
@@ -58,6 +61,9 @@ partial class DatabaseContextModelSnapshot : ModelSnapshot
 
                 b.Property<long>("Size")
                     .HasColumnType("bigint");
+
+                b.Property<int?>("Width")
+                    .HasColumnType("int");
 
                 b.HasKey("Id");
 
