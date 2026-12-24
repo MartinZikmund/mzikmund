@@ -2,7 +2,7 @@
 
 namespace MZikmund.Extensions.Xaml;
 
-public class MzFontIcon : MarkupExtension
+public partial class MzFontIcon : MarkupExtension
 {
 	public string Glyph { get; set; } = "";
 

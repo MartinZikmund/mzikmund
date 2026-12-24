@@ -2,7 +2,7 @@
 
 namespace MZikmund.Extensions.Xaml;
 
-public class Localize : MarkupExtension
+public partial class Localize : MarkupExtension
 {
 	public string Key { get; set; } = "";
 
