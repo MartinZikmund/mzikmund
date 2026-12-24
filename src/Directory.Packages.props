@@ -8,10 +8,10 @@
     <PackageVersion Include="Azure.Storage.Blobs" Version="12.30.2" />
     <PackageVersion Include="Betalgo.OpenAI" Version="8.7.2" />
     <PackageVersion Include="Edi.SyndicationFeed.ReaderWriter" Version="2.6.0" />
-    <PackageVersion Include="HtmlSanitizer" Version="11.0.88" />
+    <PackageVersion Include="HtmlSanitizer" Version="11.0.103" />
     <PackageVersion Include="Humanizer" Version="3.0.10" />
     <PackageVersion Include="MediatR" Version="15.0.0" />
-    <PackageVersion Include="Markdig" Version="1.6.0" />
+    <PackageVersion Include="Markdig" Version="1.8.0" />
     <PackageVersion Include="Magick.NET-Q16-AnyCPU" Version="15.1.2" />
     <PackageVersion Include="Markdown.ColorCode" Version="3.0.1" />
     <PackageVersion Include="Microsoft.ApplicationInsights.AspNetCore" Version="3.2.0" />
@@ -32,7 +32,7 @@
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Http" Version="11.0.1" />
     <PackageVersion Include="Moq" Version="4.21.0" />
-    <PackageVersion Include="ReverseMarkdown" Version="6.4.1" />
+    <PackageVersion Include="ReverseMarkdown" Version="6.5.1" />
     <PackageVersion Include="System.ServiceModel.Syndication" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Logging" Version="11.0.1" />
     <PackageVersion Include="WilderMinds.MetaWeblog" Version="5.1.3" />
@@ -58,7 +58,7 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
     </PackageVersion>
     <PackageVersion Include="Refit" Version="18.2.1" />
-    <PackageVersion Include="Auth0.AspNetCore.Authentication" Version="1.12.0" />
+    <PackageVersion Include="Auth0.AspNetCore.Authentication" Version="1.13.0" />
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.1" />
     <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.25.0" />
     <PackageVersion Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.25.0" />
@@ -77,6 +77,6 @@
     <PackageVersion Include="System.Security.Cryptography.Xml" Version="11.0.1" />
     <PackageVersion Include="Tmds.DBus.Protocol" Version="0.95.2" />
     <!-- Windows head only - Media is WindowsAppSDK/Win2D-bound and does not restore on Uno TFMs -->
-    <PackageVersion Include="CommunityToolkit.WinUI.Media" Version="8.3.261208" />
+    <PackageVersion Include="CommunityToolkit.WinUI.Media" Version="9.0.261223-preview1" />
   </ItemGroup>
 </Project>
