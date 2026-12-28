@@ -1,3 +1,4 @@
 #*.cs text
 #*.xaml text
 *.ttf binary
+src/web/MZikmund.Web/Pages/Shared/_IconSprite.cshtml text eol=lf
